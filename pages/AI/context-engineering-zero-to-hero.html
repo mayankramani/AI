@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Context Engineering — Zero to Hero | AI Learning Blog</title>
+<meta name="description" content="Context Engineering explained from beginner to advanced. Learn how to curate the right tokens for AI agents — context rot, attention budgets, compaction, JIT retrieval, and multi-agent architectures.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+/* CALLOUT */
+.callout{background:linear-gradient(135deg,var(--brand-soft),var(--teal-soft));border:1px solid rgba(79,70,229,0.2);border-radius:12px;padding:1.2rem 1.4rem;margin:2rem 0}
+.callout .cl-label{font-family:var(--mono);font-size:0.7rem;color:var(--brand);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.4rem}
+.callout .cl-title{font-family:var(--display);font-weight:700;color:var(--ink);font-size:1.1rem;margin-bottom:0.5rem}
+.callout p{font-size:0.9rem;color:var(--text-muted);line-height:1.6;margin-bottom:0}
+.callout strong{color:var(--ink)}
+
+/* STEPS */
+.steps{display:flex;flex-direction:column;gap:1rem;margin:2rem 0}
+.step{display:grid;grid-template-columns:60px 1fr;gap:1.2rem;background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:1.2rem 1.3rem;border-left:3px solid var(--brand)}
+.step .step-num{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--brand),var(--teal));color:#fff;font-weight:900;font-family:var(--display);font-size:1.3rem;display:flex;align-items:center;justify-content:center}
+.step h4{color:var(--brand);margin-bottom:0.4rem;font-size:1.05rem}
+.step p{color:var(--text-muted);font-size:0.9rem;line-height:1.55;margin-bottom:0}
+
+/* TECHNIQUE CARDS */
+.tech-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem;margin:2rem 0}
+@media(max-width:900px){.tech-grid{grid-template-columns:1fr}}
+.tech-card{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:1.5rem 1.4rem;transition:var(--transition)}
+.tech-card:hover{transform:translateY(-4px);border-color:rgba(79,70,229,0.3);box-shadow:var(--shadow-lift)}
+.tech-card .tc-icon{font-size:2rem;margin-bottom:0.7rem}
+.tech-card h4{color:var(--brand);margin-bottom:0.5rem;font-size:1.1rem}
+.tech-card p{color:var(--text-muted);font-size:0.87rem;line-height:1.6;margin-bottom:0.75rem}
+.tech-card .tc-when{font-size:0.78rem;color:var(--accent);font-family:var(--mono);border-top:1px dashed var(--border);padding-top:0.6rem}
+
+/* TABLE */
+.cmp-table-wrap{overflow-x:auto;margin:2rem 0;border-radius:14px;border:1px solid var(--border)}
+.cmp-table{width:100%;border-collapse:collapse;background:var(--bg-card);min-width:600px}
+.cmp-table th,.cmp-table td{padding:0.85rem 1rem;text-align:left;border-bottom:1px solid var(--border);font-size:0.88rem}
+.cmp-table th{background:var(--brand-soft);color:var(--brand);font-family:var(--display);font-weight:700;font-size:0.82rem;text-transform:uppercase;letter-spacing:0.05em}
+.cmp-table tbody tr:hover{background:var(--bg-tint)}
+.cmp-table td:first-child{font-weight:600;color:var(--ink)}
+.cmp-table td{color:var(--text-muted)}
+
+/* PITFALLS */
+.pitfall-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem;margin:2rem 0}
+.pitfall{background:var(--bg-card);border:1px solid var(--border);border-left:3px solid var(--danger);border-radius:12px;padding:1.2rem 1.3rem}
+.pitfall h4{color:var(--danger);font-size:0.98rem;margin-bottom:0.4rem}
+.pitfall h4::before{content:'⚠ '}
+.pitfall p{font-size:0.85rem;color:var(--text-muted);line-height:1.55;margin-bottom:0}
+.pitfall .fix{display:block;margin-top:0.6rem;padding-top:0.5rem;border-top:1px dashed var(--border);font-size:0.78rem;color:var(--success)}
+
+/* FOOTER */
+footer{max-width:1140px;margin:4rem auto 2rem;padding:2.5rem 3rem;border-top:1px solid var(--border);text-align:center}
+footer p{color:var(--text-dim);font-size:0.85rem}
+footer a{color:var(--yellow);text-decoration:none}
+.next-links{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-top:1.5rem}
+.next-link{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:1rem 1.5rem;text-decoration:none;color:var(--text);transition:var(--transition);text-align:center}
+.next-link:hover{border-color:var(--brand);transform:translateY(-2px)}
+.next-link .nl-label{font-size:0.7rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.08em}
+.next-link .nl-title{color:var(--brand);font-family:var(--display);font-weight:700;font-size:1rem;margin-top:0.2rem}
+
+/* FADE-IN */
+.fade-in{opacity:0;transform:translateY(20px);transition:opacity 0.6s ease,transform 0.6s ease}
+.fade-in.visible{opacity:1;transform:translateY(0)}
+
+/* RESPONSIVE */
+@media(max-width:1280px){
+  nav{padding:0 1rem;height:58px}
+  nav .brand{font-size:0.85rem}
+  nav .nav-links a{padding:6px 9px;font-size:0.72rem}
+  .progress-bar{top:58px}
+  section{padding:2rem 1.75rem}
+  .section-divider{padding:2.75rem 1.75rem 1.5rem}
+  .section-divider .section-number{font-size:4.5rem}
+  .section-divider h2{font-size:2.6rem}
+  .hero{padding:4.5rem 1.75rem;min-height:60vh}
+  h2{font-size:2.2rem}
+  h3{font-size:1.3rem}
+  footer{padding:2rem 1.75rem}
+}
+@media(max-width:768px){
+  nav .nav-links{display:none}
+  section,.section-divider,.hero,footer{padding-left:1.25rem;padding-right:1.25rem}
+  h2{font-size:1.9rem}
+  .section-divider h2{font-size:2rem}
+  .section-divider .section-number{font-size:3.2rem}
+  .session-info{flex-direction:column}
+  .hero{padding-top:4rem;padding-bottom:3rem}
+  .tech-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="brand">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L1 9l4 1.5V18l7 4 7-4v-7.5L23 9 12 2zm0 2.3L19.5 9 12 12.7 4.5 9 12 4.3z"/></svg>
+    <span>Context Engineering</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#what">What is Context?</a></li>
+    <li><a href="#vs">Prompt vs Context Eng</a></li>
+    <li><a href="#finite">Context is Finite</a></li>
+    <li><a href="#anatomy">Anatomy</a></li>
+    <li><a href="#retrieval">Retrieval Strategies</a></li>
+    <li><a href="#long">Long-Horizon</a></li>
+    <li><a href="#summary">Summary</a></li>
+  </ul>
+</nav>
+<div class="progress-bar" id="progressBar"></div>
+
+<!-- HERO -->
+<header class="hero">
+  <h1>Context Engineering<span class="h1-sub">(Zero to Hero)</span></h1>
+  <p class="subtitle">
+    The art of deciding <em>what information enters an AI model's attention</em> — and what stays out.
+    From basic token budgets to compaction, just-in-time retrieval, and multi-agent architectures.
+    No fluff, just clear mental models and visuals.
+  </p>
+  <div class="session-info">
+    <div class="session-stat"><div class="number">7</div><div class="label">Core Concepts</div></div>
+    <div class="session-stat"><div class="number">3</div><div class="label">Retrieval Strategies</div></div>
+    <div class="session-stat"><div class="number">3</div><div class="label">Long-Horizon Techniques</div></div>
+    <div class="session-stat"><div class="number">n²</div><div class="label">Token Relationships</div></div>
+  </div>
+</header>
+
+<!-- ================================================
+     01 — WHAT IS CONTEXT?
+================================================ -->
+<div class="section-divider fade-in" id="what">
+  <div class="section-number">01</div>
+  <h2>What is Context?</h2>
+  <p>Before engineering it, you need to understand what "context" actually means in an AI system — and why it's more than just your prompt.</p>
+</div>
+
+<section class="fade-in">
+  <p><strong>Context</strong> is everything the model can "see" at the moment it generates a response. Think of it as the model's working memory: a fixed-size window of tokens it reads before writing its answer. Once tokens leave the window, they're gone — the model has no memory of them.</p>
+
+  <p>A token is roughly 4 characters of English text. Most modern models have context windows ranging from <strong>32K to 200K+ tokens</strong>. But big doesn't mean unlimited — every token you add competes for the model's attention.</p>
+
+  <div class="pipeline-wrap">
+    <h4>What fills the context window?</h4>
+    <svg viewBox="0 0 860 300" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0,0 L10,5 L0,10 z" fill="#4f46e5"/>
+        </marker>
+      </defs>
+      <!-- Context Window box -->
+      <rect x="320" y="20" width="520" height="260" rx="14" fill="none" stroke="#4f46e5" stroke-width="2" stroke-dasharray="6 3"/>
+      <text x="580" y="48" text-anchor="middle" class="svg-text" fill="#4f46e5" font-size="14">CONTEXT WINDOW (e.g. 128K tokens)</text>
+
+      <!-- Layers inside the window -->
+      <rect x="335" y="60" width="490" height="40" rx="8" fill="rgba(68,163,64,0.25)" stroke="#0d9488" stroke-width="1.2"/>
+      <text x="580" y="84" text-anchor="middle" class="svg-text" fill="#0d9488">🗂 System Prompt — instructions, persona, rules</text>
+
+      <rect x="335" y="108" width="490" height="40" rx="8" fill="rgba(79,195,247,0.18)" stroke="#0284c7" stroke-width="1.2"/>
+      <text x="580" y="132" text-anchor="middle" class="svg-text" fill="#0284c7">🔧 Tool Definitions — available functions &amp; APIs</text>
+
+      <rect x="335" y="156" width="490" height="40" rx="8" fill="rgba(171,71,188,0.2)" stroke="#7c3aed" stroke-width="1.2"/>
+      <text x="580" y="180" text-anchor="middle" class="svg-text" fill="#7c3aed">📚 Retrieved Data / RAG Chunks — external knowledge</text>
+
+      <rect x="335" y="204" width="490" height="34" rx="8" fill="rgba(255,112,67,0.2)" stroke="#d97706" stroke-width="1.2"/>
+      <text x="580" y="225" text-anchor="middle" class="svg-text" fill="#d97706">💬 Message History — prior turns of the conversation</text>
+
+      <rect x="335" y="246" width="490" height="26" rx="8" fill="rgba(255,222,0,0.15)" stroke="#4f46e5" stroke-width="1.2"/>
+      <text x="580" y="264" text-anchor="middle" class="svg-text" fill="#4f46e5">👤 Current User Message</text>
+
+      <!-- Arrows from outside pointing in -->
+      <line x1="50" y1="80" x2="320" y2="80" class="svg-edge-active" marker-end="url(#arr1)"/>
+      <text x="180" y="72" text-anchor="middle" class="svg-text-sm" fill="#0d9488">you craft this</text>
+
+      <line x1="50" y1="128" x2="320" y2="128" class="svg-edge-active" marker-end="url(#arr1)"/>
+      <text x="180" y="120" text-anchor="middle" class="svg-text-sm" fill="#0284c7">you define these</text>
+
+      <line x1="50" y1="176" x2="320" y2="176" class="svg-edge-active" marker-end="url(#arr1)"/>
+      <text x="180" y="168" text-anchor="middle" class="svg-text-sm" fill="#7c3aed">retrieved at runtime</text>
+
+      <line x1="50" y1="221" x2="320" y2="221" class="svg-edge-active" marker-end="url(#arr1)"/>
+      <text x="180" y="213" text-anchor="middle" class="svg-text-sm" fill="#d97706">grows over time</text>
+
+      <line x1="50" y1="259" x2="320" y2="259" class="svg-edge-active" marker-end="url(#arr1)"/>
+      <text x="180" y="251" text-anchor="middle" class="svg-text-sm" fill="#4f46e5">arrives each turn</text>
+    </svg>
+  </div>
+
+  <div class="callout">
+    <div class="cl-label">Key Insight</div>
+    <div class="cl-title">Context = All tokens the model reads before generating</div>
+    <p>It's not just your user message. It includes the system prompt you wrote, the tools you defined, the chat history that built up, and any data you retrieved. <strong>Context Engineering is the practice of deciding what gets in and what stays out — at every step.</strong></p>
+  </div>
+</section>
+
+<!-- ================================================
+     02 — PROMPT vs CONTEXT ENGINEERING
+================================================ -->
+<div class="section-divider fade-in" id="vs">
+  <div class="section-number">02</div>
+  <h2>Prompt vs Context Engineering</h2>
+  <p>These terms sound similar but represent very different scopes of work. Understanding the difference tells you what level you're operating at.</p>
+</div>
+
+<section class="fade-in">
+  <div class="cmp-grid">
+    <div class="cmp-card bad">
+      <h4>✍️ Prompt Engineering</h4>
+      <ul>
+        <li>Focus: writing the <em>instructions</em> well</li>
+        <li>Scope: mostly the system prompt text</li>
+        <li>Timing: happens before deployment, once</li>
+        <li>Goal: elicit a specific behavior from one turn</li>
+        <li>Works great for: classification, summarization, one-shot tasks</li>
+        <li>Struggles with: multi-step agents over long sessions</li>
+      </ul>
+    </div>
+    <div class="cmp-card good">
+      <h4>⚙️ Context Engineering</h4>
+      <ul>
+        <li>Focus: curating <em>all information</em> the model sees</li>
+        <li>Scope: system prompt + tools + history + retrieved data</li>
+        <li>Timing: happens <em>every inference call</em>, dynamically</li>
+        <li>Goal: maintain coherent behavior across many turns</li>
+        <li>Works great for: agents, long-running tasks, pipelines</li>
+        <li>Includes: deciding what to drop, compress, or retrieve</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pipeline-wrap">
+    <h4>Prompt Engineering (one-shot) vs Context Engineering (iterative loop)</h4>
+    <svg viewBox="0 0 860 220" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0,0 L10,5 L0,10 z" fill="#4f46e5"/>
+        </marker>
+        <marker id="arrG2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0,0 L10,5 L0,10 z" fill="#0d9488"/>
+        </marker>
+      </defs>
+
+      <!-- PROMPT ENG row -->
+      <text x="10" y="40" class="svg-text" fill="#e11d48" font-size="12">PROMPT ENG</text>
+      <rect x="10" y="52" width="120" height="44" rx="8" fill="#f8fafc" stroke="#ef5350" stroke-width="1.2"/>
+      <text x="70" y="76" text-anchor="middle" class="svg-text" font-size="11">Write prompt</text>
+      <line x1="130" y1="74" x2="175" y2="74" stroke="#ef5350" stroke-width="1.2" marker-end="url(#arr2)"/>
+      <rect x="175" y="52" width="100" height="44" rx="8" fill="#f8fafc" stroke="#ef5350" stroke-width="1.2"/>
+      <text x="225" y="76" text-anchor="middle" class="svg-text" font-size="11">LLM call</text>
+      <line x1="275" y1="74" x2="320" y2="74" stroke="#ef5350" stroke-width="1.2" marker-end="url(#arr2)"/>
+      <rect x="320" y="52" width="100" height="44" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.2"/>
+      <text x="370" y="76" text-anchor="middle" class="svg-text" font-size="11" fill="#0d9488">Answer ✓</text>
+      <text x="200" y="118" text-anchor="middle" class="svg-text-sm" fill="#8b92a8">One shot — done</text>
+
+      <!-- divider -->
+      <line x1="0" y1="135" x2="860" y2="135" stroke="#2a2f3e" stroke-width="1" stroke-dasharray="2 4"/>
+
+      <!-- CONTEXT ENG row -->
+      <text x="10" y="155" class="svg-text" fill="#0d9488" font-size="12">CONTEXT ENG</text>
+      <rect x="10" y="165" width="110" height="40" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.2"/>
+      <text x="65" y="189" text-anchor="middle" class="svg-text" font-size="11">Curate context</text>
+      <line x1="120" y1="185" x2="160" y2="185" stroke="#0d9488" stroke-width="1.2" marker-end="url(#arrG2)"/>
+      <rect x="160" y="165" width="90" height="40" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.2"/>
+      <text x="205" y="189" text-anchor="middle" class="svg-text" font-size="11">LLM call</text>
+      <line x1="250" y1="185" x2="290" y2="185" stroke="#0d9488" stroke-width="1.2" marker-end="url(#arrG2)"/>
+      <rect x="290" y="165" width="110" height="40" rx="8" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.2"/>
+      <text x="345" y="182" text-anchor="middle" class="svg-text" font-size="11" fill="#4f46e5">Agent action</text>
+      <text x="345" y="198" text-anchor="middle" class="svg-text-sm">→ new data</text>
+      <line x1="400" y1="185" x2="440" y2="185" stroke="#4f46e5" stroke-width="1.2" marker-end="url(#arr2)"/>
+      <rect x="440" y="165" width="110" height="40" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.2"/>
+      <text x="495" y="182" text-anchor="middle" class="svg-text" font-size="11">Curate again</text>
+      <text x="495" y="198" text-anchor="middle" class="svg-text-sm" fill="#0d9488">drop/compress</text>
+      <line x1="550" y1="185" x2="590" y2="185" stroke="#0d9488" stroke-width="1.2" marker-end="url(#arrG2)"/>
+      <rect x="590" y="165" width="90" height="40" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.2"/>
+      <text x="635" y="189" text-anchor="middle" class="svg-text" font-size="11">LLM call</text>
+      <line x1="680" y1="185" x2="720" y2="185" stroke="#0d9488" stroke-width="1.2" marker-end="url(#arrG2)"/>
+      <text x="760" y="182" class="svg-text-sm" fill="#8b92a8">…loop</text>
+      <text x="760" y="198" class="svg-text-sm" fill="#8b92a8">continues</text>
+    </svg>
+  </div>
+
+  <p style="margin-top:1rem">Think of it this way: <strong>Prompt engineering is writing a recipe card once.</strong> Context engineering is being the chef — choosing fresh ingredients for each dish, knowing when to simplify the menu, and ensuring nothing spoils before it's served.</p>
+</section>
+
+<!-- ================================================
+     03 — CONTEXT IS FINITE
+================================================ -->
+<div class="section-divider fade-in" id="finite">
+  <div class="section-number">03</div>
+  <h2>Context is a Finite Resource</h2>
+  <p>More tokens ≠ better answers. Past a certain point, adding tokens actually <em>hurts</em> model performance. This is called context rot.</p>
+</div>
+
+<section class="fade-in">
+  <p>LLMs use the <strong>Transformer architecture</strong> where every token attends to every other token. For <code>n</code> tokens, that's <code>n²</code> pairwise relationships to compute and maintain. As the context grows, the model's ability to track all these relationships gets stretched thin — important information from early in the context starts to fade.</p>
+
+  <div class="pipeline-wrap">
+    <h4>Context Rot — model recall degrades as window fills</h4>
+    <svg viewBox="0 0 800 260" xmlns="http://www.w3.org/2000/svg">
+      <!-- Axes -->
+      <line x1="60" y1="20" x2="60" y2="210" stroke="#5a6175" stroke-width="1.5"/>
+      <line x1="60" y1="210" x2="760" y2="210" stroke="#5a6175" stroke-width="1.5"/>
+
+      <!-- Y axis label -->
+      <text x="12" y="120" class="svg-text-sm" fill="#94a3b8" transform="rotate(-90,12,120)">Model Accuracy</text>
+      <!-- X axis label -->
+      <text x="410" y="240" text-anchor="middle" class="svg-text-sm" fill="#94a3b8">Tokens in Context Window →</text>
+
+      <!-- Y ticks -->
+      <text x="52" y="30" text-anchor="end" class="svg-text-sm" fill="#0d9488">100%</text>
+      <text x="52" y="90" text-anchor="end" class="svg-text-sm">75%</text>
+      <text x="52" y="150" text-anchor="end" class="svg-text-sm">50%</text>
+      <text x="52" y="210" text-anchor="end" class="svg-text-sm" fill="#e11d48">25%</text>
+
+      <!-- X ticks -->
+      <text x="60" y="225" text-anchor="middle" class="svg-text-sm">0</text>
+      <text x="220" y="225" text-anchor="middle" class="svg-text-sm">8K</text>
+      <text x="380" y="225" text-anchor="middle" class="svg-text-sm">32K</text>
+      <text x="540" y="225" text-anchor="middle" class="svg-text-sm">64K</text>
+      <text x="700" y="225" text-anchor="middle" class="svg-text-sm">128K+</text>
+
+      <!-- Grid lines -->
+      <line x1="60" y1="90" x2="760" y2="90" stroke="#2a2f3e" stroke-width="1" stroke-dasharray="2 4"/>
+      <line x1="60" y1="150" x2="760" y2="150" stroke="#2a2f3e" stroke-width="1" stroke-dasharray="2 4"/>
+
+      <!-- Performance curve (context rot) — degrades gradually -->
+      <path d="M60,28 C150,28 200,30 280,40 C360,52 420,75 500,105 C580,135 640,158 760,185"
+            stroke="#0d9488" stroke-width="3" fill="none"/>
+
+      <!-- Ideal (green zone) highlight -->
+      <path d="M60,28 C150,28 200,30 280,40 L280,210 L60,210 Z"
+            fill="rgba(68,163,64,0.08)"/>
+      <text x="170" y="130" text-anchor="middle" class="svg-text-sm" fill="#0d9488">✓ Good zone</text>
+      <text x="170" y="146" text-anchor="middle" class="svg-text-sm" fill="#0d9488">tight context</text>
+
+      <!-- Warning zone -->
+      <path d="M280,40 C360,52 420,75 500,105 L500,210 L280,210 Z"
+            fill="rgba(255,222,0,0.05)"/>
+      <text x="390" y="160" text-anchor="middle" class="svg-text-sm" fill="#4f46e5">⚠ Degrading</text>
+
+      <!-- Danger zone -->
+      <path d="M500,105 C580,135 640,158 760,185 L760,210 L500,210 Z"
+            fill="rgba(239,83,80,0.06)"/>
+      <text x="630" y="195" text-anchor="middle" class="svg-text-sm" fill="#e11d48">✗ Context rot</text>
+
+      <!-- n² annotation -->
+      <text x="600" y="60" class="svg-text" fill="#0284c7" font-size="13">n² pairwise</text>
+      <text x="600" y="76" class="svg-text" fill="#0284c7" font-size="13">relationships</text>
+      <line x1="640" y1="80" x2="660" y2="100" stroke="#0284c7" stroke-width="1" stroke-dasharray="2 2"/>
+
+      <!-- Needle-in-haystack label -->
+      <text x="400" y="50" text-anchor="middle" class="svg-text-sm" fill="#8b92a8">"needle-in-a-haystack" recall drops</text>
+    </svg>
+  </div>
+
+  <div class="fail-grid">
+    <div class="fail-q">
+      <div class="qnum">1</div>
+      <h5>Architectural limit (n²)</h5>
+      <p>Every new token must attend to every other token. 10K tokens = 100M relationships. The model's attention gets spread thinner and thinner.</p>
+    </div>
+    <div class="fail-q">
+      <div class="qnum">2</div>
+      <h5>Training distribution bias</h5>
+      <p>Models are trained mostly on shorter sequences. They have less "practice" and fewer specialized parameters for very long-range dependencies.</p>
+    </div>
+    <div class="fail-q">
+      <div class="qnum">3</div>
+      <h5>"Lost in the middle" effect</h5>
+      <p>Studies show LLMs recall information best from the <em>start</em> and <em>end</em> of context. Content buried in the middle gets forgotten.</p>
+    </div>
+  </div>
+
+  <div class="callout">
+    <div class="cl-label">The Guiding Principle</div>
+    <div class="cl-title">Find the smallest set of high-signal tokens that maximizes your desired outcome</div>
+    <p>Don't aim for completeness — aim for <strong>relevance</strong>. Every token you add costs attention. Every irrelevant token you add robs budget from tokens that actually matter.</p>
+  </div>
+</section>
+
+<!-- ================================================
+     04 — ANATOMY OF EFFECTIVE CONTEXT
+================================================ -->
+<div class="section-divider fade-in" id="anatomy">
+  <div class="section-number">04</div>
+  <h2>Anatomy of Effective Context</h2>
+  <p>Good context engineering operates across four components. Each one has its own failure modes and best practices.</p>
+</div>
+
+<section class="fade-in">
+
+  <!-- System Prompts -->
+  <h3>① System Prompts — Find the Right Altitude</h3>
+  <p>The system prompt defines the agent's persona, rules, and capabilities. The biggest failure is writing at the wrong level of detail — either too rigid (brittle) or too vague (useless).</p>
+
+  <div class="pipeline-wrap">
+    <h4>System Prompt Spectrum — find the Goldilocks zone</h4>
+    <svg viewBox="0 0 840 140" xmlns="http://www.w3.org/2000/svg">
+      <!-- Spectrum bar -->
+      <defs>
+        <linearGradient id="specGrad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#ef5350"/>
+          <stop offset="40%" stop-color="#4f46e5"/>
+          <stop offset="60%" stop-color="#0d9488"/>
+          <stop offset="80%" stop-color="#4f46e5"/>
+          <stop offset="100%" stop-color="#ef5350"/>
+        </linearGradient>
+      </defs>
+      <rect x="40" y="50" width="760" height="20" rx="10" fill="url(#specGrad)" opacity="0.7"/>
+
+      <!-- Labels - left bad -->
+      <text x="40" y="38" class="svg-text" fill="#e11d48" font-size="12">✗ Too Rigid</text>
+      <text x="40" y="92" class="svg-text-sm" fill="#e11d48">Hardcoded if-else logic</text>
+      <text x="40" y="106" class="svg-text-sm" fill="#e11d48">brittle, fragile</text>
+      <text x="40" y="120" class="svg-text-sm" fill="#e11d48">breaks on edge cases</text>
+
+      <!-- Good zone -->
+      <rect x="310" y="40" width="220" height="40" rx="8" fill="rgba(68,163,64,0.2)" stroke="#0d9488" stroke-width="1.5"/>
+      <text x="420" y="57" text-anchor="middle" class="svg-text" fill="#0d9488" font-size="13">✓ Goldilocks Zone</text>
+      <text x="420" y="73" text-anchor="middle" class="svg-text-sm" fill="#0d9488">Specific enough to guide</text>
+      <text x="420" y="87" text-anchor="middle" class="svg-text-sm" fill="#0d9488">Flexible enough to adapt</text>
+      <text x="420" y="106" text-anchor="middle" class="svg-text-sm">Sections: &lt;background&gt; &lt;instructions&gt; &lt;examples&gt;</text>
+      <text x="420" y="120" text-anchor="middle" class="svg-text-sm">Use XML tags or Markdown headers to organize</text>
+
+      <!-- Right bad -->
+      <text x="800" y="38" text-anchor="end" class="svg-text" fill="#e11d48" font-size="12">✗ Too Vague</text>
+      <text x="800" y="92" text-anchor="end" class="svg-text-sm" fill="#e11d48">High-level fluff</text>
+      <text x="800" y="106" text-anchor="end" class="svg-text-sm" fill="#e11d48">assumes shared context</text>
+      <text x="800" y="120" text-anchor="end" class="svg-text-sm" fill="#e11d48">model guesses intent</text>
+    </svg>
+  </div>
+
+  <!-- Tools -->
+  <h3 style="margin-top:2.5rem">② Tools — Minimal and Unambiguous</h3>
+  <p>Tools define what actions the agent can take. Bad tool design is one of the most common context problems.</p>
+
+  <div class="cmp-grid">
+    <div class="cmp-card bad">
+      <h4>✗ Bad Tool Design</h4>
+      <ul>
+        <li>Overlapping functions — when should I use <code>search</code> vs <code>find</code>?</li>
+        <li>Vague parameter names — <code>input</code>, <code>data</code>, <code>value</code></li>
+        <li>Returns huge payloads — dumps entire database rows</li>
+        <li>No error guidance — silent failures confuse the agent</li>
+        <li>20+ tools — agent paralyzed by choices</li>
+      </ul>
+    </div>
+    <div class="cmp-card good">
+      <h4>✓ Good Tool Design</h4>
+      <ul>
+        <li>Each tool has one clear, distinct purpose</li>
+        <li>Descriptive params — <code>customer_id</code>, <code>date_range_start</code></li>
+        <li>Returns only what's needed — concise, token-efficient responses</li>
+        <li>Clear error messages — tells the agent what to do next</li>
+        <li>Minimal viable set — if a human can't pick the right tool, neither can the AI</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Examples -->
+  <h3 style="margin-top:2.5rem">③ Examples — A Picture Worth 1000 Tokens</h3>
+  <p>Few-shot examples are powerful context, but they must be chosen carefully.</p>
+
+  <div class="cmp-grid">
+    <div class="cmp-card bad">
+      <h4>✗ Laundry List</h4>
+      <ul>
+        <li>40 examples covering every edge case</li>
+        <li>Redundant variations of the same behavior</li>
+        <li>Wastes thousands of tokens</li>
+        <li>Makes the prompt unmaintainable</li>
+      </ul>
+    </div>
+    <div class="cmp-card good">
+      <h4>✓ Canonical Set</h4>
+      <ul>
+        <li>5–10 diverse examples that cover the key behavior range</li>
+        <li>Each example demonstrates something different</li>
+        <li>Includes one tricky/edge case explicitly</li>
+        <li>Shows input → reasoning → output pattern</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Message History -->
+  <h3 style="margin-top:2.5rem">④ Message History — Prune Aggressively</h3>
+  <p>In a multi-turn agent loop, message history grows with every step. Left unchecked it crowds out fresh, relevant information.</p>
+
+  <div class="callout">
+    <div class="cl-label">Practical Rule</div>
+    <div class="cl-title">Once a tool result is processed, its raw output is noise</div>
+    <p>Ask yourself for each piece of history: <strong>"Does the model need to see the raw data, or just the conclusion drawn from it?"</strong> Clear tool call results from deep history. Keep decisions and key findings. This is the safest, lightest-touch form of compaction.</p>
+  </div>
+</section>
+
+<!-- ================================================
+     05 — CONTEXT RETRIEVAL STRATEGIES
+================================================ -->
+<div class="section-divider fade-in" id="retrieval">
+  <div class="section-number">05</div>
+  <h2>Context Retrieval Strategies</h2>
+  <p>Not all context is loaded upfront. Modern agents use three retrieval patterns depending on how dynamic and large their information landscape is.</p>
+</div>
+
+<section class="fade-in">
+  <div class="pipeline-wrap">
+    <h4>Three Retrieval Strategies Compared</h4>
+    <svg viewBox="0 0 860 310" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0,0 L10,5 L0,10 z" fill="#4f46e5"/>
+        </marker>
+        <marker id="arrG3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0,0 L10,5 L0,10 z" fill="#0d9488"/>
+        </marker>
+        <marker id="arrB3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0,0 L10,5 L0,10 z" fill="#0284c7"/>
+        </marker>
+      </defs>
+
+      <!-- Strategy 1: Pre-computed RAG -->
+      <text x="10" y="28" class="svg-text" fill="#7c3aed" font-size="12">① PRE-COMPUTED (RAG)</text>
+      <rect x="10" y="38" width="110" height="44" rx="8" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.2"/>
+      <text x="65" y="58" text-anchor="middle" class="svg-text" font-size="11">📄 Corpus</text>
+      <text x="65" y="74" text-anchor="middle" class="svg-text-sm" fill="#7c3aed">pre-indexed</text>
+      <line x1="120" y1="60" x2="155" y2="60" stroke="#7c3aed" stroke-width="1.2" marker-end="url(#arr3)"/>
+      <rect x="155" y="38" width="110" height="44" rx="8" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.2"/>
+      <text x="210" y="58" text-anchor="middle" class="svg-text" font-size="11">🔍 Vector</text>
+      <text x="210" y="74" text-anchor="middle" class="svg-text-sm">search</text>
+      <line x1="265" y1="60" x2="300" y2="60" stroke="#7c3aed" stroke-width="1.2" marker-end="url(#arr3)"/>
+      <rect x="300" y="38" width="110" height="44" rx="8" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.2"/>
+      <text x="355" y="58" text-anchor="middle" class="svg-text" font-size="11">Top-K chunks</text>
+      <text x="355" y="74" text-anchor="middle" class="svg-text-sm">→ into context</text>
+      <line x1="410" y1="60" x2="445" y2="60" stroke="#7c3aed" stroke-width="1.2" marker-end="url(#arr3)"/>
+      <rect x="445" y="38" width="90" height="44" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.2"/>
+      <text x="490" y="64" text-anchor="middle" class="svg-text" font-size="11" fill="#0d9488">LLM answers</text>
+      <text x="600" y="52" class="svg-text-sm" fill="#4f46e5">⚡ Fast (~150ms)</text>
+      <text x="600" y="67" class="svg-text-sm" fill="#8b92a8">Risk: stale index, large payload</text>
+
+      <!-- divider -->
+      <line x1="0" y1="100" x2="860" y2="100" stroke="#2a2f3e" stroke-width="1" stroke-dasharray="2 4"/>
+
+      <!-- Strategy 2: Just-in-Time (JIT) -->
+      <text x="10" y="122" class="svg-text" fill="#0284c7" font-size="12">② JUST-IN-TIME (Agent explores)</text>
+      <rect x="10" y="132" width="100" height="44" rx="8" fill="#f8fafc" stroke="#0284c7" stroke-width="1.2"/>
+      <text x="60" y="152" text-anchor="middle" class="svg-text" font-size="11">🤖 Agent</text>
+      <text x="60" y="168" text-anchor="middle" class="svg-text-sm">has references</text>
+      <line x1="110" y1="154" x2="145" y2="154" stroke="#0284c7" stroke-width="1.2" marker-end="url(#arr3)"/>
+      <rect x="145" y="132" width="120" height="44" rx="8" fill="#f8fafc" stroke="#0284c7" stroke-width="1.2"/>
+      <text x="205" y="152" text-anchor="middle" class="svg-text" font-size="11">🔧 Calls tool</text>
+      <text x="205" y="168" text-anchor="middle" class="svg-text-sm">read_file, query</text>
+      <line x1="265" y1="154" x2="300" y2="154" stroke="#0284c7" stroke-width="1.2" marker-end="url(#arr3)"/>
+      <rect x="300" y="132" width="120" height="44" rx="8" fill="#f8fafc" stroke="#0284c7" stroke-width="1.2"/>
+      <text x="360" y="152" text-anchor="middle" class="svg-text" font-size="11">📥 Loads only</text>
+      <text x="360" y="168" text-anchor="middle" class="svg-text-sm">what it needs</text>
+      <line x1="420" y1="154" x2="455" y2="154" stroke="#0284c7" stroke-width="1.2" marker-end="url(#arr3)"/>
+      <rect x="455" y="132" width="90" height="44" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.2"/>
+      <text x="500" y="160" text-anchor="middle" class="svg-text" font-size="11" fill="#0d9488">Acts + learns</text>
+      <text x="600" y="146" class="svg-text-sm" fill="#4f46e5">🧠 Fresh, lean context</text>
+      <text x="600" y="161" class="svg-text-sm" fill="#8b92a8">Cost: slower (runtime exploration)</text>
+
+      <!-- divider -->
+      <line x1="0" y1="195" x2="860" y2="195" stroke="#2a2f3e" stroke-width="1" stroke-dasharray="2 4"/>
+
+      <!-- Strategy 3: Hybrid -->
+      <text x="10" y="217" class="svg-text" fill="#0d9488" font-size="12">③ HYBRID (Best of both)</text>
+      <rect x="10" y="227" width="100" height="44" rx="8" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.2"/>
+      <text x="60" y="247" text-anchor="middle" class="svg-text" font-size="11">CLAUDE.md</text>
+      <text x="60" y="263" text-anchor="middle" class="svg-text-sm" fill="#7c3aed">pre-loaded</text>
+      <rect x="145" y="227" width="120" height="44" rx="8" fill="#f8fafc" stroke="#0284c7" stroke-width="1.2"/>
+      <text x="205" y="247" text-anchor="middle" class="svg-text" font-size="11">glob/grep</text>
+      <text x="205" y="263" text-anchor="middle" class="svg-text-sm" fill="#0284c7">JIT navigation</text>
+      <line x1="265" y1="249" x2="300" y2="249" stroke="#0d9488" stroke-width="1.5" marker-end="url(#arrG3)"/>
+      <rect x="300" y="227" width="150" height="44" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5"/>
+      <text x="375" y="247" text-anchor="middle" class="svg-text" font-size="11">Agent decides</text>
+      <text x="375" y="263" text-anchor="middle" class="svg-text-sm" fill="#0d9488">pre-load or explore?</text>
+      <line x1="450" y1="249" x2="485" y2="249" stroke="#0d9488" stroke-width="1.5" marker-end="url(#arrG3)"/>
+      <rect x="485" y="227" width="90" height="44" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5"/>
+      <text x="530" y="253" text-anchor="middle" class="svg-text" font-size="11" fill="#0d9488">Acts</text>
+      <text x="640" y="241" class="svg-text-sm" fill="#4f46e5">⚖ Balances speed + freshness</text>
+      <text x="640" y="256" class="svg-text-sm" fill="#8b92a8">Used by Claude Code</text>
+    </svg>
+  </div>
+
+  <div class="cmp-table-wrap">
+    <table class="cmp-table">
+      <thead>
+        <tr><th>Strategy</th><th>Speed</th><th>Context Size</th><th>Staleness Risk</th><th>Best for</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Pre-computed (RAG)</td><td>⚡ Fast</td><td>Controlled (Top-K)</td><td>Yes — index must be fresh</td><td>Static knowledge bases, docs Q&amp;A</td></tr>
+        <tr><td>Just-in-Time (JIT)</td><td>🐢 Slower</td><td>Minimal — on demand</td><td>No — reads live data</td><td>Code agents, file systems, live APIs</td></tr>
+        <tr><td>Hybrid</td><td>⚡/🐢 Mixed</td><td>Lean + adaptive</td><td>Partial — core pre-loaded</td><td>Most production agents</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p style="margin-top:1rem"><strong>Progressive disclosure</strong> is why JIT works: the agent loads only what it needs for the current step. File names, folder structures, and timestamps all provide metadata signals — the agent builds understanding layer by layer, keeping working memory lean.</p>
+</section>
+
+<!-- ================================================
+     06 — LONG-HORIZON TECHNIQUES
+================================================ -->
+<div class="section-divider fade-in" id="long">
+  <div class="section-number">06</div>
+  <h2>Long-Horizon Techniques</h2>
+  <p>What happens when a task spans hours — and the conversation history alone exceeds the context window? Three techniques address this directly.</p>
+</div>
+
+<section class="fade-in">
+  <p>Tasks like large codebase migrations, multi-hour research, or game-playing agents accumulate far more tokens than any context window can hold. You can't just wait for bigger windows — more tokens means more context rot regardless of window size.</p>
+
+  <div class="tech-grid">
+    <div class="tech-card">
+      <div class="tc-icon">🗜️</div>
+      <h4>Compaction</h4>
+      <p>When the conversation nears the context limit, pass the full history to the model, ask it to summarize the critical details, then start a fresh context window with just the summary.</p>
+      <p>The model preserves: architectural decisions, unresolved issues, key findings. It discards: redundant tool outputs, verbose intermediate steps.</p>
+      <div class="tc-when">⏱ Best for: tasks with extensive back-and-forth</div>
+    </div>
+    <div class="tech-card">
+      <div class="tc-icon">📝</div>
+      <h4>Structured Note-taking</h4>
+      <p>The agent regularly writes notes to an external memory file (<code>NOTES.md</code>, a to-do list). These notes are read back at the start of each new context window.</p>
+      <p>The agent tracks progress, decisions, and dependencies without keeping everything in-context. Claude playing Pokémon used this to maintain 1,000-step game state.</p>
+      <div class="tc-when">⏱ Best for: iterative development with clear milestones</div>
+    </div>
+    <div class="tech-card">
+      <div class="tc-icon">🤝</div>
+      <h4>Sub-agent Architectures</h4>
+      <p>An orchestrator agent keeps a high-level plan. Specialized sub-agents each handle focused tasks with clean, minimal context windows. Sub-agents return condensed summaries (1–2K tokens) instead of their full context.</p>
+      <p>This isolates context pollution — deep research stays inside the sub-agent. The lead agent only sees the distilled result.</p>
+      <div class="tc-when">⏱ Best for: parallel research and complex multi-step analysis</div>
+    </div>
+  </div>
+
+  <!-- Compaction diagram -->
+  <div class="pipeline-wrap" style="margin-top:2rem">
+    <h4>Compaction — Distill and Continue</h4>
+    <svg viewBox="0 0 860 200" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0,0 L10,5 L0,10 z" fill="#4f46e5"/>
+        </marker>
+      </defs>
+      <!-- Full conversation block -->
+      <rect x="10" y="30" width="160" height="120" rx="10" fill="#f8fafc" stroke="#ef5350" stroke-width="1.5"/>
+      <text x="90" y="54" text-anchor="middle" class="svg-text" fill="#e11d48">Context</text>
+      <text x="90" y="70" text-anchor="middle" class="svg-text" fill="#e11d48">Window Full</text>
+      <!-- stacked lines representing dense history -->
+      <rect x="20" y="82" width="140" height="6" rx="2" fill="#e11d48" opacity="0.4"/>
+      <rect x="20" y="93" width="140" height="6" rx="2" fill="#e11d48" opacity="0.35"/>
+      <rect x="20" y="104" width="140" height="6" rx="2" fill="#e11d48" opacity="0.3"/>
+      <rect x="20" y="115" width="140" height="6" rx="2" fill="#e11d48" opacity="0.25"/>
+      <rect x="20" y="126" width="140" height="6" rx="2" fill="#e11d48" opacity="0.2"/>
+      <rect x="20" y="137" width="90" height="6" rx="2" fill="#e11d48" opacity="0.15"/>
+
+      <!-- Arrow to LLM compactor -->
+      <line x1="170" y1="90" x2="210" y2="90" stroke="#4f46e5" stroke-width="1.5" marker-end="url(#arr4)"/>
+      <rect x="210" y="60" width="130" height="60" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.5" class="svg-pulse"/>
+      <text x="275" y="87" text-anchor="middle" class="svg-text" fill="#4f46e5">🤖 Summarize</text>
+      <text x="275" y="105" text-anchor="middle" class="svg-text-sm">keep what matters</text>
+      <text x="275" y="119" text-anchor="middle" class="svg-text-sm">drop redundant</text>
+
+      <!-- Arrow to summary -->
+      <line x1="340" y1="90" x2="380" y2="90" stroke="#4f46e5" stroke-width="1.5" marker-end="url(#arr4)"/>
+      <rect x="380" y="55" width="130" height="70" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5"/>
+      <text x="445" y="78" text-anchor="middle" class="svg-text" fill="#0d9488">📋 Summary</text>
+      <text x="445" y="96" text-anchor="middle" class="svg-text-sm" fill="#0d9488">decisions, bugs,</text>
+      <text x="445" y="110" text-anchor="middle" class="svg-text-sm" fill="#0d9488">key context</text>
+
+      <!-- Plus recent files -->
+      <text x="520" y="95" class="svg-text-sm" fill="#4f46e5">+ 5 recent files</text>
+
+      <!-- Arrow to new context -->
+      <line x1="510" y1="90" x2="550" y2="90" stroke="#0d9488" stroke-width="1.5" marker-end="url(#arr4)"/>
+      <rect x="550" y="40" width="170" height="120" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+      <text x="635" y="64" text-anchor="middle" class="svg-text" fill="#0d9488">New Clean</text>
+      <text x="635" y="80" text-anchor="middle" class="svg-text" fill="#0d9488">Context Window</text>
+      <rect x="560" y="92" width="150" height="8" rx="2" fill="#0d9488" opacity="0.5"/>
+      <rect x="560" y="105" width="120" height="8" rx="2" fill="#0d9488" opacity="0.35"/>
+      <rect x="560" y="118" width="100" height="8" rx="2" fill="#0d9488" opacity="0.2"/>
+      <text x="635" y="148" text-anchor="middle" class="svg-text-sm" fill="#0d9488">agent continues</text>
+
+      <!-- Label "90% smaller" -->
+      <text x="440" y="153" text-anchor="middle" class="svg-text" fill="#4f46e5" font-size="11">≈ 90% token reduction</text>
+    </svg>
+  </div>
+
+  <!-- Sub-agent diagram -->
+  <div class="pipeline-wrap" style="margin-top:1.5rem">
+    <h4>Sub-agent Architecture — Isolated Contexts, Distilled Results</h4>
+    <svg viewBox="0 0 860 210" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0,0 L10,5 L0,10 z" fill="#4f46e5"/>
+        </marker>
+        <marker id="arrG5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0,0 L10,5 L0,10 z" fill="#0d9488"/>
+        </marker>
+      </defs>
+
+      <!-- Orchestrator -->
+      <rect x="10" y="75" width="150" height="60" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="2" class="svg-pulse"/>
+      <text x="85" y="100" text-anchor="middle" class="svg-text" fill="#4f46e5">🤖 Orchestrator</text>
+      <text x="85" y="118" text-anchor="middle" class="svg-text-sm">high-level plan</text>
+      <text x="85" y="130" text-anchor="middle" class="svg-text-sm">lean context</text>
+
+      <!-- Arrows to sub-agents -->
+      <line x1="160" y1="85" x2="230" y2="45" stroke="#0284c7" stroke-width="1.2" marker-end="url(#arr5)"/>
+      <line x1="160" y1="105" x2="230" y2="105" stroke="#0284c7" stroke-width="1.2" marker-end="url(#arr5)"/>
+      <line x1="160" y1="120" x2="230" y2="165" stroke="#0284c7" stroke-width="1.2" marker-end="url(#arr5)"/>
+
+      <!-- Sub-agent 1 -->
+      <rect x="230" y="15" width="170" height="60" rx="10" fill="#f8fafc" stroke="#0284c7" stroke-width="1.2"/>
+      <text x="315" y="38" text-anchor="middle" class="svg-text" fill="#0284c7">Sub-agent A</text>
+      <text x="315" y="54" text-anchor="middle" class="svg-text-sm">deep research</text>
+      <text x="315" y="68" text-anchor="middle" class="svg-text-sm">50K+ tokens internal</text>
+
+      <!-- Sub-agent 2 -->
+      <rect x="230" y="75" width="170" height="60" rx="10" fill="#f8fafc" stroke="#0284c7" stroke-width="1.2"/>
+      <text x="315" y="98" text-anchor="middle" class="svg-text" fill="#0284c7">Sub-agent B</text>
+      <text x="315" y="114" text-anchor="middle" class="svg-text-sm">code analysis</text>
+      <text x="315" y="128" text-anchor="middle" class="svg-text-sm">30K+ tokens internal</text>
+
+      <!-- Sub-agent 3 -->
+      <rect x="230" y="135" width="170" height="60" rx="10" fill="#f8fafc" stroke="#0284c7" stroke-width="1.2"/>
+      <text x="315" y="158" text-anchor="middle" class="svg-text" fill="#0284c7">Sub-agent C</text>
+      <text x="315" y="174" text-anchor="middle" class="svg-text-sm">data processing</text>
+      <text x="315" y="188" text-anchor="middle" class="svg-text-sm">20K+ tokens internal</text>
+
+      <!-- Return arrows (compressed summaries) -->
+      <line x1="400" y1="45" x2="480" y2="85" stroke="#0d9488" stroke-width="1.5" marker-end="url(#arrG5)"/>
+      <line x1="400" y1="105" x2="480" y2="105" stroke="#0d9488" stroke-width="1.5" marker-end="url(#arrG5)"/>
+      <line x1="400" y1="165" x2="480" y2="125" stroke="#0d9488" stroke-width="1.5" marker-end="url(#arrG5)"/>
+
+      <!-- Summaries box -->
+      <rect x="480" y="65" width="160" height="80" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5"/>
+      <text x="560" y="88" text-anchor="middle" class="svg-text" fill="#0d9488">📋 Summaries</text>
+      <text x="560" y="104" text-anchor="middle" class="svg-text-sm" fill="#0d9488">1–2K tokens each</text>
+      <text x="560" y="120" text-anchor="middle" class="svg-text-sm">condensed findings</text>
+      <text x="560" y="136" text-anchor="middle" class="svg-text-sm">no raw search data</text>
+
+      <!-- Final arrow to result -->
+      <line x1="640" y1="105" x2="680" y2="105" stroke="#0d9488" stroke-width="2" marker-end="url(#arrG5)"/>
+      <rect x="680" y="75" width="160" height="60" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+      <text x="760" y="98" text-anchor="middle" class="svg-text" fill="#0d9488">🎯 Orchestrator</text>
+      <text x="760" y="114" text-anchor="middle" class="svg-text-sm" fill="#0d9488">synthesizes &amp; decides</text>
+      <text x="760" y="128" text-anchor="middle" class="svg-text-sm">still lean context</text>
+    </svg>
+  </div>
+
+  <div class="cmp-table-wrap" style="margin-top:1.5rem">
+    <table class="cmp-table">
+      <thead>
+        <tr><th>Technique</th><th>When to Use</th><th>Key Benefit</th><th>Watch Out For</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Compaction</td><td>Long back-and-forth conversations</td><td>Maintains conversational flow</td><td>Overly aggressive — can lose subtle context</td></tr>
+        <tr><td>Structured Note-taking</td><td>Iterative work with clear milestones</td><td>Persistent memory with minimal overhead</td><td>Note format must be agent-readable</td></tr>
+        <tr><td>Sub-agent Architecture</td><td>Parallel research, complex analysis</td><td>Isolates context pollution between tasks</td><td>Coordination overhead from orchestration</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ================================================
+     07 — SUMMARY & PITFALLS
+================================================ -->
+<div class="section-divider fade-in" id="summary">
+  <div class="section-number">07</div>
+  <h2>Summary &amp; Common Pitfalls</h2>
+  <p>The single principle behind all context engineering decisions, and the mistakes that trip up most teams.</p>
+</div>
+
+<section class="fade-in">
+  <div class="callout" style="margin-bottom:2.5rem">
+    <div class="cl-label">The Golden Rule</div>
+    <div class="cl-title">Find the smallest set of high-signal tokens that maximizes the likelihood of your desired outcome</div>
+    <p>Every technique in context engineering is a means to this end. When you write a concise system prompt, design minimal tools, curate canonical examples, compact long conversations, or spin up sub-agents — you are all doing the same thing: <strong>protecting the model's finite attention budget</strong> so it can focus on what actually matters.</p>
+  </div>
+
+  <h3>Common Pitfalls</h3>
+  <div class="pitfall-grid">
+    <div class="pitfall">
+      <h4>Oversized System Prompt</h4>
+      <p>Engineers list every possible rule, edge case, and example in one giant prompt. This wastes tokens and actually confuses the model — signal gets lost in noise.</p>
+      <span class="fix">✓ Start minimal. Add instructions only when you observe a specific failure mode in testing.</span>
+    </div>
+    <div class="pitfall">
+      <h4>Ambiguous or Overlapping Tools</h4>
+      <p>The agent can't decide which tool to use, calls the wrong one, wastes tokens on the error, and retries — burning context on a loop that never completes correctly.</p>
+      <span class="fix">✓ If a human can't pick the right tool in 2 seconds, redesign. One tool, one purpose.</span>
+    </div>
+    <div class="pitfall">
+      <h4>Never Pruning Message History</h4>
+      <p>After 50 turns, the raw tool outputs from turn 3 are still in context, contributing zero signal while eating tokens and pushing important context out of the window.</p>
+      <span class="fix">✓ Clear processed tool results. Keep only decisions and key findings from old turns.</span>
+    </div>
+    <div class="pitfall">
+      <h4>Assuming Bigger = Better</h4>
+      <p>Adding 200K context doesn't mean the model will use all of it effectively. Context rot starts well before the limit. "Lost in the middle" means important info gets ignored.</p>
+      <span class="fix">✓ Keep context tight. Reranking to Top-3 beats dumping Top-20 raw chunks.</span>
+    </div>
+    <div class="pitfall">
+      <h4>Ignoring Compaction</h4>
+      <p>Long-running agents accumulate so much history that every new turn is less accurate than the last — but engineers only notice after the agent fails a multi-hour task.</p>
+      <span class="fix">✓ Implement compaction early. Start by clearing tool results, then add full summarization.</span>
+    </div>
+    <div class="pitfall">
+      <h4>Skipping the Hybrid Strategy</h4>
+      <p>Teams go all-in on pre-computed RAG (stale data) or all-in on JIT exploration (slow). Neither alone handles the full range of agent tasks well.</p>
+      <span class="fix">✓ Pre-load stable reference context; use JIT tools for dynamic, live data access.</span>
+    </div>
+  </div>
+
+  <!-- Quick reference: beginner to advanced path -->
+  <h3 style="margin-top:2.5rem">Your Learning Path — Beginner to Advanced</h3>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div>
+        <h4>Beginner — Understand the Window</h4>
+        <p>Know what fills the context window (system prompt, tools, history, retrieved data). Understand that every token costs attention. Write a clear, minimal system prompt and test it.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div>
+        <h4>Intermediate — Design Clean Tools &amp; Manage History</h4>
+        <p>Define tools with single, clear purposes. After each multi-turn session, manually prune the history you would keep vs. discard. Understand why context rot happens (n²).</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div>
+        <h4>Advanced — Retrieval Strategies</h4>
+        <p>Choose between pre-computed (RAG), JIT (agent explores), and hybrid retrieval based on your data's dynamism. Implement metadata signals (filenames, timestamps) to guide JIT navigation.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div>
+        <h4>Expert — Long-Horizon Architecture</h4>
+        <p>Implement compaction for long conversations. Add structured note-taking for stateful agents. Design sub-agent orchestration for parallel tasks. Measure context efficiency, not just answer quality.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>Context Engineering — Zero to Hero · Part of the AI Learning Blog Series</p>
+  <div class="next-links">
+    <a href="rag-zero-to-hero.html" class="next-link">
+      <div class="nl-label">Foundation</div>
+      <div class="nl-title">→ RAG Zero to Hero</div>
+    </a>
+    <a href="agentic-rag-zero-to-hero.html" class="next-link">
+      <div class="nl-label">Next Level</div>
+      <div class="nl-title">→ Agentic RAG Zero to Hero</div>
+    </a>
+    <a href="MCP-zero-to-hero.html" class="next-link">
+      <div class="nl-label">Protocol Layer</div>
+      <div class="nl-title">→ MCP Zero to Hero</div>
+    </a>
+    <a href="../index.html" class="next-link">
+      <div class="nl-label">All Topics</div>
+      <div class="nl-title">→ Learning Hub</div>
+    </a>
+  </div>
+  <p style="margin-top:1.5rem">Based on <a href="https://www.anthropic.com/engineering/context-engineering" target="_blank" rel="noopener">Anthropic's Context Engineering article</a> by Prithvi Rajasekaran, Ethan Dixon, Carly Ryan &amp; Jeremy Hadfield.</p>
+</footer>
+
+<script>
+// Progress bar
+const bar = document.getElementById('progressBar');
+window.addEventListener('scroll', () => {
+  const pct = window.scrollY / (document.documentElement.scrollHeight - window.innerHeight) * 100;
+  bar.style.width = pct + '%';
+});
+
+// Fade-in on scroll
+const obs = new IntersectionObserver(els => els.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); }), {threshold: 0.1});
+document.querySelectorAll('.fade-in').forEach(el => obs.observe(el));
+
+// Active nav link
+const sections = document.querySelectorAll('[id]');
+const navLinks = document.querySelectorAll('nav .nav-links a');
+window.addEventListener('scroll', () => {
+  let cur = '';
+  sections.forEach(s => { if(window.scrollY >= s.offsetTop - 80) cur = s.id; });
+  navLinks.forEach(a => {
+    a.classList.toggle('active', a.getAttribute('href') === '#' + cur);
+  });
+});
+</script>
+</body>
+</html>

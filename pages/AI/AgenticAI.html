@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agentic AI — Beyond Generative AI | A Visual Deep Dive</title>
+
+<!-- SEO -->
+<meta name="description" content="A developer-focused visual guide to Agentic AI: what it is, how it differs from Generative AI, the anatomy of an AI agent, the Perceive-Reason-Act-Learn loop, and how to build agent loops, ReAct, and RAG agents in Python.">
+<meta name="theme-color" content="#0a0c10">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Agentic AI — Beyond Generative AI | A Visual Deep Dive">
+<meta property="og:description" content="What Agentic AI is, the 6 agent types, the Perceive→Reason→Act→Learn loop, and real enterprise examples.">
+
+<!-- Inline SVG favicon -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230a0c10'/%3E%3Ccircle cx='50' cy='50' r='18' fill='none' stroke='%23ffde00' stroke-width='6'/%3E%3Ccircle cx='50' cy='50' r='6' fill='%2344a340'/%3E%3C/svg%3E">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+
+<!-- ===== NAV ===== -->
+<nav>
+  <div class="brand">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>
+    </svg>
+    <span>Agentic AI — Visual Deep Dive</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#what">What</a></li>
+    <li><a href="#vs">Gen AI vs Agentic</a></li>
+    <li><a href="#vs-agents">Agentic vs AI Agents</a></li>
+    <li><a href="#anatomy">Anatomy</a></li>
+    <li><a href="#loop">How it Works</a></li>
+    <li><a href="#build">Agent in Python</a></li>
+    <li><a href="#support">Support Example</a></li>
+    <li><a href="#supply">Supply Chain</a></li>
+    <li><a href="#patterns">Workflow Patterns</a></li>
+    <li><a href="#demo">RAG Agent Demo</a></li>
+    <li><a href="#future">Future</a></li>
+  </ul>
+</nav>
+<div class="progress-bar" id="progressBar"></div>
+
+<!-- ===== HERO ===== -->
+<header class="hero">
+  <h1>Agentic AI<span class="h1-sub">Beyond Generative AI</span></h1>
+  <p class="subtitle">
+    An AI that doesn't just <em>answer</em> questions — it <strong>thinks, plans, and acts</strong> to
+    solve complex problems on your behalf. This developer-focused guide takes you from zero to hero: what
+    Agentic AI is, how it differs from Generative AI, and how to <strong>build agent loops, ReAct, and
+    RAG agents in Python</strong> — with worked enterprise examples.
+  </p>
+  <div class="cta-row">
+    <a class="cta primary" href="#what">▶ Start here</a>
+    <a class="cta ghost" href="#build">Jump to the code</a>
+  </div>
+  <div class="session-info">
+    <div class="session-stat"><div class="number">5</div><div class="label">Code Examples</div></div>
+    <div class="session-stat"><div class="number">4</div><div class="label">Step Loop</div></div>
+    <div class="session-stat"><div class="number">3</div><div class="label">Core Components</div></div>
+    <div class="session-stat"><div class="number">2</div><div class="label">Enterprise Demos</div></div>
+  </div>
+</header>
+
+<!-- ============================================================
+     SECTION 01 — WHAT IS AGENTIC AI
+============================================================ -->
+<div class="section-divider fade-in" id="what">
+  <div class="section-number">01</div>
+  <h2>What is Agentic AI?</h2>
+  <p>Imagine an AI that doesn't just answer questions, but actually helps you <strong>solve complex
+  problems</strong>. Welcome to Agentic AI — where artificial intelligence becomes your personal
+  problem-solver.</p>
+</div>
+
+<section class="fade-in">
+  <div class="big-quote">
+    <span>Old AI:</span> follow strict rules, wait for instructions.<br>
+    <span>Agentic AI:</span> think, plan, act — independently.
+  </div>
+
+  <p class="lead">Agentic AI represents a significant evolution from traditional generative AI. While
+  generative AI focuses on <strong>creating content</strong> or responding to prompts, agentic AI can
+  pursue goals on its own. In short, it can:</p>
+
+  <div class="prim-grid">
+    <div class="prim-card resource">
+      <div class="prim-icon">🎯</div>
+      <h4>Plan &amp; execute autonomously</h4>
+      <div class="prim-sub">goal-driven</div>
+      <p>Takes a high-level goal and autonomously plans and executes the complex, multi-step tasks needed
+      to reach it — without a human scripting every move.</p>
+    </div>
+    <div class="prim-card tool">
+      <div class="prim-icon">🧭</div>
+      <h4>Decide &amp; act</h4>
+      <div class="prim-sub">minimal human intervention</div>
+      <p>Makes decisions and takes real actions — calling APIs, updating systems, sending messages — with
+      minimal human supervision.</p>
+    </div>
+    <div class="prim-card prompt">
+      <div class="prim-icon">🪜</div>
+      <h4>Break down goals</h4>
+      <div class="prim-sub">decomposition</div>
+      <p>Splits a big, fuzzy objective into smaller, manageable, executable sub-steps and tackles them in
+      sequence.</p>
+    </div>
+    <div class="prim-card warn">
+      <div class="prim-icon">📈</div>
+      <h4>Learn &amp; adapt</h4>
+      <div class="prim-sub">feedback loop</div>
+      <p>Learns and adapts from previous interactions and outcomes, course-correcting to do better next
+      time.</p>
+    </div>
+  </div>
+
+  <div class="usecase">
+    <div class="uc-label">In one line</div>
+    <div class="uc-title">An AI agent reasons about how to achieve a goal, using the inputs and tools at its disposal.</div>
+    <p>That single sentence is the whole idea. The rest of this guide unpacks the <em>how</em>: the
+    components, the loop, the types, and real examples.</p>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 02 — GEN AI vs AGENTIC AI
+============================================================ -->
+<div class="section-divider fade-in" id="vs">
+  <div class="section-number">02</div>
+  <h2>Generative AI vs Agentic AI</h2>
+  <p>Both are built on large language models — but they behave very differently. Generative AI is
+  <strong>reactive</strong>; Agentic AI is <strong>proactive</strong>.</p>
+</div>
+
+<section class="fade-in">
+  <div class="cmp-grid">
+    <div class="cmp-card bad">
+      <h4><span class="icon">💬</span>Generative AI</h4>
+      <ul>
+        <li>Responds to specific prompts</li>
+        <li>Creates content based on the input you give it</li>
+        <li>Provides static, one-time responses</li>
+        <li>Limited to generating text, images, or code</li>
+        <li>Requires detailed human guidance for each task</li>
+      </ul>
+    </div>
+    <div class="cmp-card good">
+      <h4><span class="icon">🤖</span>Agentic AI</h4>
+      <ul>
+        <li>Sets and pursues complex goals independently</li>
+        <li>Creates multi-step action plans</li>
+        <li>Adapts and learns from previous attempts</li>
+        <li>Makes decisions and course corrections</li>
+        <li>Works across multiple systems and tools</li>
+        <li>Demonstrates reasoning and strategic thinking</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="cmp-table-wrap">
+    <table class="cmp-table">
+      <thead>
+        <tr><th>Dimension</th><th>Generative AI</th><th>Agentic AI</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Trigger</td><td>A single prompt</td><td>A goal</td></tr>
+        <tr><td>Output</td><td>One static response</td><td>A sequence of actions + a result</td></tr>
+        <tr><td>Autonomy</td><td><span class="badge red">Low</span> — needs guidance per task</td><td><span class="badge green">High</span> — self-directs</td></tr>
+        <tr><td>Tools</td><td>None (text in → text out)</td><td>Calls APIs, databases, services</td></tr>
+        <tr><td>Memory</td><td>Usually stateless</td><td>Maintains state &amp; memory across steps</td></tr>
+        <tr><td>Learning</td><td>Fixed at inference</td><td>Adapts from feedback &amp; outcomes</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 03 — AGENTIC AI vs AI AGENTS
+============================================================ -->
+<div class="section-divider fade-in" id="vs-agents">
+  <div class="section-number">03</div>
+  <h2>Agentic AI vs AI Agents</h2>
+  <p>These two terms sound almost identical and are constantly mixed up — but to an engineer they describe
+  two <strong>different scopes of autonomy</strong>. An <strong>AI Agent</strong> is a single worker that
+  does one task you assign it. <strong>Agentic AI</strong> is a system that owns a goal, decides what tasks
+  are even needed, and orchestrates one or more agents to get there.</p>
+</div>
+
+<section class="fade-in">
+  <div class="big-quote">
+    <span>AI Agent:</span> "Do this task for me." (a tool that executes)<br>
+    <span>Agentic AI:</span> "Achieve this goal for me." (a system that decides)
+  </div>
+
+  <!-- Side-by-side definition cards -->
+  <div class="cmp-grid">
+    <div class="cmp-card bad">
+      <h4><span class="icon">🔧</span>AI Agent — the task doer</h4>
+      <ul>
+        <li>Built to perform a <strong>specific, predefined task</strong></li>
+        <li>Reacts to your command — does exactly what it's told</li>
+        <li>Little to no independent decision-making</li>
+        <li>Usually a single tool / single skill (chatbot, autocomplete)</li>
+        <li>No long-term goal, no self-orchestration</li>
+        <li>Stops when the one task is done</li>
+      </ul>
+    </div>
+    <div class="cmp-card good">
+      <h4><span class="icon">🧠</span>Agentic AI — the goal owner</h4>
+      <ul>
+        <li>Pursues a <strong>high-level goal</strong> autonomously</li>
+        <li>Plans, decides <em>which</em> tasks are needed and in what order</li>
+        <li>Coordinates multiple tools / sub-agents to get there</li>
+        <li>Maintains state &amp; memory across many steps</li>
+        <li>Learns from outcomes and course-corrects</li>
+        <li>Keeps going until the <em>goal</em> is met</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Flow diagram: how the two relate -->
+  <div class="pipeline-wrap">
+    <h4>How They Relate — Agentic AI Orchestrates AI Agents</h4>
+    <svg viewBox="0 0 820 340" role="img" aria-label="Agentic AI orchestrating multiple AI agents">
+      <!-- Goal input -->
+      <rect x="20" y="140" width="150" height="60" rx="10" fill="#f0fdfa" stroke="#0d9488"/>
+      <text x="95" y="166" text-anchor="middle" class="svg-text">🎯 Goal</text>
+      <text x="95" y="186" text-anchor="middle" class="svg-text-sm">"resolve refund"</text>
+
+      <!-- Agentic AI brain (orchestrator) -->
+      <rect x="250" y="110" width="190" height="120" rx="14" fill="#f5f3ff" stroke="#7c3aed" class="svg-pulse"/>
+      <text x="345" y="150" text-anchor="middle" class="svg-text">🧠 Agentic AI</text>
+      <text x="345" y="172" text-anchor="middle" class="svg-text-sm">plan · decide · route</text>
+      <text x="345" y="192" text-anchor="middle" class="svg-text-sm">memory + reasoning</text>
+      <text x="345" y="212" text-anchor="middle" class="svg-text-sm">course-correct</text>
+
+      <!-- AI Agents (workers) -->
+      <rect x="560" y="30" width="220" height="56" rx="10" fill="#eff6ff" stroke="#0284c7"/>
+      <text x="670" y="54" text-anchor="middle" class="svg-text">🔧 Agent: Lookup Order</text>
+      <text x="670" y="72" text-anchor="middle" class="svg-text-sm">queries the DB</text>
+
+      <rect x="560" y="142" width="220" height="56" rx="10" fill="#eff6ff" stroke="#0284c7"/>
+      <text x="670" y="166" text-anchor="middle" class="svg-text">🔧 Agent: Check Policy</text>
+      <text x="670" y="184" text-anchor="middle" class="svg-text-sm">reads refund rules</text>
+
+      <rect x="560" y="254" width="220" height="56" rx="10" fill="#eff6ff" stroke="#0284c7"/>
+      <text x="670" y="278" text-anchor="middle" class="svg-text">🔧 Agent: Issue Refund</text>
+      <text x="670" y="296" text-anchor="middle" class="svg-text-sm">calls payment API</text>
+
+      <!-- Edges: goal -> brain -->
+      <path d="M170 170 H250" class="svg-edge-active"/>
+      <!-- brain -> agents -->
+      <path d="M440 150 C500 150 510 58 560 58" class="svg-edge-active"/>
+      <path d="M440 170 H560" class="svg-edge-active"/>
+      <path d="M440 190 C500 190 510 282 560 282" class="svg-edge-active"/>
+      <!-- agents -> brain (results back) -->
+      <path d="M560 78 C505 95 500 135 442 150" class="svg-edge"/>
+      <path d="M560 186 H444" class="svg-edge"/>
+      <path d="M560 302 C505 290 500 215 442 192" class="svg-edge"/>
+    </svg>
+  </div>
+
+  <div class="usecase">
+    <div class="uc-label">Read the diagram</div>
+    <div class="uc-title">The agents are the hands; Agentic AI is the brain that decides which hand to use, when.</div>
+    <p>Each <strong>AI Agent</strong> (blue) is a narrow tool that does one job on command. <strong>Agentic
+    AI</strong> (purple) takes the goal, breaks it into sub-tasks, calls the right agents in the right
+    order, reads their results, and loops until the goal is achieved. Every Agentic AI <em>contains</em>
+    agents — but a lone agent is not Agentic AI.</p>
+  </div>
+
+  <!-- Comparison table -->
+  <div class="cmp-table-wrap">
+    <table class="cmp-table">
+      <thead>
+        <tr><th>Dimension</th><th>AI Agent</th><th>Agentic AI</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Scope</td><td>One specific task</td><td>An end-to-end goal</td></tr>
+        <tr><td>Autonomy</td><td><span class="badge red">Low</span> — does what it's told</td><td><span class="badge green">High</span> — self-directs</td></tr>
+        <tr><td>Decision-making</td><td>Minimal / rule-based</td><td>Plans, reasons, prioritizes</td></tr>
+        <tr><td>Orchestration</td><td>Runs alone</td><td>Coordinates many agents/tools</td></tr>
+        <tr><td>Memory &amp; state</td><td>Usually stateless</td><td>Persistent across steps</td></tr>
+        <tr><td>Learning</td><td>Static behavior</td><td>Adapts from feedback</td></tr>
+        <tr><td>Stops when…</td><td>The task is done</td><td>The goal is achieved</td></tr>
+        <tr><td>Analogy</td><td>A calculator</td><td>An accountant using calculators</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 1:1 Engineering example -->
+  <h3>A 1 : 1 Engineering Example — "Handle a customer refund"</h3>
+  <p class="lead">Same business request, two very different implementations. Watch how an <strong>AI Agent</strong>
+  handles one slice, while <strong>Agentic AI</strong> owns the whole outcome.</p>
+
+  <div class="cmp-grid">
+    <div class="cmp-card bad">
+      <h4><span class="icon">🔧</span>If you build an <em>AI Agent</em></h4>
+      <ul>
+        <li><strong>You</strong> decide the steps; the agent does just one</li>
+        <li>e.g. a <code>lookupOrder(orderId)</code> chatbot skill</li>
+        <li>Returns the order status — and stops</li>
+        <li>A human (or your code) must call the next step</li>
+        <li>No awareness of "refund" as a goal</li>
+      </ul>
+    </div>
+    <div class="cmp-card good">
+      <h4><span class="icon">🧠</span>If you build <em>Agentic AI</em></h4>
+      <ul>
+        <li><strong>It</strong> decides the steps from the goal "refund this customer"</li>
+        <li>Looks up the order → checks the policy → validates eligibility</li>
+        <li>Decides: refund, partial refund, or escalate</li>
+        <li>Calls the payment API, emails the customer, logs the case</li>
+        <li>If a step fails, it retries or replans — then confirms the goal is met</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pipeline-wrap">
+    <h4>Same Request, Two Execution Paths</h4>
+    <svg viewBox="0 0 820 250" role="img" aria-label="AI Agent single step versus Agentic AI multi-step plan">
+      <!-- Shared request -->
+      <rect x="20" y="100" width="150" height="56" rx="10" fill="#fff7ed" stroke="#d97706"/>
+      <text x="95" y="124" text-anchor="middle" class="svg-text">📩 "Refund</text>
+      <text x="95" y="142" text-anchor="middle" class="svg-text-sm">order #8842"</text>
+
+      <!-- AI Agent path (top) -->
+      <rect x="250" y="30" width="180" height="52" rx="10" fill="#eff6ff" stroke="#0284c7"/>
+      <text x="340" y="52" text-anchor="middle" class="svg-text">🔧 lookupOrder()</text>
+      <text x="340" y="70" text-anchor="middle" class="svg-text-sm">returns status → stops</text>
+      <rect x="500" y="30" width="150" height="52" rx="10" fill="#f8fafc" stroke="#5a6175"/>
+      <text x="575" y="54" text-anchor="middle" class="svg-text-sm">🧍 human does</text>
+      <text x="575" y="70" text-anchor="middle" class="svg-text-sm">the rest…</text>
+      <text x="575" y="18" text-anchor="middle" class="svg-text-sm" fill="#0284c7">AI AGENT — 1 task</text>
+
+      <!-- Agentic AI path (bottom) -->
+      <rect x="250" y="160" width="120" height="52" rx="10" fill="#f5f3ff" stroke="#7c3aed" class="svg-pulse"/>
+      <text x="310" y="184" text-anchor="middle" class="svg-text">🧠 Plan</text>
+      <text x="310" y="202" text-anchor="middle" class="svg-text-sm">decompose goal</text>
+      <rect x="400" y="160" width="120" height="52" rx="10" fill="#eff6ff" stroke="#0284c7"/>
+      <text x="460" y="184" text-anchor="middle" class="svg-text-sm">lookup +</text>
+      <text x="460" y="202" text-anchor="middle" class="svg-text-sm">check policy</text>
+      <rect x="550" y="160" width="120" height="52" rx="10" fill="#eff6ff" stroke="#0284c7"/>
+      <text x="610" y="184" text-anchor="middle" class="svg-text-sm">refund +</text>
+      <text x="610" y="202" text-anchor="middle" class="svg-text-sm">notify</text>
+      <rect x="700" y="160" width="100" height="52" rx="10" fill="#f0fdfa" stroke="#0d9488"/>
+      <text x="750" y="184" text-anchor="middle" class="svg-text">✅ Goal</text>
+      <text x="750" y="202" text-anchor="middle" class="svg-text-sm">met</text>
+      <text x="310" y="148" text-anchor="middle" class="svg-text-sm" fill="#7c3aed">AGENTIC AI — owns the goal</text>
+
+      <!-- Edges -->
+      <path d="M170 120 C205 120 215 56 250 56" class="svg-edge-active"/>
+      <path d="M430 56 H500" class="svg-edge"/>
+      <path d="M170 136 C205 136 215 186 250 186" class="svg-edge-active"/>
+      <path d="M370 186 H400" class="svg-edge-active"/>
+      <path d="M520 186 H550" class="svg-edge-active"/>
+      <path d="M670 186 H700" class="svg-edge-active"/>
+    </svg>
+  </div>
+
+  <div class="usecase">
+    <div class="uc-label">Engineer's takeaway</div>
+    <div class="uc-title">Build an AI Agent when the steps are known. Build Agentic AI when the steps must be figured out.</div>
+    <p>If you can write the workflow as a fixed script, you need a set of <strong>AI Agents</strong> (tools)
+    wired together by your code. If the workflow itself depends on the situation and must be reasoned out at
+    runtime, you need <strong>Agentic AI</strong> to plan and orchestrate those agents. In practice, modern
+    systems combine both: Agentic AI is the conductor, AI Agents are the orchestra.</p>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 04 — ANATOMY OF AN AI AGENT
+============================================================ -->
+<div class="section-divider fade-in" id="anatomy">
+  <div class="section-number">04</div>
+  <h2>Anatomy of an AI Agent</h2>
+  <p>An AI agent is an autonomous application that uses the <strong>reasoning capabilities of an LLM</strong>
+  to pursue a goal. Under the hood, every agent has three primary
+  components.</p>
+</div>
+
+<section class="fade-in">
+  <div class="pipeline-wrap">
+    <h4>The Three Core Components</h4>
+    <svg viewBox="0 0 820 230" role="img" aria-label="Agent components: Model, Tools, Orchestration">
+      <!-- Goal in -->
+      <rect x="10" y="90" width="110" height="50" rx="10" fill="#f0fdfa" stroke="#5a6175"/>
+      <text x="65" y="112" text-anchor="middle" class="svg-text">Goal +</text>
+      <text x="65" y="130" text-anchor="middle" class="svg-text">Inputs</text>
+
+      <!-- Model -->
+      <rect x="180" y="30" width="150" height="70" rx="12" fill="#eff6ff" stroke="#0284c7" class="svg-pulse"/>
+      <text x="255" y="58" text-anchor="middle" class="svg-text">🧠 Model</text>
+      <text x="255" y="80" text-anchor="middle" class="svg-text-sm">reason · plan · respond</text>
+
+      <!-- Orchestration -->
+      <rect x="180" y="130" width="150" height="70" rx="12" fill="#f5f3ff" stroke="#7c3aed"/>
+      <text x="255" y="158" text-anchor="middle" class="svg-text">🔄 Orchestration</text>
+      <text x="255" y="180" text-anchor="middle" class="svg-text-sm">memory · state · plan</text>
+
+      <!-- Tools -->
+      <rect x="400" y="80" width="150" height="70" rx="12" fill="#f0fdfa" stroke="#0d9488"/>
+      <text x="475" y="108" text-anchor="middle" class="svg-text">🛠 Tools</text>
+      <text x="475" y="130" text-anchor="middle" class="svg-text-sm">APIs · data · actions</text>
+
+      <!-- External services -->
+      <rect x="620" y="30" width="180" height="50" rx="10" fill="#f0fdfa" stroke="#5a6175"/>
+      <text x="710" y="52" text-anchor="middle" class="svg-text">External APIs</text>
+      <text x="710" y="70" text-anchor="middle" class="svg-text-sm">CRM · email · DB · cloud</text>
+      <rect x="620" y="150" width="180" height="50" rx="10" fill="#f0fdfa" stroke="#5a6175"/>
+      <text x="710" y="172" text-anchor="middle" class="svg-text">Data Stores</text>
+      <text x="710" y="190" text-anchor="middle" class="svg-text-sm">docs · vectors · records</text>
+
+      <!-- Edges -->
+      <path d="M120 115 H180" class="svg-edge-active"/>
+      <path d="M330 65 q40 0 40 50 t30 35" class="svg-edge"/>
+      <path d="M330 165 q40 0 40 -50 t30 -35" class="svg-edge"/>
+      <path d="M255 100 V130" class="svg-edge-active"/>
+      <path d="M550 100 q40 -20 70 -45" class="svg-edge"/>
+      <path d="M550 130 q40 20 70 45" class="svg-edge"/>
+    </svg>
+  </div>
+
+  <div class="prim-grid">
+    <div class="prim-card resource">
+      <div class="prim-icon">🧠</div>
+      <h4>1 · Model</h4>
+      <div class="prim-sub">the reasoning brain</div>
+      <p>The LLM used to <strong>reason over the goal</strong>, determine the plan, and generate a response.
+      It's the decision-maker that figures out <em>what</em> to do and <em>in what order</em>.</p>
+    </div>
+    <div class="prim-card tool">
+      <div class="prim-icon">🛠️</div>
+      <h4>2 · Tools</h4>
+      <div class="prim-sub">hands in the world</div>
+      <p>Tools <strong>fetch data, perform actions, or run transactions</strong> by calling other APIs or
+      services — a web search, a PDF reader, a code runner, a CRM lookup, an email sender.</p>
+    </div>
+    <div class="prim-card prompt">
+      <div class="prim-icon">🔄</div>
+      <h4>3 · Orchestration</h4>
+      <div class="prim-sub">memory &amp; control loop</div>
+      <p>Maintains <strong>memory and state</strong> — the approach, the plan being followed, which tools
+      were used, and the data provided or fetched — so the agent can act coherently across many steps.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 04 — HOW AGENTIC AI WORKS (THE LOOP)
+============================================================ -->
+<div class="section-divider fade-in" id="loop">
+  <div class="section-number">05</div>
+  <h2>How Agentic AI Works</h2>
+  <p>Every agent runs a continuous four-step problem-solving loop:
+  <strong>Perceive → Reason → Act → Learn</strong>. The loop repeats, and each pass makes the agent
+  smarter.</p>
+</div>
+
+<section class="fade-in">
+  <div class="pipeline-wrap">
+    <h4>The Perceive → Reason → Act → Learn Loop</h4>
+    <svg viewBox="0 0 820 260" role="img" aria-label="Agentic AI four-step loop">
+      <!-- Perception -->
+      <circle cx="150" cy="90" r="60" fill="#eff6ff" stroke="#0284c7"/>
+      <text x="150" y="82" text-anchor="middle" class="svg-text">👁 Perception</text>
+      <text x="150" y="104" text-anchor="middle" class="svg-text-sm">gather data</text>
+      <!-- Reasoning -->
+      <circle cx="450" cy="90" r="60" fill="#f0fdfa" stroke="#0d9488" class="svg-pulse"/>
+      <text x="450" y="82" text-anchor="middle" class="svg-text">🧠 Reasoning</text>
+      <text x="450" y="104" text-anchor="middle" class="svg-text-sm">understand it</text>
+      <!-- Action -->
+      <circle cx="450" cy="200" r="55" fill="#fff7ed" stroke="#d97706"/>
+      <text x="450" y="196" text-anchor="middle" class="svg-text">⚡ Action</text>
+      <text x="450" y="216" text-anchor="middle" class="svg-text-sm">decide &amp; do</text>
+      <!-- Learning -->
+      <circle cx="150" cy="200" r="55" fill="#f5f3ff" stroke="#7c3aed"/>
+      <text x="150" y="196" text-anchor="middle" class="svg-text">📈 Learning</text>
+      <text x="150" y="216" text-anchor="middle" class="svg-text-sm">improve</text>
+
+      <!-- Arrows -->
+      <path d="M210 90 H390" class="svg-edge-active"/>
+      <path d="M450 150 V145 145" class="svg-edge-active"/>
+      <path d="M450 150 V145" class="svg-edge-active"/>
+      <path d="M450 150 L450 145" class="svg-edge-active"/>
+      <path d="M450 150 L450 145" class="svg-edge"/>
+      <path d="M450 150 V145" class="svg-edge"/>
+      <path d="M450 151 V146" class="svg-edge-active"/>
+      <path d="M450 150 L450 145 M450 150 L450 145" class="svg-edge-active"/>
+      <path d="M450 150 C450 165 450 180 450 145" class="svg-edge"/>
+      <path d="M450 150 L450 145" class="svg-edge-active"/>
+      <path d="M450 150 V145" class="svg-edge-active"/>
+      <path d="M450 150 L450 145" class="svg-edge-active"/>
+      <path d="M450 150 L450 145" class="svg-edge-active"/>
+      <path d="M450 151 L450 146" class="svg-edge-active"/>
+      <path d="M450 150 L395 200" class="svg-edge-active"/>
+      <path d="M390 200 H210" class="svg-edge-active"/>
+      <path d="M150 145 V145" class="svg-edge"/>
+      <path d="M150 145 L150 145" class="svg-edge"/>
+      <path d="M150 145 V145" class="svg-edge-active"/>
+      <path d="M150 145 L150 145" class="svg-edge-active"/>
+      <path d="M150 145 L205 90" class="svg-edge-active"/>
+    </svg>
+  </div>
+
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div>
+        <h4>Perception — gather data</h4>
+        <p>The agent collects data from the world around it: the user's request, documents, database
+        records, API responses, sensor input — whatever signals are relevant to the goal.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div>
+        <h4>Reasoning — understand what's going on</h4>
+        <p>It processes that data with the LLM to understand the situation, identify what matters, and
+        decide what the next best step is. This is where decomposition and planning happen.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div>
+        <h4>Action — decide what to do, then do it</h4>
+        <p>Based on its understanding, the agent takes action — calling a tool, querying a system,
+        sending a message, or triggering a workflow. This is the step generative AI can't do alone.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div>
+        <h4>Learning — improve over time</h4>
+        <p>It learns from feedback and experience, adapting its approach so future runs are faster,
+        cheaper, and more accurate. The loop then repeats.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 05 — BUILD A MINIMAL AGENT IN PYTHON
+============================================================ -->
+<div class="section-divider fade-in" id="build">
+  <div class="section-number">06</div>
+  <h2>Build a Minimal Agent in Python</h2>
+  <p>Theory is nice — here's the loop as actual code. Below is the smallest agent that still
+  <strong>perceives, reasons, acts, and learns</strong>, plus the tool wiring that makes it useful.</p>
+</div>
+
+<section class="fade-in">
+  <p class="lead">Every line of the <code>step()</code> method maps 1:1 to the four-step loop from §04 —
+  read the comments down the right-hand side:</p>
+
+  <div class="prim-grid">
+    <div class="prim-card resource"><div class="prim-icon">👁</div><h4>Perceive</h4><div class="prim-sub">memory.recall()</div><p>Pull the context relevant to the goal from short- and long-term memory.</p></div>
+    <div class="prim-card tool"><div class="prim-icon">🧠</div><h4>Reason</h4><div class="prim-sub">llm.decide()</div><p>The LLM chooses the next tool + arguments, or decides it is done.</p></div>
+    <div class="prim-card prompt"><div class="prim-icon">⚡</div><h4>Act</h4><div class="prim-sub">tool.run()</div><p>Execute the chosen tool and capture its result.</p></div>
+    <div class="prim-card warn"><div class="prim-icon">📈</div><h4>Learn</h4><div class="prim-sub">memory.store()</div><p>Persist the decision + outcome so the next loop is smarter.</p></div>
+  </div>
+
+  <div class="code-block">
+    <div class="ctitle"><span class="dot" style="background:#ef5350"></span><span class="dot" style="background:#ffde00"></span><span class="dot" style="background:#66bb6a"></span> agent.py — the core perceive→reason→act→learn loop</div>
+    <pre><span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass
+
+<span class="dec">@dataclass</span>
+<span class="kw">class</span> <span class="cls">Tool</span>:
+    name: <span class="bi">str</span>
+    description: <span class="bi">str</span>
+    run: <span class="bi">callable</span>                       <span class="cm"># fn(args: dict) -> str</span>
+
+<span class="kw">class</span> <span class="cls">Agent</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="bi">self</span>, llm, tools, memory):
+        <span class="bi">self</span>.llm    = llm                        <span class="cm"># any chat / LLM client</span>
+        <span class="bi">self</span>.tools  = {t.name: t <span class="kw">for</span> t <span class="kw">in</span> tools}
+        <span class="bi">self</span>.memory = memory                     <span class="cm"># short + long term state</span>
+
+    <span class="kw">def</span> <span class="fn">step</span>(<span class="bi">self</span>, goal):
+        <span class="cm"># 1. PERCEIVE  – pull relevant context</span>
+        context  = <span class="bi">self</span>.memory.recall(goal)
+
+        <span class="cm"># 2. REASON    – LLM picks the next action</span>
+        decision = <span class="bi">self</span>.llm.decide(goal, context, <span class="bi">self</span>.tools)
+
+        <span class="cm"># 3. ACT       – run a tool, or finish</span>
+        <span class="kw">if</span> decision.is_final:
+            <span class="kw">return</span> decision.answer
+        result = <span class="bi">self</span>.tools[decision.tool].run(decision.args)
+
+        <span class="cm"># 4. LEARN     – persist the outcome</span>
+        <span class="bi">self</span>.memory.store(goal, decision, result)
+        <span class="kw">return</span> <span class="kw">None</span>                               <span class="cm"># keep looping</span>
+
+    <span class="kw">def</span> <span class="fn">run</span>(<span class="bi">self</span>, goal, max_steps=<span class="num">8</span>):
+        <span class="kw">for</span> _ <span class="kw">in</span> <span class="bi">range</span>(max_steps):
+            answer = <span class="bi">self</span>.step(goal)
+            <span class="kw">if</span> answer <span class="kw">is</span> <span class="kw">not</span> <span class="kw">None</span>:
+                <span class="kw">return</span> answer
+        <span class="kw">raise</span> <span class="cls">RuntimeError</span>(<span class="str">"agent did not converge"</span>)</pre>
+  </div>
+
+  <h3>Give it tools, then hand it a goal</h3>
+  <p class="lead">A tool is just a function plus a description. The LLM reads those descriptions to decide
+  which one to call — this is the heart of <strong>tool / function calling</strong>.</p>
+
+  <div class="code-block">
+    <div class="ctitle"><span class="dot" style="background:#ef5350"></span><span class="dot" style="background:#ffde00"></span><span class="dot" style="background:#66bb6a"></span> wire_tools.py</div>
+    <pre><span class="cm"># --- define a couple of tools the agent is allowed to call ---</span>
+<span class="kw">def</span> <span class="fn">web_search</span>(args):
+    <span class="kw">return</span> search_api.query(args[<span class="str">"q"</span>])[:<span class="num">3</span>]
+
+<span class="kw">def</span> <span class="fn">send_email</span>(args):
+    mailer.send(to=args[<span class="str">"to"</span>], subject=args[<span class="str">"subject"</span>], body=args[<span class="str">"body"</span>])
+    <span class="kw">return</span> <span class="str">"email sent"</span>
+
+tools = [
+    <span class="cls">Tool</span>(<span class="str">"web_search"</span>, <span class="str">"Search the web for fresh facts"</span>, web_search),
+    <span class="cls">Tool</span>(<span class="str">"send_email"</span>, <span class="str">"Send an email to a recipient"</span>,  send_email),
+]
+
+agent = <span class="cls">Agent</span>(llm=<span class="cls">ChatModel</span>(<span class="str">"gpt-4o"</span>), tools=tools, memory=<span class="cls">VectorMemory</span>())
+agent.run(<span class="str">"Find this week's AI news and email a summary to dev@acme.io"</span>)</pre>
+  </div>
+
+  <div class="usecase">
+    <div class="uc-label">What just happened</div>
+    <div class="uc-title">One goal → many autonomous steps.</div>
+    <p>The agent loops on its own: it calls <code>web_search</code> (act), reads the results (perceive),
+    reasons about whether it has enough, drafts a summary, then calls <code>send_email</code> — and you
+    never scripted that order. That self-direction is exactly what separates an <em>agent</em> from a
+    one-shot LLM call.</p>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 06 — CUSTOMER SUPPORT EXAMPLE
+============================================================ -->
+<div class="section-divider fade-in" id="support">
+  <div class="section-number">07</div>
+  <h2>Real-World Example: Customer Support</h2>
+  <p>The clearest way to feel the difference is to watch the <em>same</em> customer issue handled two
+  ways — once by Generative AI, once by Agentic AI.</p>
+</div>
+
+<section class="fade-in">
+  <div class="cmp-grid">
+    <div class="cmp-card bad">
+      <h4><span class="icon">💬</span>Generative AI approach</h4>
+      <ul>
+        <li>Provides a generic troubleshooting response</li>
+        <li>Gives basic, one-size-fits-all support info</li>
+        <li>Requires a human to step in for anything complex</li>
+        <li>Stops at words — takes no action</li>
+      </ul>
+    </div>
+    <div class="cmp-card good">
+      <h4><span class="icon">🤖</span>Agentic AI approach</h4>
+      <ul>
+        <li>Analyzes the specific problem in context</li>
+        <li>Checks product docs and the customer's history</li>
+        <li>Diagnoses root cause and acts to resolve it</li>
+        <li>Updates the customer and learns from the outcome</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>The Agentic AI flow, step by step</h3>
+  <div class="steps">
+    <div class="step"><div class="step-num">1</div><div><h4>Analyze the specific problem</h4><p>Parses the customer's message to understand the exact issue, not a generic category.</p></div></div>
+    <div class="step"><div class="step-num">2</div><div><h4>Check product documentation</h4><p>Retrieves the relevant manuals and known-issue articles for that exact product and model.</p></div></div>
+    <div class="step"><div class="step-num">3</div><div><h4>Retrieve customer purchase history</h4><p>Pulls the order record, warranty status, and prior tickets from the CRM.</p></div></div>
+    <div class="step"><div class="step-num">4</div><div><h4>Diagnose potential root causes</h4><p>Cross-references symptoms with documentation to pinpoint the likely cause.</p></div></div>
+    <div class="step"><div class="step-num">5</div><div><h4>Suggest a personalized solution</h4><p>Recommends a fix tailored to this customer's product, history, and entitlement.</p></div></div>
+    <div class="step"><div class="step-num">6</div><div><h4>Initiate replacement or repair</h4><p>Takes the real action — creates the replacement order or books the repair.</p></div></div>
+    <div class="step"><div class="step-num">7</div><div><h4>Update communication channels</h4><p>Emails / messages the customer with confirmation, tracking, and next steps.</p></div></div>
+    <div class="step"><div class="step-num">8</div><div><h4>Learn from the interaction</h4><p>Feeds the outcome back into its memory to improve future responses.</p></div></div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 07 — SUPPLY CHAIN EXAMPLE
+============================================================ -->
+<div class="section-divider fade-in" id="supply">
+  <div class="section-number">08</div>
+  <h2>Enterprise Example: Supply Chain Optimization</h2>
+  <p>Agentic AI shines on messy, multi-system, continuously-changing problems. Inventory and logistics
+  is a perfect fit.</p>
+</div>
+
+<section class="fade-in">
+  <div class="pipeline-wrap">
+    <h4>Inventory &amp; Logistics Agent</h4>
+    <svg viewBox="0 0 820 170" role="img" aria-label="Supply chain optimization flow">
+      <rect x="10" y="60" width="140" height="50" rx="10" fill="#eff6ff" stroke="#0284c7"/>
+      <text x="80" y="82" text-anchor="middle" class="svg-text">📉 Predict</text>
+      <text x="80" y="100" text-anchor="middle" class="svg-text-sm">shortages</text>
+
+      <rect x="190" y="60" width="140" height="50" rx="10" fill="#f0fdfa" stroke="#0d9488"/>
+      <text x="260" y="82" text-anchor="middle" class="svg-text">🤝 Negotiate</text>
+      <text x="260" y="100" text-anchor="middle" class="svg-text-sm">with suppliers</text>
+
+      <rect x="370" y="60" width="140" height="50" rx="10" fill="#fff7ed" stroke="#d97706"/>
+      <text x="440" y="82" text-anchor="middle" class="svg-text">🚚 Optimize</text>
+      <text x="440" y="100" text-anchor="middle" class="svg-text-sm">shipping routes</text>
+
+      <rect x="550" y="60" width="140" height="50" rx="10" fill="#f5f3ff" stroke="#7c3aed"/>
+      <text x="620" y="82" text-anchor="middle" class="svg-text">📦 Adjust</text>
+      <text x="620" y="100" text-anchor="middle" class="svg-text-sm">procurement</text>
+
+      <rect x="710" y="60" width="100" height="50" rx="10" fill="#f0fdfa" stroke="#4f46e5" class="svg-pulse"/>
+      <text x="760" y="82" text-anchor="middle" class="svg-text">💰 Save</text>
+      <text x="760" y="100" text-anchor="middle" class="svg-text-sm">cost ↓</text>
+
+      <path d="M150 85 H190" class="svg-edge-active"/>
+      <path d="M330 85 H370" class="svg-edge-active"/>
+      <path d="M510 85 H550" class="svg-edge-active"/>
+      <path d="M690 85 H710" class="svg-edge-active"/>
+    </svg>
+  </div>
+
+  <p class="lead"><strong>Scenario — managing inventory and logistics.</strong> A single Agentic AI system
+  continuously runs the whole loop, end to end:</p>
+
+  <div class="prim-grid">
+    <div class="prim-card resource"><div class="prim-icon">📉</div><h4>Predict shortages</h4><div class="prim-sub">forecasting</div><p>Anticipates inventory shortfalls before they happen using demand signals and trends.</p></div>
+    <div class="prim-card tool"><div class="prim-icon">🤝</div><h4>Negotiate with suppliers</h4><div class="prim-sub">autonomous action</div><p>Automatically reaches out and negotiates terms with suppliers to restock in time.</p></div>
+    <div class="prim-card prompt"><div class="prim-icon">🚚</div><h4>Optimize shipping</h4><div class="prim-sub">routing</div><p>Plans the most efficient shipping routes to balance speed and cost.</p></div>
+    <div class="prim-card warn"><div class="prim-icon">📦</div><h4>Adjust procurement</h4><div class="prim-sub">strategy</div><p>Continuously tunes procurement strategy as conditions change.</p></div>
+  </div>
+
+  <div class="usecase">
+    <div class="uc-label">Outcome</div>
+    <div class="uc-title">Minimize costs and maximize efficiency — automatically, around the clock.</div>
+    <p>No analyst manually rebalancing spreadsheets. The agent perceives the state of the supply chain,
+    reasons about risk, acts across procurement and logistics systems, and learns from every cycle.</p>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 08 — AGENTIC WORKFLOW PATTERNS IN CODE
+============================================================ -->
+<div class="section-divider fade-in" id="patterns">
+  <div class="section-number">09</div>
+  <h2>Agentic Workflow Patterns in Code</h2>
+  <p>The minimal loop is the foundation. Production agents layer on three battle-tested patterns:
+  <strong>ReAct</strong>, <strong>multi-agent orchestration</strong>, and <strong>stateful graphs</strong>.</p>
+</div>
+
+<section class="fade-in">
+  <h3>① ReAct — Reason + Act in a prompt loop</h3>
+  <p class="lead">The model interleaves <code>Thought → Action → Observation</code> until it can answer.
+  No framework needed — just a prompt contract and a small parser.</p>
+
+  <div class="code-block">
+    <div class="ctitle"><span class="dot" style="background:#ef5350"></span><span class="dot" style="background:#ffde00"></span><span class="dot" style="background:#66bb6a"></span> react.py</div>
+    <pre><span class="kw">import</span> json
+
+REACT_PROMPT = <span class="str">"""You can use tools. Always answer in this format:
+Thought: &lt;your reasoning&gt;
+Action: &lt;tool_name&gt;[&lt;json args&gt;]
+(repeat Thought / Action after each Observation)
+Final: &lt;the answer&gt;"""</span>
+
+<span class="kw">def</span> <span class="fn">react</span>(llm, tools, question, max_turns=<span class="num">6</span>):
+    scratchpad = <span class="str">""</span>
+    <span class="kw">for</span> _ <span class="kw">in</span> <span class="bi">range</span>(max_turns):
+        out = llm(REACT_PROMPT + scratchpad + <span class="str">f"\nQuestion: {question}"</span>)
+        <span class="kw">if</span> <span class="str">"Final:"</span> <span class="kw">in</span> out:                       <span class="cm"># model is confident</span>
+            <span class="kw">return</span> out.split(<span class="str">"Final:"</span>)[-<span class="num">1</span>].strip()
+        tool, raw = parse_action(out)               <span class="cm"># -> "web_search", '{"q": "..."}'</span>
+        obs = tools[tool](json.loads(raw))          <span class="cm"># ACT on the world</span>
+        scratchpad += <span class="str">f"{out}\nObservation: {obs}\n"</span>   <span class="cm"># feed result back in</span>
+    <span class="kw">return</span> <span class="str">"no answer"</span></pre>
+  </div>
+
+  <h3>② Multi-agent orchestration</h3>
+  <p class="lead">Split the work across specialised agents that hand off to each other — a
+  <strong>planner</strong> decomposes the goal, <strong>workers</strong> execute steps in parallel, and a
+  <strong>critic</strong> verifies before anything ships.</p>
+
+  <div class="pipeline-wrap">
+    <h4>Planner → Workers → Critic (with replan loop)</h4>
+    <svg viewBox="0 0 820 210" role="img" aria-label="Multi-agent orchestration">
+      <rect x="20" y="78" width="150" height="55" rx="10" fill="#eff6ff" stroke="#0284c7"/>
+      <text x="95" y="101" text-anchor="middle" class="svg-text">🗺 Planner</text>
+      <text x="95" y="120" text-anchor="middle" class="svg-text-sm">decompose goal</text>
+
+      <rect x="250" y="18" width="150" height="50" rx="10" fill="#f0fdfa" stroke="#0d9488"/>
+      <text x="325" y="40" text-anchor="middle" class="svg-text">⚙ Worker A</text>
+      <text x="325" y="58" text-anchor="middle" class="svg-text-sm">tool calls</text>
+      <rect x="250" y="143" width="150" height="50" rx="10" fill="#f0fdfa" stroke="#0d9488"/>
+      <text x="325" y="165" text-anchor="middle" class="svg-text">⚙ Worker B</text>
+      <text x="325" y="183" text-anchor="middle" class="svg-text-sm">tool calls</text>
+
+      <rect x="480" y="78" width="150" height="55" rx="10" fill="#f5f3ff" stroke="#7c3aed" class="svg-pulse"/>
+      <text x="555" y="101" text-anchor="middle" class="svg-text">🔍 Critic</text>
+      <text x="555" y="120" text-anchor="middle" class="svg-text-sm">verify result</text>
+
+      <rect x="690" y="78" width="110" height="55" rx="10" fill="#f0fdfa" stroke="#4f46e5"/>
+      <text x="745" y="101" text-anchor="middle" class="svg-text">✅ Done</text>
+      <text x="745" y="120" text-anchor="middle" class="svg-text-sm">or replan</text>
+
+      <path d="M170 98 L250 43" class="svg-edge-active"/>
+      <path d="M170 113 L250 168" class="svg-edge-active"/>
+      <path d="M400 43 L480 95" class="svg-edge-active"/>
+      <path d="M400 168 L480 116" class="svg-edge-active"/>
+      <path d="M630 105 H690" class="svg-edge-active"/>
+      <path d="M555 133 q0 55 -230 55 q-230 0 -230 -55" class="svg-edge"/>
+      <text x="325" y="207" text-anchor="middle" class="svg-text-sm">↺ replan on failure</text>
+    </svg>
+  </div>
+
+  <h3>③ Stateful graphs (LangGraph-style)</h3>
+  <p class="lead">Model the workflow as a graph of nodes and conditional edges, so the agent can loop,
+  branch, and replan <strong>deterministically</strong> — much easier to test and observe than free-form
+  prompting.</p>
+
+  <div class="code-block">
+    <div class="ctitle"><span class="dot" style="background:#ef5350"></span><span class="dot" style="background:#ffde00"></span><span class="dot" style="background:#66bb6a"></span> graph.py</div>
+    <pre><span class="kw">from</span> langgraph.graph <span class="kw">import</span> StateGraph, END
+
+<span class="kw">class</span> <span class="cls">State</span>(<span class="cls">TypedDict</span>):
+    goal: <span class="bi">str</span>
+    plan: <span class="bi">list</span>
+    result: <span class="bi">str</span>
+
+g = <span class="cls">StateGraph</span>(<span class="cls">State</span>)
+g.add_node(<span class="str">"plan"</span>,   planner_node)      <span class="cm"># break goal into steps</span>
+g.add_node(<span class="str">"act"</span>,    executor_node)     <span class="cm"># run tools for each step</span>
+g.add_node(<span class="str">"review"</span>, critic_node)       <span class="cm"># verify the result</span>
+
+g.set_entry_point(<span class="str">"plan"</span>)
+g.add_edge(<span class="str">"plan"</span>, <span class="str">"act"</span>)
+g.add_conditional_edges(                         <span class="cm"># loop until plan empty</span>
+    <span class="str">"act"</span>, <span class="kw">lambda</span> s: <span class="str">"review"</span> <span class="kw">if</span> s[<span class="str">"plan"</span>] == [] <span class="kw">else</span> <span class="str">"act"</span>)
+g.add_conditional_edges(                         <span class="cm"># replan on failure</span>
+    <span class="str">"review"</span>, <span class="kw">lambda</span> s: END <span class="kw">if</span> s[<span class="str">"result"</span>] == <span class="str">"ok"</span> <span class="kw">else</span> <span class="str">"plan"</span>)
+
+app = g.compile()
+app.invoke({<span class="str">"goal"</span>: <span class="str">"Reconcile Q2 invoices"</span>, <span class="str">"plan"</span>: [], <span class="str">"result"</span>: <span class="str">""</span>})</pre>
+  </div>
+
+  <div class="cmp-table-wrap">
+    <table class="cmp-table">
+      <thead><tr><th>Pattern</th><th>Best for</th><th>Trade-off</th></tr></thead>
+      <tbody>
+        <tr><td>ReAct</td><td>Quick single-agent tasks, prototypes</td><td><span class="badge yellow">Less deterministic</span> — relies on prompt format</td></tr>
+        <tr><td>Multi-agent</td><td>Complex goals needing specialisation + review</td><td><span class="badge blue">More tokens</span> &amp; coordination cost</td></tr>
+        <tr><td>State graph</td><td>Production workflows that must be testable</td><td><span class="badge green">Explicit</span> — more upfront wiring</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 09 — DEMO: RAG-BACKED AGENT IN PYTHON
+============================================================ -->
+<div class="section-divider fade-in" id="demo">
+  <div class="section-number">10</div>
+  <h2>Demo: A RAG-Backed Agent in Python</h2>
+  <p>Putting it together — a conversational agent that answers questions from <strong>your own
+  documents</strong> by giving it a <strong>retrieval tool</strong> over a vector store. It reuses the
+  exact <code>Agent</code> class from §05.</p>
+</div>
+
+<section class="fade-in">
+  <div class="code-block">
+    <div class="ctitle"><span class="dot" style="background:#ef5350"></span><span class="dot" style="background:#ffde00"></span><span class="dot" style="background:#66bb6a"></span> travel_buddy.py — a grounded RAG agent</div>
+    <pre><span class="cm"># 1. INDEX — embed documents into a vector store (one-time, build step)</span>
+docs   = load_pdf(<span class="str">"delhi_tourism.pdf"</span>)
+chunks = split(docs, size=<span class="num">800</span>, overlap=<span class="num">120</span>)
+store  = <span class="cls">VectorStore</span>.from_texts(chunks, embedder=<span class="cls">Embeddings</span>(<span class="str">"text-embedding-3-small"</span>))
+
+<span class="cm"># 2. RETRIEVAL TOOL — the agent's grounded-knowledge tool</span>
+<span class="kw">def</span> <span class="fn">retrieve</span>(args):
+    hits = store.similarity_search(args[<span class="str">"query"</span>], k=<span class="num">4</span>)
+    <span class="kw">return</span> <span class="str">"\n"</span>.join(h.text <span class="kw">for</span> h <span class="kw">in</span> hits)
+
+<span class="cm"># 3. AGENT — reuse the Agent class from section 05</span>
+travel_buddy = <span class="cls">Agent</span>(
+    llm=<span class="cls">ChatModel</span>(<span class="str">"gpt-4o"</span>),
+    tools=[<span class="cls">Tool</span>(<span class="str">"retrieve"</span>, <span class="str">"Look up Delhi / Agra travel facts"</span>, retrieve)],
+    memory=<span class="cls">ConversationMemory</span>(),
+)
+
+travel_buddy.run(<span class="str">"What are the top attractions in Delhi?"</span>)
+<span class="cm"># -> retrieve(query="top attractions in Delhi")</span>
+<span class="cm"># -> "Jama Masjid, Humayun's Tomb, Qutb Minar, Safdarjung's Tomb ..."</span></pre>
+  </div>
+
+  <div class="steps">
+    <div class="step"><div class="step-num">1</div><div><h4>Index — embed your docs once</h4><p>Load the PDF, split into overlapping chunks, embed each chunk, and store the vectors. This is the build-time RAG step.</p></div></div>
+    <div class="step"><div class="step-num">2</div><div><h4>Expose a retrieval tool</h4><p>Wrap a similarity search in a <code>Tool</code> so the agent can fetch grounded facts on demand instead of hallucinating.</p></div></div>
+    <div class="step"><div class="step-num">3</div><div><h4>Reason &amp; ground the answer</h4><p>On a question, the LLM calls <code>retrieve</code>, reads the top-k chunks, and composes an answer cited to your source.</p></div></div>
+    <div class="step"><div class="step-num">4</div><div><h4>Remember the conversation</h4><p><code>ConversationMemory</code> keeps prior turns so follow-up questions stay in context.</p></div></div>
+  </div>
+
+  <div class="big-quote">
+    The real power of agentic tools goes <span>far beyond</span> answering questions — they take action.
+  </div>
+
+  <p class="lead">Imagine simply asking, and the agent <em>does it</em> — no clicks, no switching tabs:</p>
+  <div class="uc-grid">
+    <div class="uc-card"><div class="uc-icon">📧</div><h4>"Send an email to the team."</h4><p>Composes and sends it through the mail tool.</p></div>
+    <div class="uc-card"><div class="uc-icon">📅</div><h4>"Schedule a meeting next Friday."</h4><p>Books the calendar slot and invites attendees.</p></div>
+    <div class="uc-card"><div class="uc-icon">🎫</div><h4>"Create a Jira / ServiceNow ticket."</h4><p>Files the ticket with the right fields populated.</p></div>
+    <div class="uc-card"><div class="uc-icon">🖥️</div><h4>"Spin up or shut down a VM."</h4><p>Calls the cloud API to provision or stop the instance.</p></div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 10 — WHY THE BUZZ + FUTURE
+============================================================ -->
+<div class="section-divider fade-in" id="future">
+  <div class="section-number">11</div>
+  <h2>Why the Buzz — and What's Next</h2>
+  <p>Agentic AI moves us from <strong>reactive</strong> systems to <strong>proactive</strong>, intelligent
+  assistants capable of complex reasoning and autonomous action.</p>
+</div>
+
+<section class="fade-in">
+  <h3>Organizational benefits</h3>
+  <div class="pitfall-grid">
+    <div class="pitfall tip"><h4>Operational efficiency</h4><p>Automates whole workflows, not just single answers.</p></div>
+    <div class="pitfall tip"><h4>Less repetitive work</h4><p>Reduces human intervention on routine tasks.</p></div>
+    <div class="pitfall tip"><h4>Better decisions</h4><p>Enhances decision-making with data + reasoning.</p></div>
+    <div class="pitfall tip"><h4>Scalable problem-solving</h4><p>Handles many problems in parallel, around the clock.</p></div>
+    <div class="pitfall tip"><h4>Continuous improvement</h4><p>Learns and gets better with every interaction.</p></div>
+  </div>
+
+  <h3>Keep in mind</h3>
+  <div class="pitfall-grid">
+    <div class="pitfall"><h4>Autonomy needs guardrails</h4><p>Agents that take real actions need approvals, limits, and audit trails — especially for irreversible operations.</p></div>
+    <div class="pitfall"><h4>Tool &amp; data quality matters</h4><p>An agent is only as good as the tools and knowledge it can reach. Garbage in, confident-but-wrong out.</p></div>
+    <div class="pitfall"><h4>Observability is essential</h4><p>You must be able to trace what the agent perceived, why it reasoned a certain way, and what it did.</p></div>
+  </div>
+
+  <div class="usecase">
+    <div class="uc-label">The takeaway</div>
+    <div class="uc-title">Agentic AI = Perceive → Reason → Act → Learn, wired to real tools and memory.</div>
+    <p>Generative AI gave machines the ability to <em>create</em>. Agentic AI gives them the ability to
+    <em>get things done</em> — autonomously, across systems, improving as they go.</p>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <p>Agentic AI — A Visual Deep Dive · a developer-focused educational summary. Code samples are
+  illustrative pseudocode meant to teach the patterns, not production-ready libraries.</p>
+</footer>
+
+<!-- ============================================================ SCRIPTS ============================================================ -->
+<script>
+// Scroll progress bar
+const progressBar = document.getElementById('progressBar');
+window.addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+  progressBar.style.width = pct + '%';
+});
+
+// Fade-in on scroll
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.08 });
+document.querySelectorAll('.fade-in').forEach(el => io.observe(el));
+
+// Generic tab handler
+document.querySelectorAll('section[data-tab-group]').forEach(section => {
+  const btns = section.querySelectorAll('.tab-btn');
+  const panels = section.querySelectorAll('.tab-panel');
+  btns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      btns.forEach(b => b.classList.remove('active'));
+      panels.forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      const panel = section.querySelector('#' + btn.dataset.tab);
+      if (panel) panel.classList.add('active');
+    });
+  });
+});
+
+// Nav active link as you scroll
+const navLinks = document.querySelectorAll('nav .nav-links a');
+const dividers = document.querySelectorAll('.section-divider');
+window.addEventListener('scroll', () => {
+  const y = window.scrollY + 120;
+  let activeIdx = 0;
+  dividers.forEach((d, i) => { if (d.offsetTop <= y) activeIdx = i; });
+  navLinks.forEach((a, i) => a.classList.toggle('active', i === activeIdx));
+});
+</script>
+</body>
+</html>

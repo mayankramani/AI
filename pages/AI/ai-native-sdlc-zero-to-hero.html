@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI-Native SDLC — Zero to Hero | AI Learning Blog</title>
+<meta name="description" content="The AI-native (agentic) SDLC explained interactively. Why code is no longer the bottleneck, the committed-artifact chain, the six stages, the governance ladder of CLAUDE.md, skills and hooks, adoption order and metrics.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+/* CALLOUT */
+.callout{background:linear-gradient(135deg,var(--brand-soft),var(--teal-soft));border:1px solid rgba(79,70,229,0.2);border-radius:12px;padding:1.2rem 1.4rem;margin:2rem 0}
+.callout .cl-label{font-family:var(--mono);font-size:0.7rem;color:var(--brand);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.4rem}
+.callout .cl-title{font-family:var(--display);font-weight:700;color:var(--ink);font-size:1.1rem;margin-bottom:0.5rem}
+.callout p{font-size:0.9rem;color:var(--text-muted);line-height:1.6;margin-bottom:0}
+.callout strong{color:var(--ink)}
+
+/* 6-COLUMN TABSTRIP */
+.tabstrip.c6{grid-template-columns:repeat(6,1fr)}
+@media(max-width:900px){.tabstrip.c6{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:600px){.tabstrip.c6{grid-template-columns:repeat(2,1fr)}}
+.tab-btn .tb-stage{font-family:var(--mono);font-size:0.64rem;letter-spacing:0.1em;opacity:0.7}
+
+/* ARTIFACT CHAIN (clickable) */
+.chain{display:flex;align-items:stretch;gap:0.4rem;flex-wrap:wrap;margin:1.5rem 0}
+.chain-node{flex:1 1 150px;background:var(--bg-card);border:1px solid var(--border);border-top:3px solid var(--border-strong);border-radius:12px;padding:0.95rem 0.9rem;cursor:pointer;transition:var(--transition);text-align:left;font-family:var(--font)}
+.chain-node:hover{transform:translateY(-3px);box-shadow:var(--shadow-lift)}
+.chain-node.active{border-top-color:var(--brand);background:var(--brand-soft);box-shadow:var(--shadow-lift)}
+.chain-node .cn-stage{font-family:var(--mono);font-size:0.65rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--ink-dim)}
+.chain-node .cn-file{font-family:var(--mono);font-size:0.86rem;font-weight:600;color:var(--brand);margin-top:0.25rem;word-break:break-word}
+.chain-node .cn-who{font-size:0.74rem;color:var(--text-muted);margin-top:0.35rem}
+.chain-arrow{display:flex;align-items:center;color:var(--brand);font-weight:700;font-size:1.1rem}
+@media(max-width:768px){.chain-arrow{display:none}}
+.chain-detail{background:var(--bg-card);border:1px solid var(--border);border-left:4px solid var(--brand);border-radius:12px;padding:1.3rem 1.5rem;box-shadow:var(--shadow-card);min-height:170px}
+.chain-detail h4{color:var(--brand);font-size:1.1rem;margin-bottom:0.5rem}
+.chain-detail p{font-size:0.9rem;color:var(--text-muted);line-height:1.6}
+.chain-detail .cd-meta{display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.9rem}
+.chain-detail .cd-pill{font-family:var(--mono);font-size:0.72rem;padding:3px 10px;border-radius:999px;background:var(--teal-soft);color:var(--teal);border:1px solid rgba(13,148,136,0.25)}
+.chain-detail .cd-pill.trig{background:var(--amber-soft);color:var(--amber);border-color:rgba(217,119,6,0.3)}
+.chain-detail .cd-pill.human{background:var(--rose-soft);color:var(--rose);border-color:rgba(225,29,72,0.25)}
+
+/* GOVERNANCE LADDER */
+.ladder{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem;margin:2rem 0}
+@media(max-width:900px){.ladder{grid-template-columns:1fr}}
+.rung{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:1.4rem 1.4rem;box-shadow:var(--shadow-sm);transition:var(--transition);position:relative}
+.rung:hover{transform:translateY(-4px);box-shadow:var(--shadow-lift)}
+.rung .r-strength{position:absolute;top:1rem;right:1.2rem;font-family:var(--mono);font-size:0.68rem;text-transform:uppercase;letter-spacing:0.08em}
+.rung.advisory{border-top:3px solid var(--sky)}
+.rung.advisory .r-strength{color:var(--sky)}
+.rung.consistent{border-top:3px solid var(--amber)}
+.rung.consistent .r-strength{color:var(--amber)}
+.rung.hard{border-top:3px solid var(--green)}
+.rung.hard .r-strength{color:var(--green)}
+.rung .r-icon{font-size:1.9rem;margin-bottom:0.4rem}
+.rung h4{font-size:1.1rem;margin-bottom:0.3rem}
+.rung .r-sub{font-family:var(--mono);font-size:0.72rem;color:var(--ink-dim);margin-bottom:0.7rem}
+.rung p{font-size:0.88rem;color:var(--text-muted);line-height:1.55}
+.rung ul{list-style:none;margin-top:0.7rem}
+.rung li{font-size:0.83rem;color:var(--text-muted);padding:0.25rem 0 0.25rem 1.2rem;position:relative}
+.rung li::before{content:'▸';position:absolute;left:0;color:var(--brand)}
+
+/* ACCORDION (adoption order) */
+.acc{border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--bg-card);box-shadow:var(--shadow-sm);margin:1rem 0}
+.acc-head{width:100%;display:flex;align-items:center;gap:0.9rem;padding:1rem 1.2rem;background:transparent;border:0;cursor:pointer;text-align:left;font-family:var(--display);font-weight:600;color:var(--ink);font-size:1rem;transition:background 0.2s}
+.acc-head:hover{background:var(--bg-tint)}
+.acc-head .acc-wave{font-family:var(--mono);font-size:0.68rem;padding:3px 9px;border-radius:999px;background:var(--brand-soft);color:var(--brand);letter-spacing:0.06em;flex-shrink:0}
+.acc-head .acc-chev{margin-left:auto;color:var(--brand);transition:transform 0.25s}
+.acc.open .acc-chev{transform:rotate(90deg)}
+.acc-body{display:none;padding:0 1.2rem 1.2rem 1.2rem;border-top:1px solid var(--border)}
+.acc.open .acc-body{display:block;animation:fadeInUp 0.35s ease}
+.acc-body p{font-size:0.89rem;color:var(--text-muted);line-height:1.6;margin-top:0.9rem}
+.acc-body .prereq{font-family:var(--mono);font-size:0.76rem;color:var(--amber);margin-top:0.7rem;display:block}
+
+/* SELF-ASSESSMENT */
+.quiz{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:1.6rem 1.7rem;box-shadow:var(--shadow-card);margin:2rem 0}
+.quiz h4{color:var(--brand);margin-bottom:0.3rem}
+.quiz .q-hint{font-size:0.85rem;color:var(--text-muted);margin-bottom:1.1rem}
+.q-item{display:flex;align-items:flex-start;gap:0.75rem;padding:0.6rem 0;border-bottom:1px dashed var(--border)}
+.q-item:last-of-type{border-bottom:0}
+.q-item input{margin-top:5px;width:17px;height:17px;accent-color:var(--brand);cursor:pointer;flex-shrink:0}
+.q-item label{font-size:0.9rem;color:var(--text-muted);cursor:pointer;line-height:1.5}
+.q-item label b{color:var(--ink)}
+.q-result{margin-top:1.2rem;padding:1rem 1.2rem;border-radius:10px;background:var(--bg-tint);border:1px solid var(--border)}
+.q-meter{height:10px;border-radius:999px;background:var(--border);overflow:hidden;margin-bottom:0.8rem}
+.q-meter span{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--rose),var(--amber),var(--green));transition:width 0.45s ease}
+.q-result .q-level{font-family:var(--display);font-weight:700;font-size:1.05rem;color:var(--ink)}
+.q-result .q-next{font-size:0.86rem;color:var(--text-muted);margin-top:0.35rem}
+
+/* FOOTER LINKS */
+.next-links{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-top:1.5rem}
+.next-link{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:1rem 1.5rem;text-decoration:none;color:var(--text);transition:var(--transition)}
+.next-link:hover{border-color:var(--brand);transform:translateY(-2px)}
+.next-link .nl-label{font-size:0.7rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.08em}
+.next-link .nl-title{color:var(--brand);font-family:var(--display);font-weight:700;font-size:1rem;margin-top:0.2rem}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="brand">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L1 9l4 1.5V18l7 4 7-4v-7.5L23 9 12 2zm0 2.3L19.5 9 12 12.7 4.5 9 12 4.3z"/></svg>
+    <span>AI-Native SDLC</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#bottleneck">Bottleneck</a></li>
+    <li><a href="#artifacts">Artifact Chain</a></li>
+    <li><a href="#stages">Six Stages</a></li>
+    <li><a href="#governance">Governance</a></li>
+    <li><a href="#adoption">Adoption Order</a></li>
+    <li><a href="#metrics">Metrics</a></li>
+    <li><a href="#summary">Summary</a></li>
+  </ul>
+</nav>
+<div class="progress-bar" id="progressBar"></div>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="eyebrow">Agentic SDLC · Interactive Guide</div>
+  <h1>AI-Native SDLC<span class="h1-sub">(Zero to Hero)</span></h1>
+  <p class="subtitle">
+    Agents write the code in hours. The <em>process around the code</em> still runs at human speed —
+    and that is where your gains disappear. This guide walks the six stages, the committed-artifact
+    chain that links them, and the governance ladder that makes it safe in a regulated enterprise.
+  </p>
+  <div class="cta-row">
+    <a href="#artifacts" class="cta primary">Explore the artifact chain →</a>
+    <a href="#summary" class="cta ghost">Jump to self-assessment</a>
+  </div>
+  <div class="session-info">
+    <div class="session-stat"><div class="number">6</div><div class="label">SDLC Stages</div></div>
+    <div class="session-stat"><div class="number">6</div><div class="label">Committed Artifacts</div></div>
+    <div class="session-stat"><div class="number">3</div><div class="label">Governance Rungs</div></div>
+    <div class="session-stat"><div class="number">∞</div><div class="label">The Loop</div></div>
+  </div>
+</header>
+
+<!-- ================================================
+     01 — THE BOTTLENECK MOVED
+================================================ -->
+<div class="section-divider fade-in" id="bottleneck">
+  <div class="level-pill lvl-beginner">Beginner</div>
+  <div class="section-number">01</div>
+  <h2>Code Is No Longer the Bottleneck</h2>
+  <p>The traditional SDLC was optimised for an era when writing code was the slowest and most expensive step. That assumption no longer holds — and every control built on it is now misaligned.</p>
+</div>
+
+<section class="fade-in">
+  <p>The traditional lifecycle runs six discrete phases — <strong>plan, design, build, test, deploy, maintain</strong> — each owned by a different role, with work moving between them via documents, tickets and sign-offs. Product managers write requirements, architects turn them into designs, engineers build, QA verifies, release ships, operations watches.</p>
+
+  <p>That process was heavy <em>on purpose</em>: PRDs, estimation rituals and security reviews existed to force alignment across weeks or months of implementation work. When implementation collapses to hours, the ceremony around it stops paying for itself.</p>
+
+  <div class="pipeline-wrap">
+    <h4>What happens when only the Build phase speeds up</h4>
+    <svg viewBox="0 0 860 300" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0,0 L10,5 L0,10 z" fill="#4f46e5"/>
+        </marker>
+      </defs>
+
+      <!-- TRADITIONAL ROW -->
+      <text x="10" y="34" class="svg-text" fill="#e11d48" font-size="12">TRADITIONAL — balanced phases</text>
+      <rect x="10" y="46" width="130" height="40" rx="7" fill="#fff1f3" stroke="#e11d48" stroke-width="1.2"/>
+      <text x="75" y="70" text-anchor="middle" class="svg-text" font-size="11">Plan</text>
+      <rect x="146" y="46" width="130" height="40" rx="7" fill="#fff1f3" stroke="#e11d48" stroke-width="1.2"/>
+      <text x="211" y="70" text-anchor="middle" class="svg-text" font-size="11">Design</text>
+      <rect x="282" y="46" width="230" height="40" rx="7" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.6"/>
+      <text x="397" y="70" text-anchor="middle" class="svg-text" font-size="11" fill="#4f46e5">Build (the old constraint)</text>
+      <rect x="518" y="46" width="130" height="40" rx="7" fill="#fff1f3" stroke="#e11d48" stroke-width="1.2"/>
+      <text x="583" y="70" text-anchor="middle" class="svg-text" font-size="11">Test / Review</text>
+      <rect x="654" y="46" width="130" height="40" rx="7" fill="#fff1f3" stroke="#e11d48" stroke-width="1.2"/>
+      <text x="719" y="70" text-anchor="middle" class="svg-text" font-size="11">Deploy</text>
+      <text x="800" y="70" class="svg-text-sm" fill="#8b92a8">→ Maintain</text>
+
+      <!-- divider -->
+      <line x1="0" y1="112" x2="860" y2="112" stroke="#2a2f3e" stroke-width="1" stroke-dasharray="2 4"/>
+
+      <!-- AGENTIC ROW -->
+      <text x="10" y="140" class="svg-text" fill="#0d9488" font-size="12">AGENTS ADDED TO BUILD ONLY — the same total elapsed time</text>
+      <rect x="10" y="152" width="130" height="40" rx="7" fill="#fff1f3" stroke="#e11d48" stroke-width="1.2"/>
+      <text x="75" y="176" text-anchor="middle" class="svg-text" font-size="11">Plan</text>
+      <rect x="146" y="152" width="130" height="40" rx="7" fill="#fff1f3" stroke="#e11d48" stroke-width="1.2"/>
+      <text x="211" y="176" text-anchor="middle" class="svg-text" font-size="11">Design</text>
+      <rect x="282" y="152" width="54" height="40" rx="7" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8" class="svg-pulse"/>
+      <text x="309" y="176" text-anchor="middle" class="svg-text" font-size="10" fill="#0d9488">Build</text>
+      <rect x="342" y="152" width="170" height="40" rx="7" fill="rgba(225,29,72,0.07)" stroke="#e11d48" stroke-width="1.2" stroke-dasharray="4 3"/>
+      <text x="427" y="170" text-anchor="middle" class="svg-text-sm" fill="#e11d48">review queue builds up</text>
+      <text x="427" y="185" text-anchor="middle" class="svg-text-sm" fill="#e11d48">(agents out-produce humans)</text>
+      <rect x="518" y="152" width="130" height="40" rx="7" fill="#fff1f3" stroke="#e11d48" stroke-width="1.2"/>
+      <text x="583" y="176" text-anchor="middle" class="svg-text" font-size="11">Test / Review</text>
+      <rect x="654" y="152" width="130" height="40" rx="7" fill="#fff1f3" stroke="#e11d48" stroke-width="1.2"/>
+      <text x="719" y="176" text-anchor="middle" class="svg-text" font-size="11">Deploy</text>
+
+      <!-- Bottleneck callouts -->
+      <line x1="75" y1="196" x2="75" y2="224" stroke="#e11d48" stroke-width="1.2" stroke-dasharray="3 3"/>
+      <line x1="583" y1="196" x2="583" y2="224" stroke="#e11d48" stroke-width="1.2" stroke-dasharray="3 3"/>
+      <line x1="719" y1="196" x2="719" y2="224" stroke="#e11d48" stroke-width="1.2" stroke-dasharray="3 3"/>
+      <text x="75" y="240" text-anchor="middle" class="svg-text-sm" fill="#e11d48">still human speed</text>
+      <text x="583" y="240" text-anchor="middle" class="svg-text-sm" fill="#e11d48">still human speed</text>
+      <text x="719" y="240" text-anchor="middle" class="svg-text-sm" fill="#e11d48">still human speed</text>
+
+      <text x="430" y="278" text-anchor="middle" class="svg-text" fill="#4f46e5" font-size="13">The constraint moved left and right of Build. Speeding up only Build changes almost nothing.</text>
+    </svg>
+  </div>
+
+  <h3>Three things become true at once</h3>
+  <div class="prim-grid">
+    <div class="prim-card c-rose">
+      <div class="prim-num">1</div>
+      <div class="prim-icon">🚧</div>
+      <h4>The bottleneck relocates</h4>
+      <div class="prim-sub">plan · review · deploy</div>
+      <p>Build collapses to hours while plan, review/test and deploy keep their original length. The queue simply moves to the stages either side of Build.</p>
+    </div>
+    <div class="prim-card c-amber">
+      <div class="prim-num">2</div>
+      <div class="prim-icon">📉</div>
+      <h4>Controls stop matching reality</h4>
+      <div class="prim-sub">line-by-line review</div>
+      <p>Reading every line made sense when a person wrote every line. It cannot keep pace once an agent writes most of the diff — you either build a queue or ship under-reviewed.</p>
+    </div>
+    <div class="prim-card c-sky">
+      <div class="prim-num">3</div>
+      <div class="prim-icon">💸</div>
+      <h4>Governance cost rises</h4>
+      <div class="prim-sub">weekly / monthly committees</div>
+      <p>Exceptions still route through boards that meet weekly or monthly. Every extra change multiplies the number of exceptions waiting on the same calendar slot.</p>
+    </div>
+  </div>
+
+  <div class="analogy">
+    <div class="a-emoji">🔐</div>
+    <div class="a-body">
+      <h4>The security team as the worked example</h4>
+      <p>Security teams are sized for <em>human</em> output. When agents multiply code volume, either the review queue grows unbounded or code ships under-reviewed. A regulated organisation can accept neither — so the security and policy checks themselves have to run at agent speed.</p>
+    </div>
+  </div>
+
+  <div class="big-quote">
+    The implementation phase has already been transformed. <span>The rest of the lifecycle has to be transformed by the same amount</span> — otherwise the gains are absorbed by the queue.
+  </div>
+</section>
+
+<!-- ================================================
+     02 — THE ARTIFACT CHAIN
+================================================ -->
+<div class="section-divider fade-in" id="artifacts">
+  <div class="level-pill lvl-inter">Intermediate</div>
+  <div class="section-number">02</div>
+  <h2>The Committed-Artifact Chain</h2>
+  <p>This is the single mechanic that makes the whole thing work. Every stage ends by committing a file to version control, and that commit triggers the next stage.</p>
+</div>
+
+<section class="fade-in">
+  <p>In the traditional SDLC a handoff is a ticket assignment, a meeting, or a sign-off email. In the AI-native SDLC a handoff is a <strong>merge</strong>. Each stage reads the artifact the previous stage wrote, and writes its own artifact for the next one.</p>
+
+  <p>For the early stages the artifact is a Markdown file, because a product owner <em>and</em> an agent can both read and act on the same file. From Build onward the artifact is code and its records — the diff, the tests, the PR, the incident.</p>
+
+  <p class="lead"><strong>Click any node below</strong> to see what it contains, who writes it, who approves it, and what it triggers.</p>
+
+  <div class="chain" id="chain">
+    <button class="chain-node active" data-k="intent">
+      <div class="cn-stage">01 · Plan</div>
+      <div class="cn-file">intent.md</div>
+      <div class="cn-who">Originator + Claude</div>
+    </button>
+    <div class="chain-arrow">→</div>
+    <button class="chain-node" data-k="spec">
+      <div class="cn-stage">02 · Design</div>
+      <div class="cn-file">spec.md</div>
+      <div class="cn-who">Agent, product owner reviews</div>
+    </button>
+    <div class="chain-arrow">→</div>
+    <button class="chain-node" data-k="plan">
+      <div class="cn-stage">03 · Build</div>
+      <div class="cn-file">plan.md</div>
+      <div class="cn-who">Plan mode + engineer</div>
+    </button>
+    <div class="chain-arrow">→</div>
+    <button class="chain-node" data-k="diff">
+      <div class="cn-stage">03–04 · Build/Test</div>
+      <div class="cn-file">diff + tests</div>
+      <div class="cn-who">Agent, self-verified</div>
+    </button>
+    <div class="chain-arrow">→</div>
+    <button class="chain-node" data-k="pr">
+      <div class="cn-stage">05 · Deploy</div>
+      <div class="cn-file">PR + findings</div>
+      <div class="cn-who">Agent reviews, human approves</div>
+    </button>
+    <div class="chain-arrow">→</div>
+    <button class="chain-node" data-k="incident">
+      <div class="cn-stage">06 · Maintain</div>
+      <div class="cn-file">incident record</div>
+      <div class="cn-who">Monitoring agent</div>
+    </button>
+  </div>
+
+  <div class="chain-detail" id="chainDetail"></div>
+
+  <div class="pipeline-wrap" style="margin-top:2rem">
+    <h4>The loop closes — Maintain writes the next intent.md</h4>
+    <svg viewBox="0 0 860 260" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0,0 L10,5 L0,10 z" fill="#0d9488"/>
+        </marker>
+        <marker id="arrBack" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0,0 L10,5 L0,10 z" fill="#d97706"/>
+        </marker>
+      </defs>
+
+      <!-- nodes across the top -->
+      <rect x="12" y="70" width="118" height="54" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5"/>
+      <text x="71" y="92" text-anchor="middle" class="svg-text" font-size="11" fill="#0d9488">01 Plan</text>
+      <text x="71" y="109" text-anchor="middle" class="svg-text-sm">intent.md</text>
+
+      <line x1="130" y1="97" x2="162" y2="97" stroke="#0d9488" stroke-width="1.6" marker-end="url(#arrB)"/>
+
+      <rect x="162" y="70" width="118" height="54" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5"/>
+      <text x="221" y="92" text-anchor="middle" class="svg-text" font-size="11" fill="#0d9488">02 Design</text>
+      <text x="221" y="109" text-anchor="middle" class="svg-text-sm">spec.md</text>
+
+      <line x1="280" y1="97" x2="312" y2="97" stroke="#0d9488" stroke-width="1.6" marker-end="url(#arrB)"/>
+
+      <rect x="312" y="70" width="118" height="54" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.8" class="svg-pulse"/>
+      <text x="371" y="92" text-anchor="middle" class="svg-text" font-size="11" fill="#4f46e5">03 Build</text>
+      <text x="371" y="109" text-anchor="middle" class="svg-text-sm">plan.md → diff</text>
+
+      <line x1="430" y1="97" x2="462" y2="97" stroke="#0d9488" stroke-width="1.6" marker-end="url(#arrB)"/>
+
+      <rect x="462" y="70" width="118" height="54" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5"/>
+      <text x="521" y="92" text-anchor="middle" class="svg-text" font-size="11" fill="#0d9488">04 Test</text>
+      <text x="521" y="109" text-anchor="middle" class="svg-text-sm">evals + green CI</text>
+
+      <line x1="580" y1="97" x2="612" y2="97" stroke="#0d9488" stroke-width="1.6" marker-end="url(#arrB)"/>
+
+      <rect x="612" y="70" width="118" height="54" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5"/>
+      <text x="671" y="92" text-anchor="middle" class="svg-text" font-size="11" fill="#0d9488">05 Deploy</text>
+      <text x="671" y="109" text-anchor="middle" class="svg-text-sm">PR + gate</text>
+
+      <line x1="730" y1="97" x2="762" y2="97" stroke="#0d9488" stroke-width="1.6" marker-end="url(#arrB)"/>
+
+      <rect x="748" y="70" width="104" height="54" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="1.5"/>
+      <text x="800" y="92" text-anchor="middle" class="svg-text" font-size="11" fill="#d97706">06 Maintain</text>
+      <text x="800" y="109" text-anchor="middle" class="svg-text-sm">monitors</text>
+
+      <!-- feedback loop back to Plan -->
+      <path d="M800,124 L800,185 L71,185 L71,124" fill="none" stroke="#d97706" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrBack)"/>
+      <rect x="330" y="166" width="200" height="38" rx="8" fill="#fff7ed" stroke="#d97706" stroke-width="1.3"/>
+      <text x="430" y="190" text-anchor="middle" class="svg-text" font-size="11" fill="#d97706">breach → new intent.md</text>
+
+      <!-- human attention band -->
+      <text x="430" y="36" text-anchor="middle" class="svg-text" font-size="12" fill="#4f46e5">HUMAN JUDGEMENT SITS ABOVE THE LOOP — at each gate, not inside each step</text>
+      <line x1="40" y1="46" x2="820" y2="46" stroke="#4f46e5" stroke-width="1" stroke-dasharray="3 4"/>
+
+      <text x="430" y="232" text-anchor="middle" class="svg-text-sm" fill="#8b92a8">The chain of commits is also the audit trail: who asked for what, what the agent produced, who approved it.</text>
+    </svg>
+  </div>
+
+  <div class="callout">
+    <div class="cl-label">Why this matters more than the speed</div>
+    <div class="cl-title">The git history <em>is</em> the audit trail</div>
+    <p>Author, timestamp and full revision history come for free. You no longer maintain a separate compliance record alongside the work — <strong>the record and the work are the same object</strong>. For a regulated enterprise this is often the larger win.</p>
+  </div>
+
+  <h3>Legacy systems — pick one source of truth per artifact</h3>
+  <p>Your organisation almost certainly already tracks these artifacts, just not as Markdown: work items in Jira, requirements in a traceability tool, designs in Figma, approvals with a change board. Those systems are hard to displace because auditors already accept them.</p>
+
+  <div class="cmp-table-wrap">
+    <table class="cmp-table">
+      <thead>
+        <tr><th>Configuration</th><th>Authoritative record</th><th>How the other side stays in sync</th><th>Best when</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Repo-first</td>
+          <td>Markdown artifacts in git</td>
+          <td>Legacy system references the commit</td>
+          <td>Engineering-led orgs — one tool, one timestamp authority <span class="badge green">cleanest</span></td>
+        </tr>
+        <tr>
+          <td>Legacy-first</td>
+          <td>Jira / ServiceNow / requirements tool</td>
+          <td>Agent reads the record at session start and writes back via an MCP connector</td>
+          <td>Regulated orgs where auditors already depend on the tool <span class="badge blue">safe</span></td>
+        </tr>
+        <tr>
+          <td>Linkage only</td>
+          <td>Both (accepted duplication)</td>
+          <td>Artifact notes the record ID; record notes the commit SHA</td>
+          <td>Starting point for a transition <span class="badge amber">interim</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ================================================
+     03 — THE SIX STAGES
+================================================ -->
+<div class="section-divider fade-in" id="stages">
+  <div class="level-pill lvl-inter">Intermediate</div>
+  <div class="section-number">03</div>
+  <h2>The Six Stages, Rebuilt</h2>
+  <p>Traditional on the left, AI-native on the right. Most organisations sit somewhere between the two columns — the point is to know which direction you are moving.</p>
+</div>
+
+<section class="fade-in">
+  <div class="tabstrip c6" id="stageTabs">
+    <button class="tab-btn active" data-tab="s1"><span class="tb-icon">💡</span><span class="tb-stage">01</span>Plan</button>
+    <button class="tab-btn" data-tab="s2"><span class="tb-icon">📐</span><span class="tb-stage">02</span>Design</button>
+    <button class="tab-btn" data-tab="s3"><span class="tb-icon">🔨</span><span class="tb-stage">03</span>Build</button>
+    <button class="tab-btn" data-tab="s4"><span class="tb-icon">🧪</span><span class="tb-stage">04</span>Test</button>
+    <button class="tab-btn" data-tab="s5"><span class="tb-icon">🚀</span><span class="tb-stage">05</span>Deploy</button>
+    <button class="tab-btn" data-tab="s6"><span class="tb-icon">📡</span><span class="tb-stage">06</span>Maintain</button>
+  </div>
+
+  <!-- STAGE 1 -->
+  <div class="tab-panel active" id="s1">
+    <div class="panel-grid">
+      <div class="panel-info">
+        <h3>01 · Plan — Capture as intent.md</h3>
+        <p class="tagline">Ideas stop waiting for someone to write them up.</p>
+        <ul class="bullets">
+          <li><strong>The play:</strong> the originator brainstorms with the agent in their own words, and the result is written as <code>intent.md</code> — a proto-spec that is human-readable and machine-actionable.</li>
+          <li><strong>Who does it:</strong> anyone. The originator needs agent access, not engineering skill. A connector commits the file on their behalf.</li>
+          <li><strong>Where it lives:</strong> an <code>intent/</code> folder in the product repo keeps intent next to the code derived from it. A dedicated repo only pays off when intent spans many repositories.</li>
+          <li><strong>Human gate:</strong> the product owner corrects anything the agent misunderstood, then accepts or rejects. The merge <em>is</em> the decision record.</li>
+          <li><strong>Prerequisites:</strong> none — this is a safe first play.</li>
+        </ul>
+      </div>
+      <div class="panel-visual">
+        <div class="code-block" style="margin:0;width:100%">
+          <div class="ctitle"><span class="dot" style="background:#0d9488"></span>intent.md</div>
+<pre><span class="cm"># Intent: claims status self-service</span>
+<span class="lbl">Author:</span> J. Ortiz (claims operations)
+<span class="lbl">Status:</span> draft
+
+<span class="kw">## Problem</span>
+Customers phone the contact center to ask
+where their claim is. Handlers spend ~1/3
+of call time on status-only queries.
+
+<span class="kw">## Proposed outcome</span>
+Customers see claim status, next step and
+expected date in the portal.
+
+<span class="kw">## Affected users and systems</span>
+Claims handlers, portal team, claims-core API.
+
+<span class="kw">## Constraints</span>
+No new PII in the portal session.
+Existing authentication only.
+
+<span class="kw">## Open questions</span>
+Do third-party loss adjusters need access?</pre>
+        </div>
+      </div>
+    </div>
+    <div class="cmp-grid">
+      <div class="cmp-card bad">
+        <h4>Traditional</h4>
+        <ul>
+          <li>Backlog entry → user story → story points → refinement meeting</li>
+          <li>Ownership transfers at every handoff</li>
+          <li>What reaches engineering is several steps removed from what the originator meant</li>
+        </ul>
+      </div>
+      <div class="cmp-card good">
+        <h4>AI-native</h4>
+        <ul>
+          <li>Originator + agent produce a proto-spec in one session</li>
+          <li>Intent is captured once, in the originator's own terms</li>
+          <li>Repeat processes encoded as a skill so the template is applied consistently</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- STAGE 2 -->
+  <div class="tab-panel" id="s2">
+    <div class="panel-grid">
+      <div class="panel-info">
+        <h3>02 · Design — Requirements and design collapse</h3>
+        <p class="tagline">Policy is applied while the spec is written, not discovered in a review weeks later.</p>
+        <ul class="bullets">
+          <li><strong>The play:</strong> the agent reads the accepted <code>intent.md</code> and produces a combined requirements + design <code>spec.md</code>, constrained by the organisation's skills for brand, security, compliance and UX.</li>
+          <li><strong>Flagged concerns:</strong> the agent explicitly marks the points where policies contradict — these are exactly what an analyst would have escalated.</li>
+          <li><strong>Human gate:</strong> the product owner <em>reviews</em> the spec rather than writing it, resolves each flagged concern with its policy owner, and decides whether it progresses.</li>
+          <li><strong>Front-end variant:</strong> mock the design from <code>intent.md</code>, iterate on the mock, then export it to the coding agent to build.</li>
+          <li><strong>Prerequisites:</strong> <code>intent.md</code>; brand/security/compliance/UX policies written as skills.</li>
+        </ul>
+      </div>
+      <div class="panel-visual">
+        <div class="code-block" style="margin:0;width:100%">
+          <div class="ctitle"><span class="dot" style="background:#4f46e5"></span>the prompt</div>
+<pre>Read the attached <span class="str">intent.md</span> and produce
+a requirements and design spec for
+integrating it into our existing codebase.
+
+Apply the <span class="fn">skills</span> available to you so the
+plan conforms to our brand guidelines,
+security policies and UX standards.
+
+Document the spec fully as <span class="str">spec.md</span>, ready
+to hand to the engineering team.
+
+<span class="cm">// the important half:</span>
+Describe clearly any areas of concern,
+especially where you cannot satisfy
+<span class="dec">contradicting policies</span>.</pre>
+        </div>
+      </div>
+    </div>
+    <div class="cmp-grid">
+      <div class="cmp-card bad">
+        <h4>Traditional</h4>
+        <ul>
+          <li>Two separate phases run by two separate teams</li>
+          <li>Analysts formalise the idea; designers parse it back again</li>
+          <li>Separation exists for accountability, but it is slow and lossy</li>
+        </ul>
+      </div>
+      <div class="cmp-card good">
+        <h4>AI-native</h4>
+        <ul>
+          <li>Both phases happen in one prompted session</li>
+          <li>Live policy is read and applied as the spec is written</li>
+          <li>The prompt, the spec and the <strong>skill versions in force</strong> are all in version control</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- STAGE 3 -->
+  <div class="tab-panel" id="s3">
+    <div class="panel-grid">
+      <div class="panel-info">
+        <h3>03 · Build — Nothing is implemented without an accepted plan</h3>
+        <p class="tagline">Design review moves to before any code exists, when changing course is a document edit.</p>
+        <ul class="bullets">
+          <li><strong>Plan mode:</strong> the agent reads the codebase without changing anything and proposes an implementation plan. It cannot edit files until the engineer accepts.</li>
+          <li><strong>The bar:</strong> iterate until an engineer who never saw the conversation could implement the change from <code>plan.md</code> alone.</li>
+          <li><strong>Interrogate it:</strong> what could this break, which step is riskiest, what options did you reject?</li>
+          <li><strong>Drift control:</strong> when implementation departs from the plan, update <code>plan.md</code> in the same commit — a hook can enforce this.</li>
+          <li><strong>Then auto mode:</strong> once the guardrails mature (tuned <code>CLAUDE.md</code>, skills, hooks, a runnable test suite), auto-accept becomes the default for routine work with a small blast radius.</li>
+        </ul>
+      </div>
+      <div class="panel-visual">
+        <div class="code-block" style="margin:0;width:100%">
+          <div class="ctitle"><span class="dot" style="background:#d97706"></span>plan.md</div>
+<pre><span class="cm"># Plan: claims status self-service</span>
+
+<span class="kw">## Files that change</span>
+portal/src/claims/StatusPanel.tsx <span class="dec">(new)</span>
+claims-api/routes/status.py
+claims-api/tests/test_status.py
+
+<span class="kw">## Order of work</span>
+<span class="num">1.</span> Add status endpoint behind existing auth
+<span class="num">2.</span> Panel against the endpoint
+<span class="num">3.</span> Wire into the portal nav
+
+<span class="kw">## Risks</span>
+claims-core API rate-limits at <span class="num">50 rps</span>;
+the panel must cache.
+
+<span class="kw">## Proof</span>
+test_status.py covers the four claim
+states; screenshot matches the mock.</pre>
+        </div>
+      </div>
+    </div>
+
+    <h3>The three build-phase knowledge layers</h3>
+    <div class="prim-grid">
+      <div class="prim-card c-indigo">
+        <div class="prim-icon">📄</div>
+        <h4>CLAUDE.md</h4>
+        <div class="prim-sub">what a new joiner needs on day one</div>
+        <p>Build/test/lint commands, the conventions that matter, the architecture map, and "things the agent keeps getting wrong". Keep it under a page — it is read in full at the start of every session, so anything stale is burning context for nothing.</p>
+        <p><strong>Working rule:</strong> when the agent makes the same mistake twice, the correction goes into <code>CLAUDE.md</code>.</p>
+      </div>
+      <div class="prim-card c-teal">
+        <div class="prim-icon">🧠</div>
+        <h4>Skills</h4>
+        <div class="prim-sub">institutional knowledge, applied consistently</div>
+        <p>A folder with a <code>SKILL.md</code> whose frontmatter says <em>when</em> it triggers and whose body says <em>what to do</em>. Written from the policy owner's source of truth, signed off by that owner, updated centrally.</p>
+        <p><strong>Rule of thumb:</strong> write a skill for knowledge that must be applied consistently; keep everything else in <code>CLAUDE.md</code> or the prompt.</p>
+      </div>
+      <div class="prim-card c-green">
+        <div class="prim-icon">🪝</div>
+        <h4>Hooks</h4>
+        <div class="prim-sub">deterministic guardrails</div>
+        <p>Block edits to protected paths, run the formatter and linter after every edit, keep credentials out of the diff. Hooks fire on every matching action, so build-phase hooks must be fast and scoped to the changed file.</p>
+        <p><strong>Boundary:</strong> heavy checks (full test suite) belong at commit or PR, and any hook that <em>asks a human</em> belongs at Deploy — an approval prompt mid-build puts a person back on the critical path of every parallel session.</p>
+      </div>
+    </div>
+
+    <div class="usecase">
+      <div class="uc-label">Scaling the engineer</div>
+      <div class="uc-title">Parallel sessions vs subagents — not the same thing</div>
+      <p>A <strong>parallel session</strong> is another full agent instance on a separate task in its own git worktree; sessions know nothing about each other and the engineer is the only thing they share. A <strong>subagent</strong> runs inside one session as a scoped helper with its own context window and tool limits, for jobs that recur across tasks (a verifier, a simplifier, a researcher). Sessions raise throughput; subagents keep each session focused. Two or three sessions is a sensible start — <em>the real ceiling is how many streams one person can review properly.</em></p>
+    </div>
+  </div>
+
+  <!-- STAGE 4 -->
+  <div class="tab-panel" id="s4">
+    <div class="panel-grid">
+      <div class="panel-info">
+        <h3>04 · Test — Every session checks its own work</h3>
+        <p class="tagline">A late signal means a human has to check everything, and that human becomes the bottleneck.</p>
+        <ul class="bullets">
+          <li><strong>Give the agent a loop:</strong> tests, a build, or a screenshot diff. It iterates until the check passes, so what reaches the engineer has already passed it.</li>
+          <li><strong>Make the target quantifiable:</strong> "all tests in test_status.py pass", "the screenshot matches the mock", "the endpoint returns 200 with the new field".</li>
+          <li><strong>Bug fixes start with a failing test:</strong> reproduce the bug as a test, confirm it fails for the right reason, commit it — <em>then</em> fix without editing the test.</li>
+          <li><strong>Protect the loop:</strong> an agent fixing code must not be able to weaken the check on that code. A hook blocking test-file edits during a fix task does this.</li>
+          <li><strong>Feedback loop ≠ verifier subagent:</strong> the loop runs throughout the task; the verifier is a fresh context window that gives a final verdict uncoloured by the assumptions that produced the code.</li>
+        </ul>
+      </div>
+      <div class="panel-visual">
+        <div class="code-block" style="margin:0;width:100%">
+          <div class="ctitle"><span class="dot" style="background:#16a34a"></span>CLAUDE.md — verification block</div>
+<pre><span class="kw">## Verifying your work</span>
+
+- Build: <span class="fn">make build</span>
+  <span class="cm">(must finish with "Build succeeded")</span>
+- Test:  <span class="fn">make test</span>
+  <span class="cm">(all green; never skip or delete
+   a failing test)</span>
+- Lint:  <span class="fn">make lint</span>
+  <span class="cm">(zero warnings)</span>
+
+Run all three before reporting any task
+complete, and paste the output.
+
+<span class="dec">If a test fails, fix the code,
+not the test.</span></pre>
+        </div>
+      </div>
+    </div>
+
+    <h3>Continuous evals — regression-testing the agent's configuration</h3>
+    <p>Evals are the AI-native equivalent of stage-gate QA. A suite of 20–50 real tasks, each with its accepted outcome, runs non-interactively in CI on a schedule <em>and</em> on any change to <code>CLAUDE.md</code>, skills or hooks — because that configuration steers the agent and deserves the same regression testing code gets.</p>
+    <div class="pitfall-grid">
+      <div class="pitfall tip">
+        <h4>Gate configuration changes on the pass rate</h4>
+        <p>A skill change that drops the eval pass rate gets reviewed before it merges. This is the control that stops policy edits silently degrading agent behaviour.</p>
+      </div>
+      <div class="pitfall tip">
+        <h4>Every production incident becomes an eval</h4>
+        <p>Written by the team that owned the incident, and kept in the suite permanently as a regression test. Repeat incidents of the same class should trend down.</p>
+      </div>
+      <div class="pitfall">
+        <h4>Evals go stale</h4>
+        <p>As models improve, cases that once discriminated stop doing so. The suite is a live artifact — new cases must be added from ongoing monitoring, not written once.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- STAGE 5 -->
+  <div class="tab-panel" id="s5">
+    <div class="panel-grid">
+      <div class="panel-info">
+        <h3>05 · Deploy — Review in both directions</h3>
+        <p class="tagline">The agent does everything up to the production gate, and nothing past it.</p>
+        <ul class="bullets">
+          <li><strong>Agent gives reviews:</strong> every PR gets an identical set of passes — bugs, security, compliance against <code>spec.md</code> and <code>plan.md</code> — with findings ranked by severity.</li>
+          <li><strong>Agent receives reviews:</strong> tag it on a review comment and it addresses the comment and pushes the fix. The thread records both the request and the change.</li>
+          <li><strong>Findings feed back:</strong> when a review flags the same mistake twice, the correction goes into <code>CLAUDE.md</code> — and because review reads <code>CLAUDE.md</code>, it is caught from the next PR onward.</li>
+          <li><strong>Human attention moves up a level:</strong> not "is line 47 correct" but "does this do what the plan intended, and is the risk acceptable".</li>
+          <li><strong>Separation of duties holds:</strong> the agent that wrote the code has no way to approve it. Branch protection still requires a human code owner.</li>
+        </ul>
+      </div>
+      <div class="panel-visual">
+        <div class="code-block" style="margin:0;width:100%">
+          <div class="ctitle"><span class="dot" style="background:#e11d48"></span>REVIEW.md</div>
+<pre><span class="kw"># Review instructions</span>
+
+<span class="kw">## Passes</span>
+- <span class="cls">Bugs</span>: logic errors, broken edge
+  cases, subtle regressions
+- <span class="cls">Security</span>: injection, auth gaps,
+  PII in logs
+- <span class="cls">Compliance</span>: matches spec.md,
+  plan.md and our design principles
+
+<span class="kw">## What Important means here</span>
+Reserve <span class="dec">Important</span> for findings that would
+break behavior, leak data or breach a
+policy. Style and naming are nits.
+
+<span class="kw">## Cap the nits</span>
+At most <span class="num">five</span> nits per review; summarize
+the rest as a count.
+
+<span class="kw">## Do not report</span>
+Generated files under src/gen/ and
+anything CI already enforces.</pre>
+        </div>
+      </div>
+    </div>
+
+    <h3>Hooks as approval gates</h3>
+    <p>At Build, a hook <em>allows or blocks</em> with no human involved. At Deploy, a hook can also <strong>ask</strong> — pausing the action until a named person approves. That is exactly what release gating needs.</p>
+    <div class="code-block">
+      <div class="ctitle"><span class="dot" style="background:#4f46e5"></span>.claude/hooks/production-gate.sh</div>
+<pre><span class="cm">#!/bin/bash</span>
+<span class="cm"># Production deploys require a named release authorization</span>
+cmd=$(jq -r <span class="str">'.tool_input.command'</span> &lt; /dev/stdin)
+
+<span class="kw">if</span> [[ <span class="str">"$cmd"</span> == *<span class="str">"deploy"</span>* &amp;&amp; <span class="str">"$cmd"</span> == *<span class="str">"production"</span>* ]]; <span class="kw">then</span>
+   <span class="kw">if</span> [ -z <span class="str">"$RELEASE_APPROVAL"</span> ]; <span class="kw">then</span>
+     <span class="fn">echo</span> <span class="str">"Production deploys need a release authorization."</span> &gt;&amp;2
+     <span class="kw">exit</span> <span class="num">2</span>   <span class="cm"># exit 2 blocks the action; the message goes to the agent</span>
+   <span class="kw">fi</span>
+<span class="kw">fi</span>
+<span class="kw">exit</span> <span class="num">0</span></pre>
+    </div>
+    <p class="lead">Team hooks live in <code>.claude/settings.json</code> in git. Non-negotiable hooks live in <strong>managed settings</strong> owned by the platform or IT admin, where individual engineers cannot switch them off. A block should always explain itself — the reason and the route to approval appear in the agent's output.</p>
+
+    <h3>Tiering autonomy by environment</h3>
+    <div class="cmp-table-wrap">
+      <table class="cmp-table">
+        <thead><tr><th>Environment</th><th>Agent may…</th><th>Human involvement</th><th>Enforced by</th></tr></thead>
+        <tbody>
+          <tr><td>Development</td><td>Deploy freely</td><td>None <span class="badge green">low risk</span></td><td>Permission tier</td></tr>
+          <tr><td>Staging</td><td>Deploy, run rollback rehearsals</td><td>Notified, not blocking <span class="badge blue">medium</span></td><td>Permission tier + CI checks</td></tr>
+          <tr><td>Production</td><td>Prepare the release only</td><td>Named release manager authorises <span class="badge red">gated</span></td><td>Hook + branch protection</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="lead"><strong>Rollback should be the most rehearsed path in the pipeline</strong> — a single command the agent can run, exercised regularly in staging. Stage 06 calls this rollback when a control band is breached, so it has to be proven in advance.</p>
+  </div>
+
+  <!-- STAGE 6 -->
+  <div class="tab-panel" id="s6">
+    <div class="panel-grid">
+      <div class="panel-info">
+        <h3>06 · Maintain — The loop closes</h3>
+        <p class="tagline">A trigger invokes the agent with no person in the invocation path.</p>
+        <ul class="bullets">
+          <li><strong>Detection stays deterministic:</strong> a version-controlled, unit-tested script watches one metric with a stable rolling baseline. No model is involved in deciding that something is wrong.</li>
+          <li><strong>Response is tiered:</strong> at 1σ log only; at 2σ invoke the agent read-only to diagnose; at 3σ the agent may act — but only by opening a PR into the review gate or triggering a pre-approved runbook.</li>
+          <li><strong>Output is an intent.md:</strong> the diagnosis is written in the Stage 01 format — anomaly and evidence, proposed outcome, affected systems, open questions — and re-enters the pipeline like anything else.</li>
+          <li><strong>Humans triage, they no longer start:</strong> fix now, schedule, or dismiss. Dismissals tune the bands and reduce noise.</li>
+          <li><strong>Other entry points:</strong> a chat-channel mention, a ticket, a scheduled security scan. Small bounded fixes arrive as a PR; anything larger becomes an <code>intent.md</code>.</li>
+        </ul>
+      </div>
+      <div class="panel-visual">
+        <div class="code-block" style="margin:0;width:100%">
+          <div class="ctitle"><span class="dot" style="background:#d97706"></span>bands.yaml</div>
+<pre><span class="kw">metric</span>: ci_test_failure_rate
+<span class="kw">baseline</span>: rolling_30d
+<span class="kw">rules</span>: western_electric
+
+<span class="kw">tiers</span>:
+  <span class="num">1sigma</span>:
+    <span class="kw">action</span>: <span class="str">log</span>
+  <span class="num">2sigma</span>:
+    <span class="kw">action</span>: <span class="str">diagnose</span>
+    <span class="kw">tools</span>: <span class="str">"Read,Grep,Bash(gh run view *)"</span>
+  <span class="num">3sigma</span>:
+    <span class="kw">action</span>: <span class="str">propose</span>
+    <span class="kw">routes</span>: [pull_request,
+             runbook:rollback-deploy]</pre>
+        </div>
+      </div>
+    </div>
+
+    <h3>Worked triggers</h3>
+    <div class="uc-grid">
+      <div class="uc-card">
+        <div class="uc-icon">🧨</div>
+        <h4>CI failure rate breaches 3σ</h4>
+        <p>The agent quarantines the flaky test or opens a revert PR. The review gate — not the agent — decides whether it lands.</p>
+        <div class="tags"><span class="tag">pull_request</span><span class="tag">3σ</span></div>
+      </div>
+      <div class="uc-card">
+        <div class="uc-icon">📉</div>
+        <h4>Post-deploy 5xx rate breaches 3σ</h4>
+        <p>With a deployment inside the window, the agent triggers the existing, pre-approved rollback pipeline.</p>
+        <div class="tags"><span class="tag">runbook</span><span class="tag">pre-approved</span></div>
+      </div>
+      <div class="uc-card">
+        <div class="uc-icon">⏱️</div>
+        <h4>PR cycle time trips a drift rule</h4>
+        <p>The agent writes a report for engineering leadership — proof the harness works for <em>process</em> metrics, not just production ones.</p>
+        <div class="tags"><span class="tag">report</span><span class="tag">process metric</span></div>
+      </div>
+      <div class="uc-card">
+        <div class="uc-icon">🔍</div>
+        <h4>Scheduled security scan</h4>
+        <p>A scan is a point-in-time statement, and both halves go stale — the code changes weekly and each model generation finds what the last one missed. Run it on a schedule; bounded findings become a PR, wider ones become an <code>intent.md</code>.</p>
+        <div class="tags"><span class="tag">weekly</span><span class="tag">confidence-rated</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================
+     04 — GOVERNANCE LADDER
+================================================ -->
+<div class="section-divider fade-in" id="governance">
+  <div class="level-pill lvl-advanced">Advanced</div>
+  <div class="section-number">04</div>
+  <h2>The Governance Ladder</h2>
+  <p>The real unlock for an enterprise is not speed. It is that governance moves from <em>after-the-fact review</em> to <em>enforcement at the moment of action</em>.</p>
+</div>
+
+<section class="fade-in">
+  <p>Three mechanisms, in increasing order of strength. Choosing the wrong rung is the most common architectural mistake: teams write a skill for something that must <em>always</em> hold, then discover a session that quietly ignored it.</p>
+
+  <div class="ladder">
+    <div class="rung advisory">
+      <div class="r-strength">Advisory</div>
+      <div class="r-icon">📄</div>
+      <h4>CLAUDE.md</h4>
+      <div class="r-sub">context &amp; conventions</div>
+      <p>Shared working knowledge at the repo root, reviewed like code. Makes the agent <em>informed</em>.</p>
+      <ul>
+        <li>Read in full at session start</li>
+        <li>Under a page, or it wastes context</li>
+        <li>Changes logged in git, approved by code owners</li>
+      </ul>
+    </div>
+    <div class="rung consistent">
+      <div class="r-strength">Consistent</div>
+      <div class="r-icon">🧠</div>
+      <h4>Skills</h4>
+      <div class="r-sub">institutional policy, applied as code is written</div>
+      <p>Explicit, version-controlled, applied broadly, updated centrally. Makes violations <em>rare</em>.</p>
+      <ul>
+        <li>Frontmatter defines the trigger condition</li>
+        <li>Policy owner signs off every change</li>
+        <li>Distributed org-wide via a private plugin marketplace</li>
+      </ul>
+    </div>
+    <div class="rung hard">
+      <div class="r-strength">Deterministic</div>
+      <div class="r-icon">🪝</div>
+      <h4>Hooks</h4>
+      <div class="r-sub">allow · ask · block</div>
+      <p>Runs on every matching action, for everyone, every time. Makes violations <em>close to impossible</em>.</p>
+      <ul>
+        <li>Build: block protected paths, run lint</li>
+        <li>Test: block test-file edits during a fix</li>
+        <li>Deploy: pause until a named person approves</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout">
+    <div class="cl-label">The rule that prevents most incidents</div>
+    <div class="cl-title">A skill makes violations rare; a hook makes them close to impossible</div>
+    <p>A skill is a control, but an <strong>advisory</strong> one — nothing forces a session to comply. Any policy that must always hold needs something deterministic behind it: a hook that blocks the action, or a review pass that re-checks the policy at the PR. <em>Pair them.</em></p>
+  </div>
+
+  <h3>Where the settings live — and who can override them</h3>
+  <div class="pipeline-wrap">
+    <h4>Precedence: managed settings win</h4>
+    <svg viewBox="0 0 860 250" xmlns="http://www.w3.org/2000/svg">
+      <!-- pyramid layers -->
+      <rect x="230" y="30" width="400" height="48" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+      <text x="430" y="52" text-anchor="middle" class="svg-text" fill="#16a34a" font-size="12">🔒 MANAGED SETTINGS (platform / IT admin, via MDM)</text>
+      <text x="430" y="69" text-anchor="middle" class="svg-text-sm">engineers cannot edit, override or side-load past these</text>
+
+      <rect x="190" y="88" width="480" height="48" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.5"/>
+      <text x="430" y="110" text-anchor="middle" class="svg-text" fill="#4f46e5" font-size="12">📦 REPO SETTINGS — .claude/settings.json, skills, hooks, REVIEW.md</text>
+      <text x="430" y="127" text-anchor="middle" class="svg-text-sm">shared by the team, reviewed in PRs, version controlled</text>
+
+      <rect x="150" y="146" width="560" height="48" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3"/>
+      <text x="430" y="168" text-anchor="middle" class="svg-text" font-size="12">👤 LOCAL / SESSION — engineer's own preferences and prompts</text>
+      <text x="430" y="185" text-anchor="middle" class="svg-text-sm">most flexible, least authoritative</text>
+
+      <!-- side annotations -->
+      <text x="20" y="58" class="svg-text-sm" fill="#16a34a">strongest</text>
+      <text x="20" y="176" class="svg-text-sm" fill="#8b92a8">weakest</text>
+      <line x1="60" y1="46" x2="60" y2="180" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="3 3"/>
+
+      <text x="430" y="222" text-anchor="middle" class="svg-text" fill="#4f46e5" font-size="12">Every deny trades against capability. Tailor to the data classification of the repo — do not copy a template.</text>
+    </svg>
+  </div>
+
+  <h3>What a regulated baseline actually buys you</h3>
+  <div class="cmp-table-wrap">
+    <table class="cmp-table">
+      <thead><tr><th>Setting</th><th>Control it provides</th><th>Gap it closes</th></tr></thead>
+      <tbody>
+        <tr><td><code>permissions.deny</code></td><td>Keeps secrets out of the agent's context; blocks network egress through tools</td><td>Accidental credential exposure in a transcript</td></tr>
+        <tr><td><code>permissions.allow</code></td><td>Pre-approves the safe inner loop (git, build, test, lint)</td><td>Prompt fatigue — a deny list with no allow list trains people to click "approve"</td></tr>
+        <tr><td><code>disableBypassPermissionsMode</code></td><td>No engineer, project file or CLI flag can widen the rules</td><td>Local override of a central policy</td></tr>
+        <tr><td><code>sandbox</code> + <code>failIfUnavailable</code></td><td>OS-level filesystem and network isolation; refuses to start if unavailable</td><td>A shell command reaching the network that a tool-level deny cannot see</td></tr>
+        <tr><td><code>sandbox.credentials</code></td><td>Denies reads of <code>~/.ssh</code>, <code>~/.aws/credentials</code>; strips named secrets from the environment</td><td>Sandboxed shell bypassing the file-tool deny rules</td></tr>
+        <tr><td><code>allowManagedHooksOnly</code></td><td>The approval gates are the <em>only</em> hooks that run</td><td>A local hook replacing or shadowing a compliance gate</td></tr>
+        <tr><td><code>strictKnownMarketplaces</code></td><td>Every skill, agent, hook and tool arrives via the approved marketplace</td><td>Unvetted capability side-loaded from a home directory</td></tr>
+        <tr><td><code>requiredMinimumVersion</code></td><td>Refuses to start below the approved floor</td><td>Controls enforced by a build nobody assessed</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="analogy">
+    <div class="a-emoji">⚖️</div>
+    <div class="a-body">
+      <h4>What survives from the old world</h4>
+      <p><strong>Separation of duties.</strong> The agent that wrote the code has no route to approve it. Branch protection still requires a human code owner, the production gate still requires a named release manager, and every non-interactive run acts under the agent's own identity — so the pipeline log separates what the agent did from what the engineer who triggered it did.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================
+     05 — ADOPTION ORDER
+================================================ -->
+<div class="section-divider fade-in" id="adoption">
+  <div class="level-pill lvl-advanced">Advanced</div>
+  <div class="section-number">05</div>
+  <h2>Adoption Order ≠ Stage Order</h2>
+  <p>The stages describe the lifecycle. The <em>arrows</em> describe what you must have before a play will work. Start with anything that has no prerequisites.</p>
+</div>
+
+<section class="fade-in">
+  <p>The plays are modular — different organisations prioritise different stages. But several plays genuinely depend on others. Expand each wave below to see the dependency reasoning.</p>
+
+  <div class="acc open">
+    <button class="acc-head"><span class="acc-wave">Wave 0</span> No prerequisites — start here today <span class="acc-chev">▶</span></button>
+    <div class="acc-body">
+      <p><strong><code>CLAUDE.md</code></strong> — run <code>/init</code>, then cut the generated file down to what a new joiner needs on day one. Needs one repo and one engineer who knows the codebase.</p>
+      <p><strong>Skills</strong> — pick one piece of knowledge that is enforced inconsistently today and write it as a skill. Needs one policy with a named owner and a written source of truth.</p>
+      <p><strong><code>intent.md</code></strong> — needs agent access for non-engineers and a version-controlled home the product owner watches. A one-time setup task for the platform team.</p>
+      <p><strong>The feedback loop</strong> — wrap "how we check the work" into a single command that exits non-zero on failure, and document it in <code>CLAUDE.md</code>.</p>
+      <p><strong>Hooks</strong> — express one existing approval gate as a script that can allow, ask or block.</p>
+      <span class="prereq">Prerequisites: none</span>
+    </div>
+  </div>
+
+  <div class="acc">
+    <button class="acc-head"><span class="acc-wave">Wave 1</span> Needs the basics in place <span class="acc-chev">▶</span></button>
+    <div class="acc-body">
+      <p><strong>Requirements &amp; design pass (Stage 02)</strong> — cannot produce a policy-constrained <code>spec.md</code> until brand, security, compliance and UX policies exist <em>as skills</em>, and until there is an <code>intent.md</code> to read.</p>
+      <p><strong>Plan mode (Stage 03)</strong> — works far better with <code>CLAUDE.md</code> present, and best with an accepted <code>spec.md</code> to plan against.</p>
+      <p><strong>Parallel sessions (Stage 03)</strong> — needs <code>CLAUDE.md</code> (all sessions read it) and the feedback loop, because less supervision is needed when a session can verify its own work.</p>
+      <span class="prereq">Prerequisites: CLAUDE.md · skills · intent.md · feedback loop</span>
+    </div>
+  </div>
+
+  <div class="acc">
+    <button class="acc-head"><span class="acc-wave">Wave 2</span> Needs the review gate <span class="acc-chev">▶</span></button>
+    <div class="acc-body">
+      <p><strong>Continuous evals (Stage 04)</strong> — needs <code>CLAUDE.md</code>, the feedback loop, CI that can run the agent non-interactively, and budget for eval runs.</p>
+      <p><strong>PR review loop (Stage 05)</strong> — needs <code>CLAUDE.md</code>, skills if the passes enforce written policy, and branch protection requiring a code owner's approval.</p>
+      <p><strong>CI/CD integration (Stage 05)</strong> — explicitly requires the PR review loop <em>and</em> hooks as approval gates first, <em>"because the gates must exist before automation accelerates anything through them."</em></p>
+      <span class="prereq">Prerequisites: Wave 1 · branch protection · CI able to run the agent headless</span>
+    </div>
+  </div>
+
+  <div class="acc">
+    <button class="acc-head"><span class="acc-wave">Wave 3</span> Closing the loop <span class="acc-chev">▶</span></button>
+    <div class="acc-body">
+      <p><strong>Autonomous maintenance (Stage 06)</strong> — needs the <code>intent.md</code> format (so the loop has a structured output to restart from), accelerated PR review, hooks as an action boundary, and a <strong>proven rollback path</strong> that the highest autonomy tier will invoke.</p>
+      <p><strong>Recurring codebase scans</strong> — needs the PR review gate and hooks, so findings go through review like any other change, plus the <code>intent.md</code> format for findings too large for a single PR.</p>
+      <p>This is the wave where the process stops being prompted and starts feeding itself. It is also the wave with the most ways to go wrong if the earlier gates are not real.</p>
+      <span class="prereq">Prerequisites: Waves 1–2 · rehearsed rollback · deterministic detection script</span>
+    </div>
+  </div>
+
+  <div class="big-quote">
+    First you prompt each step by hand. The end state is a loop where <span>each accepted artifact fires the next gate</span> — and human attention concentrates at the gates, reviewing what the agent flagged rather than starting each stage from scratch.
+  </div>
+</section>
+
+<!-- ================================================
+     06 — METRICS
+================================================ -->
+<div class="section-divider fade-in" id="metrics">
+  <div class="level-pill lvl-expert">Expert</div>
+  <div class="section-number">06</div>
+  <h2>How You Know It Worked</h2>
+  <p>Each play carries a leading indicator (does the mechanism function?) and a lagging indicator (did outcomes improve?). Crucially, almost every one is read from systems you already have.</p>
+</div>
+
+<section class="fade-in">
+  <div class="cmp-table-wrap">
+    <table class="cmp-table">
+      <thead><tr><th>Stage</th><th>Leading indicator</th><th>Lagging indicator</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>01 Plan</td>
+          <td>Time from first conversation to a committed <code>intent.md</code> — expect weeks → hours</td>
+          <td>Survival rate: share of intents accepted into Design vs closed</td>
+          <td>git history on the intent home</td>
+        </tr>
+        <tr>
+          <td>02 Design</td>
+          <td>Elapsed time between the <code>intent.md</code> and <code>spec.md</code> commits</td>
+          <td>Requirements rework: <code>spec.md</code> commits dated <em>after</em> the first <code>plan.md</code> commit</td>
+          <td>two git timestamps · <code>git log</code></td>
+        </tr>
+        <tr>
+          <td>03 Build</td>
+          <td>Share of changes merging from the first implementation pass</td>
+          <td>Rework cycles per change; how often the merged diff still matches <code>plan.md</code></td>
+          <td>PR metadata</td>
+        </tr>
+        <tr>
+          <td>03 CLAUDE.md</td>
+          <td>How often the agent repeats a mistake the file should have caught</td>
+          <td>Time to first merged PR for a new team member</td>
+          <td>git history · PR history</td>
+        </tr>
+        <tr>
+          <td>03 Skills</td>
+          <td>Time from policy approval to the updated skill merging</td>
+          <td>Review findings citing that policy — should fall toward zero</td>
+          <td>PR on the skill folder</td>
+        </tr>
+        <tr>
+          <td>04 Test</td>
+          <td>First-pass CI success rate for agent-written changes</td>
+          <td>Review time per PR; change failure rate</td>
+          <td>CI system · incident tracker</td>
+        </tr>
+        <tr>
+          <td>04 Evals</td>
+          <td>Eval pass rate over time; time for an incident to become a permanent eval</td>
+          <td>Regressions caught in CI vs found in production</td>
+          <td>eval suite · incident tracker</td>
+        </tr>
+        <tr>
+          <td>05 Review</td>
+          <td>Time to first review (should fall to minutes); comments resolved without a human touching the branch</td>
+          <td>Defects and vulnerabilities caught before merge vs escaping to production</td>
+          <td>PR history · incident tracker</td>
+        </tr>
+        <tr>
+          <td>05 Hooks</td>
+          <td>Time spent waiting at each approval gate (per-gate, timestamped allow/block verdicts)</td>
+          <td>Gate violations reaching production, before vs after</td>
+          <td>OpenTelemetry export · incident tracker</td>
+        </tr>
+        <tr>
+          <td>05 CI/CD</td>
+          <td>Share of pipeline failures triaged without paging a human</td>
+          <td>DORA metrics</td>
+          <td>pipeline logs · deployment tooling</td>
+        </tr>
+        <tr>
+          <td>06 Maintain</td>
+          <td>Time from band breach to an <code>intent.md</code> in the triage queue</td>
+          <td>Share of findings becoming merged fixes; repeat incidents of the same class</td>
+          <td>detection script log · PR history</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout">
+    <div class="cl-label">Read these two together</div>
+    <div class="cl-title">Throughput without rework rate is a vanity metric</div>
+    <p>"Changes merged per engineer per week" only means something alongside the rework rate. Likewise, concurrent sessions per engineer is only a win <strong>while review quality holds</strong> — add sessions only for as long as review is keeping up.</p>
+  </div>
+</section>
+
+<!-- ================================================
+     07 — SUMMARY, PITFALLS, SELF-ASSESSMENT
+================================================ -->
+<div class="section-divider fade-in" id="summary">
+  <div class="level-pill lvl-expert">Expert</div>
+  <div class="section-number">07</div>
+  <h2>Summary, Pitfalls &amp; Where You Stand</h2>
+  <p>The shape of the transformation in one paragraph, the traps that catch most teams, and a quick self-assessment.</p>
+</div>
+
+<section class="fade-in">
+  <div class="callout">
+    <div class="cl-label">The one-paragraph version</div>
+    <div class="cl-title">Intent becomes machine-actionable, policy becomes executable, and the SDLC becomes a loop that triggers itself</div>
+    <p>The improvement is not "AI writes code faster". It is that <strong>each stage commits an artifact the next stage can read</strong>, <strong>governance is enforced as the agent acts rather than reviewed weeks later</strong>, and <strong>human judgement concentrates at the gates</strong> — reviewing what the agent flagged instead of starting every stage from a blank page.</p>
+  </div>
+
+  <h3>Traditional vs AI-native — the two ends of the spectrum</h3>
+  <div class="cmp-table-wrap">
+    <table class="cmp-table">
+      <thead><tr><th>Stage</th><th>Traditional SDLC</th><th>AI-native SDLC</th></tr></thead>
+      <tbody>
+        <tr><td>Plan</td><td>Requirements gathered by committee, distilled through workshops and sign-offs, written up by hand</td><td>Pain points synthesised straight from the source into <code>intent.md</code> — human readable, machine actionable</td></tr>
+        <tr><td>Design</td><td>Spec written by analysts, parsed again by designers</td><td>Requirements and design compressed into one session, guided by standards encoded as skills, versioned in git</td></tr>
+        <tr><td>Build</td><td>Tests and code handwritten; documentation written after the fact</td><td>Tests and code generated; institutional knowledge maintained as versioned <code>CLAUDE.md</code> and skills</td></tr>
+        <tr><td>Test</td><td>QA gates at stage boundaries</td><td>Continuous evals woven through implementation; every session verifies its own work</td></tr>
+        <tr><td>Deploy</td><td>Humans review every line; governance happens in review cycles, often inconsistently</td><td>Layers of agentic review, human review reserved for regulated and critical code; governance enforced as the agent acts, hooks as approval gates</td></tr>
+        <tr><td>Maintain</td><td>Humans watch production for bugs</td><td>Agents monitor deployments; any breached control band is diagnosed and written back into the loop as a new <code>intent.md</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Common pitfalls</h3>
+  <div class="pitfall-grid">
+    <div class="pitfall">
+      <h4>Speeding up Build only</h4>
+      <p>The most common failure. Agents multiply output while plan, review and deploy stay human-speed, so the gain is absorbed by the queue — and reviewers burn out.</p>
+    </div>
+    <div class="pitfall">
+      <h4>Using a skill where a hook is required</h4>
+      <p>A skill is advisory. Nothing forces a session to comply. Anything that must always hold — no secrets in the diff, no production deploy without authorisation — needs a deterministic hook behind it.</p>
+    </div>
+    <div class="pitfall">
+      <h4>Two sources of truth, forever</h4>
+      <p>Linkage between git and Jira is a fine <em>starting point</em>, but if you never declare one authoritative per artifact, the two drift and auditors get two different answers.</p>
+    </div>
+    <div class="pitfall">
+      <h4>Adding sessions past review capacity</h4>
+      <p>Parallel worktrees raise throughput, but the ceiling is how many streams one person can review properly. Past that, you are shipping unreviewed code with extra steps.</p>
+    </div>
+    <div class="pitfall">
+      <h4>Letting the agent edit its own tests</h4>
+      <p>An agent fixing code must not be able to weaken the check on that code. Without a hook blocking test-file edits during a fix, "all green" stops meaning anything.</p>
+    </div>
+    <div class="pitfall">
+      <h4>Closing the loop before rollback is proven</h4>
+      <p>Autonomous maintenance calls the rollback path at the highest tier. If that path has not been rehearsed regularly in staging, the loop's worst-case action is untested.</p>
+    </div>
+    <div class="pitfall">
+      <h4>A bloated CLAUDE.md</h4>
+      <p>It is read in full at the start of every session. Every stale line costs context budget that fresh, relevant information needed. Keep it under a page.</p>
+    </div>
+    <div class="pitfall">
+      <h4>Approval prompts inside the build loop</h4>
+      <p>A hook that asks a human mid-implementation puts a person back on the critical path of <em>every</em> parallel session. Asking hooks belong at the deploy gate.</p>
+    </div>
+  </div>
+
+  <!-- SELF ASSESSMENT -->
+  <div class="quiz">
+    <h4>Where does your organisation stand?</h4>
+    <p class="q-hint">Tick everything that is true today. The meter updates live.</p>
+
+    <div class="q-item"><input type="checkbox" id="c1" class="q-check"><label for="c1"><b>CLAUDE.md</b> exists at the repo root, is under a page, and is updated when the agent repeats a mistake</label></div>
+    <div class="q-item"><input type="checkbox" id="c2" class="q-check"><label for="c2"><b>At least one policy is a skill</b> — version-controlled, triggered automatically, signed off by its owner</label></div>
+    <div class="q-item"><input type="checkbox" id="c3" class="q-check"><label for="c3"><b>Non-engineers can commit intent</b> — ideas arrive as <code>intent.md</code>, not as a refinement meeting</label></div>
+    <div class="q-item"><input type="checkbox" id="c4" class="q-check"><label for="c4"><b>The agent can verify its own work</b> — one command runs build, test and lint and exits non-zero on failure</label></div>
+    <div class="q-item"><input type="checkbox" id="c5" class="q-check"><label for="c5"><b>Plans are committed before code</b> — <code>plan.md</code> is reviewable and the merged diff is checked against it</label></div>
+    <div class="q-item"><input type="checkbox" id="c6" class="q-check"><label for="c6"><b>Every PR gets an automated review pass</b> against a written <code>REVIEW.md</code> policy, with findings ranked by severity</label></div>
+    <div class="q-item"><input type="checkbox" id="c7" class="q-check"><label for="c7"><b>At least one approval gate is a hook</b>, not a habit — enforced every time, for everyone</label></div>
+    <div class="q-item"><input type="checkbox" id="c8" class="q-check"><label for="c8"><b>Managed settings are centrally owned</b> — engineers cannot side-load skills, hooks or tools past the platform team</label></div>
+    <div class="q-item"><input type="checkbox" id="c9" class="q-check"><label for="c9"><b>An eval suite gates configuration changes</b> — editing a skill or CLAUDE.md runs regression tests</label></div>
+    <div class="q-item"><input type="checkbox" id="c10" class="q-check"><label for="c10"><b>Rollback is a single rehearsed command</b>, exercised regularly in staging</label></div>
+    <div class="q-item"><input type="checkbox" id="c11" class="q-check"><label for="c11"><b>A deterministic detector can invoke the agent</b> with no person in the invocation path</label></div>
+    <div class="q-item"><input type="checkbox" id="c12" class="q-check"><label for="c12"><b>One source of truth is declared per artifact</b> — repo-first, legacy-first, or explicitly linked</label></div>
+
+    <div class="q-result">
+      <div class="q-meter"><span id="qBar"></span></div>
+      <div class="q-level" id="qLevel">0 / 12 — Traditional SDLC</div>
+      <div class="q-next" id="qNext">Nothing is in place yet. Start with the Wave 0 plays: a <code>CLAUDE.md</code>, one policy written as a skill, and a single command that verifies the work.</div>
+    </div>
+  </div>
+
+  <h3>Your learning path</h3>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div>
+        <h4>Beginner — Make the agent informed</h4>
+        <p>Write a <code>CLAUDE.md</code> a new joiner could use on day one. Wrap verification into one command. Start sessions in plan mode and commit the plan before any code is written.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div>
+        <h4>Intermediate — Make policy executable</h4>
+        <p>Convert one inconsistently-enforced policy into a skill. Stand up a version-controlled home for <code>intent.md</code> that non-engineers can write to. Express one existing approval gate as a hook.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div>
+        <h4>Advanced — Make review scale</h4>
+        <p>Add an automated review pass against a written <code>REVIEW.md</code>. Build an eval suite from 20–50 real tasks and gate configuration changes on the pass rate. Move non-negotiable hooks into managed settings.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div>
+        <h4>Expert — Close the loop</h4>
+        <p>Rehearse rollback until it is one command. Write a deterministic detection script with tiered responses. Let a breach write the next <code>intent.md</code> — and measure time-from-breach-to-triage-queue against your old incident-to-post-mortem cycle.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="big-quote" style="margin-top:2.5rem">
+    The loop keeps running. <span>Human judgement stays above it.</span>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>AI-Native SDLC — Zero to Hero · Part of the AI Learning Blog Series</p>
+  <div class="next-links">
+    <a href="context-engineering-zero-to-hero.html" class="next-link">
+      <div class="nl-label">Foundation</div>
+      <div class="nl-title">→ Context Engineering</div>
+    </a>
+    <a href="AgenticAI.html" class="next-link">
+      <div class="nl-label">Agents</div>
+      <div class="nl-title">→ Agentic AI</div>
+    </a>
+    <a href="MCP-zero-to-hero.html" class="next-link">
+      <div class="nl-label">Protocol Layer</div>
+      <div class="nl-title">→ MCP Zero to Hero</div>
+    </a>
+    <a href="../../index.html" class="next-link">
+      <div class="nl-label">All Topics</div>
+      <div class="nl-title">→ Learning Hub</div>
+    </a>
+  </div>
+  <p style="margin-top:1.5rem">Based on Anthropic's <em>AI-native SDLC playbook</em> from the Applied AI team.</p>
+</footer>
+
+<script>
+// ---- Progress bar ----
+const bar = document.getElementById('progressBar');
+window.addEventListener('scroll', () => {
+  const pct = window.scrollY / (document.documentElement.scrollHeight - window.innerHeight) * 100;
+  bar.style.width = pct + '%';
+});
+
+// ---- Fade-in on scroll ----
+const obs = new IntersectionObserver(els => els.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); }), { threshold: 0.1 });
+document.querySelectorAll('.fade-in').forEach(el => obs.observe(el));
+
+// ---- Active nav link ----
+const sections = document.querySelectorAll('[id]');
+const navLinks = document.querySelectorAll('nav .nav-links a');
+window.addEventListener('scroll', () => {
+  let cur = '';
+  sections.forEach(s => { if (window.scrollY >= s.offsetTop - 90) cur = s.id; });
+  navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + cur));
+});
+
+// ---- Stage tabs ----
+document.querySelectorAll('#stageTabs .tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#stageTabs .tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+  });
+});
+
+// ---- Artifact chain ----
+const CHAIN = {
+  intent: {
+    title: 'intent.md — the proto-spec',
+    body: 'Written in the originator\'s own words after brainstorming with the agent. Captures the problem, the proposed outcome, affected users and systems, constraints, and open questions. No formal language required — the agent asks the questions an analyst would ask, then writes the file using the organisation\'s template (itself encoded as a skill).',
+    meta: [['Written by', 'Originator + agent'], ['Approved by', 'Product owner'], ['Triggers', 'The requirements &amp; design pass']]
+  },
+  spec: {
+    title: 'spec.md — requirements and design, in one pass',
+    body: 'The agent reads the accepted intent and produces a combined requirements + design spec, constrained by the organisation\'s skills for brand, security, compliance and UX. It explicitly flags areas of concern — especially where two policies contradict. Those flags are the points an analyst would have escalated, and they are resolved with the named policy owner before engineering sees the spec.',
+    meta: [['Written by', 'Agent'], ['Approved by', 'Product owner (+ tech lead if higher risk)'], ['Triggers', 'Plan mode']]
+  },
+  plan: {
+    title: 'plan.md — the implementation plan, before any code',
+    body: 'Produced in plan mode, where the agent can read the codebase but cannot change it. Names the files that change, the order of work, the risks, and the tests that prove it. The bar: an engineer who never saw the conversation could implement the change from this file alone. If implementation departs from the plan, the plan is updated in the same commit.',
+    meta: [['Written by', 'Agent in plan mode'], ['Approved by', 'Engineer (tech lead for higher-risk changes)'], ['Triggers', 'Implementation']]
+  },
+  diff: {
+    title: 'diff + tests — self-verified before a human sees it',
+    body: 'The agent implements against the accepted plan and runs its own feedback loop: build, test, lint, or a screenshot compared against the approved mock. It iterates until the check passes. For bug fixes the failing test is written and committed first, and a hook prevents the agent from editing test files during the fix — so a green suite still means something.',
+    meta: [['Written by', 'Agent'], ['Verified by', 'The toolchain (make test / build log / screenshot diff)'], ['Triggers', 'Pull request']]
+  },
+  pr: {
+    title: 'PR + review findings — the audit record',
+    body: 'Every PR gets an identical set of review passes — bugs, security, and compliance against spec.md and plan.md — with findings tagged by severity per REVIEW.md. The agent also addresses review comments on its own PRs and pushes fixes. Findings, fixes, ratings and the final human approval all live in the PR history.',
+    meta: [['Reviewed by', 'Agent passes + human code owner'], ['Approved by', 'Human, via branch protection'], ['Triggers', 'The pipeline']]
+  },
+  incident: {
+    title: 'incident record — and the next intent.md',
+    body: 'A deterministic detector watches a metric with a stable rolling baseline. On a breach it invokes the agent with no person in the path: diagnose at 2σ, propose at 3σ via a PR or a pre-approved runbook. The diagnosis is written back in the Stage 01 intent format — anomaly and evidence, proposed outcome, affected systems, open questions — and the loop starts again.',
+    meta: [['Written by', 'Monitoring agent (stateless, headless)'], ['Triaged by', 'Service owner / on-call'], ['Triggers', 'A new intent.md — the loop closes']]
+  }
+};
+
+const detailEl = document.getElementById('chainDetail');
+function renderChain(key) {
+  const d = CHAIN[key];
+  detailEl.innerHTML =
+    '<h4>' + d.title + '</h4><p>' + d.body + '</p><div class="cd-meta">' +
+    d.meta.map((m, i) => {
+      const cls = i === 0 ? '' : (i === d.meta.length - 1 ? ' trig' : ' human');
+      return '<span class="cd-pill' + cls + '">' + m[0] + ': ' + m[1] + '</span>';
+    }).join('') + '</div>';
+}
+document.querySelectorAll('#chain .chain-node').forEach(node => {
+  node.addEventListener('click', () => {
+    document.querySelectorAll('#chain .chain-node').forEach(n => n.classList.remove('active'));
+    node.classList.add('active');
+    renderChain(node.dataset.k);
+  });
+});
+renderChain('intent');
+
+// ---- Accordion ----
+document.querySelectorAll('.acc-head').forEach(head => {
+  head.addEventListener('click', () => head.parentElement.classList.toggle('open'));
+});
+
+// ---- Self-assessment ----
+const LEVELS = [
+  { max: 2,  name: 'Traditional SDLC',        next: 'Nothing meaningful is in place yet. Start with the Wave 0 plays: a CLAUDE.md, one policy written as a skill, and a single command that verifies the work.' },
+  { max: 5,  name: 'Assisted — agents in Build only', next: 'This is where gains get absorbed by the queue. Your next move is left and right of Build: commit intent.md before planning, and add an automated review pass on every PR.' },
+  { max: 8,  name: 'Artifact-driven',         next: 'The chain exists but enforcement is still advisory. Convert your non-negotiable policies from skills into hooks, and move them into managed settings the team cannot switch off.' },
+  { max: 10, name: 'Governed and agentic',    next: 'Strong position. Add an eval suite that gates configuration changes, and rehearse rollback until it is one command — both are prerequisites for closing the loop.' },
+  { max: 12, name: 'AI-native — the loop is closed', next: 'You are at the right-hand column. Focus on the lagging indicators now: rework rate alongside throughput, and repeat incidents of the same class trending down.' }
+];
+const checks = document.querySelectorAll('.q-check');
+const qBar = document.getElementById('qBar');
+const qLevel = document.getElementById('qLevel');
+const qNext = document.getElementById('qNext');
+function scoreQuiz() {
+  const n = [...checks].filter(c => c.checked).length;
+  const lvl = LEVELS.find(l => n <= l.max);
+  qBar.style.width = (n / checks.length * 100) + '%';
+  qLevel.textContent = n + ' / ' + checks.length + ' — ' + lvl.name;
+  qNext.textContent = lvl.next;
+}
+checks.forEach(c => c.addEventListener('change', scoreQuiz));
+scoreQuiz();
+</script>
+</body>
+</html>

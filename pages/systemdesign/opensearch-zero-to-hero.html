@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpenSearch — Zero to Hero | A Visual System-Design Guide</title>
+
+<!-- SEO -->
+<meta name="description" content="A visual guide to OpenSearch — indexes, shards, replicas, nodes, clusters, JVM heap memory, RAM caching, and AWS Graviton. Learn how data is distributed, cached, and scaled with diagrams.">
+<meta name="theme-color" content="#4f46e5">
+<meta property="og:type" content="website">
+<meta property="og:title" content="OpenSearch — Zero to Hero | Visual System-Design Guide">
+<meta property="og:description" content="Indexes, shards, replicas, nodes, clusters, memory & RAM caching, and Graviton — visualized.">
+
+<!-- Inline SVG favicon -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23ffffff'/%3E%3Ccircle cx='34' cy='30' r='9' fill='%234f46e5'/%3E%3Ccircle cx='34' cy='70' r='9' fill='%230d9488'/%3E%3Ccircle cx='66' cy='50' r='9' fill='%23f59e0b'/%3E%3Cpath d='M34 30 L66 50 L34 70' stroke='%230f172a' stroke-width='5' fill='none'/%3E%3C/svg%3E">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+
+<!-- ===== NAV ===== -->
+<nav>
+  <div class="brand">
+    <svg viewBox="0 0 100 100" fill="none" aria-hidden="true">
+      <circle cx="34" cy="30" r="9" fill="#4f46e5"/>
+      <circle cx="34" cy="70" r="9" fill="#0d9488"/>
+      <circle cx="66" cy="50" r="9" fill="#f59e0b"/>
+      <path d="M34 30 L66 50 L34 70" stroke="#0f172a" stroke-width="5"/>
+    </svg>
+    <span>OpenSearch — Zero to Hero</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#what">What is OpenSearch</a></li>
+    <li><a href="#index">Index &amp; Shards</a></li>
+    <li><a href="#replicas">Replicas</a></li>
+    <li><a href="#nodes">Nodes</a></li>
+    <li><a href="#cluster">Cluster</a></li>
+    <li><a href="#distribution">Data Distribution</a></li>
+    <li><a href="#vs-sql">vs SQL</a></li>
+    <li><a href="#vector">Vector DB</a></li>
+    <li><a href="#realtime">Real-Time</a></li>
+    <li><a href="#memory">Memory &amp; RAM Cache</a></li>
+    <li><a href="#vs-redis">vs Redis</a></li>
+    <li><a href="#graviton">Graviton</a></li>
+    <li><a href="#sizing">Shard Sizing</a></li>
+    <li><a href="#practices">Best Practices</a></li>
+  </ul>
+</nav>
+<div class="progress-bar" id="progressBar"></div>
+
+<!-- ===== HERO ===== -->
+<header class="hero">
+  <div class="eyebrow">Search &amp; Analytics · System Design</div>
+  <h1>OpenSearch<span class="h1-sub">Search, analytics, vectors &amp; memory — visualized.</span></h1>
+  <p class="subtitle">
+    OpenSearch is a distributed <strong>search &amp; analytics engine</strong> built on Apache Lucene — a
+    faster alternative to SQL text search, a <strong>vector database</strong> for semantic &amp; RAG, and a
+    real-time log store. This guide walks every building block — shards, nodes, <strong>vectors, RAM
+    caching, and replacing Redis</strong> — with diagrams at each step.
+  </p>
+  <div class="cta-row">
+    <a class="cta primary" href="#what">▶ Start from zero</a>
+    <a class="cta ghost" href="#vector">Jump to vector search</a>
+    <a class="cta ghost" href="#vs-redis">Replace Redis</a>
+    <a class="cta ghost" href="kafka-zero-to-hero.html">↗ Kafka Zero to Hero</a>
+  </div>
+  <div class="session-info">
+    <div class="session-stat"><div class="number">14</div><div class="label">Sections</div></div>
+    <div class="session-stat"><div class="number">4</div><div class="label">Node Roles</div></div>
+    <div class="session-stat"><div class="number">k-NN</div><div class="label">Vector Search</div></div>
+    <div class="session-stat"><div class="number">10–50<span style="font-size:1rem">GB</span></div><div class="label">Ideal Shard</div></div>
+  </div>
+</header>
+
+<!-- ============ 01 — WHAT IS OPENSEARCH ============ -->
+<div class="section-divider fade-in" id="what">
+  <span class="level-pill lvl-beginner">Beginner</span>
+  <div class="section-number">01</div>
+  <h2>What is OpenSearch?</h2>
+  <p>OpenSearch is an open-source <strong>search &amp; analytics suite</strong> built on Apache Lucene. It
+  powers full-text search, log analytics, observability, security analytics, and vector search — as a
+  <strong>distributed, horizontally scalable</strong> cluster with REST APIs and near real-time indexing.</p>
+</div>
+
+<section class="fade-in">
+  <div class="big-quote">
+    <span>At its core is</span> Apache Lucene — a Java library that stores an <strong>inverted index</strong>.
+    OpenSearch wraps Lucene with clustering, replication, security, dashboards, and AI features to turn a
+    library into a full platform.
+  </div>
+
+  <div class="prim-grid">
+    <div class="prim-card c-indigo">
+      <div class="prim-icon">🔤</div>
+      <h4>Full-Text Search</h4>
+      <div class="prim-sub">lucene inverted index</div>
+      <p>Instead of scanning every document, Lucene maps each <em>term → documents</em>. Look up a word and
+      matches appear instantly, with BM25 relevance scoring.</p>
+    </div>
+    <div class="prim-card c-teal">
+      <div class="prim-icon">📊</div>
+      <h4>Analytics &amp; Aggregations</h4>
+      <div class="prim-sub">metrics · buckets · pipelines</div>
+      <p>Group, summarize, and analyze — faceted search, time-series dashboards, error rates, and
+      percentiles over billions of documents.</p>
+    </div>
+    <div class="prim-card c-amber">
+      <div class="prim-icon">🌐</div>
+      <h4>Distributed by Design</h4>
+      <div class="prim-sub">cluster · shards · replicas</div>
+      <p>Data splits into shards across nodes, replicated for high availability. Add nodes to scale reads,
+      writes, and storage horizontally.</p>
+    </div>
+    <div class="prim-card c-sky">
+      <div class="prim-icon">🧠</div>
+      <h4>Search + AI Platform</h4>
+      <div class="prim-sub">vector · semantic · observability</div>
+      <p>Beyond keywords: vector search, semantic &amp; hybrid retrieval, anomaly detection, dashboards, and
+      APM — one engine for search, logs, and RAG.</p>
+    </div>
+  </div>
+
+  <div class="diagram-card">
+    <h4>What OpenSearch Adds On Top Of Lucene</h4>
+    <svg viewBox="0 0 820 210" role="img" aria-label="OpenSearch layered on top of Apache Lucene">
+      <rect x="40" y="140" width="740" height="50" rx="10" fill="#0f172a"/>
+      <text x="410" y="171" text-anchor="middle" class="svg-text-w">📚 Apache Lucene — inverted index · tokenization · segments · BM25 scoring</text>
+
+      <rect x="40" y="30" width="230" height="90" rx="10" fill="#eef2ff" stroke="#4f46e5"/>
+      <text x="155" y="62" text-anchor="middle" class="svg-text">🌐 Distributed Cluster</text>
+      <text x="155" y="84" text-anchor="middle" class="svg-text-sm">shards · replicas</text>
+      <text x="155" y="102" text-anchor="middle" class="svg-text-sm">horizontal scaling</text>
+
+      <rect x="295" y="30" width="230" height="90" rx="10" fill="#f0fdfa" stroke="#0d9488"/>
+      <text x="410" y="62" text-anchor="middle" class="svg-text" style="fill:#0f766e">🔌 APIs &amp; Query</text>
+      <text x="410" y="84" text-anchor="middle" class="svg-text-sm">REST · Query DSL</text>
+      <text x="410" y="102" text-anchor="middle" class="svg-text-sm">SQL · PPL</text>
+
+      <rect x="550" y="30" width="230" height="90" rx="10" fill="#fff7ed" stroke="#d97706"/>
+      <text x="665" y="62" text-anchor="middle" class="svg-text" style="fill:#b45309">🛡️ Enterprise + AI</text>
+      <text x="665" y="84" text-anchor="middle" class="svg-text-sm">security · dashboards</text>
+      <text x="665" y="102" text-anchor="middle" class="svg-text-sm">vector · observability</text>
+
+      <path d="M155 120 V140" class="svg-edge-active"/>
+      <path d="M410 120 V140" class="svg-edge-active"/>
+      <path d="M665 120 V140" class="svg-edge-active"/>
+    </svg>
+    <div class="caption">Lucene does low-level search; OpenSearch adds the distribution, APIs, security, and AI that make it a platform.</div>
+  </div>
+
+  <div class="term-row">
+    <span class="term"><strong>Origin:</strong> fork of Elasticsearch 7.10.2</span>
+    <span class="term"><strong>License:</strong> Apache 2.0</span>
+    <span class="term"><strong>Docs stored as:</strong> JSON</span>
+    <span class="term"><strong>Query:</strong> DSL · SQL · PPL</span>
+    <span class="term"><strong>Scoring:</strong> BM25</span>
+  </div>
+</section>
+
+<!-- ============ 02 — INDEX & SHARDS ============ -->
+<div class="section-divider fade-in" id="index">
+  <span class="level-pill lvl-beginner">Beginner</span>
+  <div class="section-number">02</div>
+  <h2>Index &amp; Shards</h2>
+  <p>An <strong>index</strong> is a collection of documents — like a database table. To scale, OpenSearch
+  splits each index into smaller units called <strong>shards</strong> that spread across nodes.</p>
+</div>
+
+<section class="fade-in">
+  <div class="big-quote">
+    <span>A shard is</span> a self-contained slice of your index — its own mini search engine. Split the data,
+    spread the shards, and search runs in parallel across the whole cluster.
+  </div>
+
+  <div class="prim-grid">
+    <div class="prim-card c-indigo">
+      <div class="prim-icon">📚</div>
+      <h4>Index</h4>
+      <div class="prim-sub">the container</div>
+      <p>A named collection of documents you can search, filter, and aggregate — the foundational data
+      structure in OpenSearch.</p>
+    </div>
+    <div class="prim-card c-teal">
+      <div class="prim-icon">🧩</div>
+      <h4>Primary Shard</h4>
+      <div class="prim-sub">stores the data</div>
+      <p>Holds the original documents. Each document lives in exactly one primary shard. Their count is
+      <strong>fixed at index creation</strong> — changing it means reindexing.</p>
+    </div>
+    <div class="prim-card c-amber">
+      <div class="prim-icon">📑</div>
+      <h4>Replica Shard</h4>
+      <div class="prim-sub">the copy</div>
+      <p>A copy of a primary shard for fault tolerance and faster reads. Replica count can be changed
+      <strong>anytime</strong>, live.</p>
+    </div>
+  </div>
+
+  <div class="diagram-card">
+    <h4>One Index → Split Into Shards</h4>
+    <svg viewBox="0 0 820 250" role="img" aria-label="An index split into three primary shards">
+      <rect x="20" y="30" width="180" height="190" rx="14" fill="#eef2ff" stroke="#4f46e5"/>
+      <text x="110" y="60" text-anchor="middle" class="svg-text" style="font-size:15px">📚 Index</text>
+      <text x="110" y="82" text-anchor="middle" class="svg-text-sm">"orders"</text>
+      <text x="110" y="120" text-anchor="middle" class="svg-text-sm">30 GB of documents</text>
+      <text x="110" y="160" text-anchor="middle" class="svg-text-sm">split &amp; distributed →</text>
+
+      <path d="M200 125 H300" class="svg-edge-active"/>
+
+      <rect x="320" y="30" width="150" height="56" rx="10" fill="#0f172a" class="svg-pulse"/>
+      <text x="395" y="55" text-anchor="middle" class="svg-text-w">🧩 Primary 1</text>
+      <text x="395" y="73" text-anchor="middle" style="fill:#34d399;font-family:var(--mono);font-size:10px">~10 GB</text>
+
+      <rect x="320" y="97" width="150" height="56" rx="10" fill="#0f172a" class="svg-pulse"/>
+      <text x="395" y="122" text-anchor="middle" class="svg-text-w">🧩 Primary 2</text>
+      <text x="395" y="140" text-anchor="middle" style="fill:#34d399;font-family:var(--mono);font-size:10px">~10 GB</text>
+
+      <rect x="320" y="164" width="150" height="56" rx="10" fill="#0f172a" class="svg-pulse"/>
+      <text x="395" y="189" text-anchor="middle" class="svg-text-w">🧩 Primary 3</text>
+      <text x="395" y="207" text-anchor="middle" style="fill:#34d399;font-family:var(--mono);font-size:10px">~10 GB</text>
+
+      <text x="600" y="115" text-anchor="middle" class="svg-text" style="font-size:14px">Searched in</text>
+      <text x="600" y="138" text-anchor="middle" class="svg-text" style="font-size:14px;fill:#0d9488">parallel ⚡</text>
+      <path d="M470 58 C540 58 540 105 590 110" class="svg-edge-teal"/>
+      <path d="M470 125 H590" class="svg-edge-teal"/>
+      <path d="M470 192 C540 192 540 145 590 140" class="svg-edge-teal"/>
+    </svg>
+    <div class="scroll-hint">swipe to explore</div>
+    <div class="caption">A 30 GB index split into 3 primaries of ~10 GB each — every shard is searched at once.</div>
+  </div>
+</section>
+
+<!-- ============ 03 — REPLICAS ============ -->
+<div class="section-divider fade-in" id="replicas">
+  <span class="level-pill lvl-beginner">Beginner</span>
+  <div class="section-number">03</div>
+  <h2>Replicas — Copies That Save You</h2>
+  <p>A <strong>replica</strong> is a copy of a primary shard kept on a <em>different</em> node. It gives you
+  high availability and extra read throughput at the same time.</p>
+</div>
+
+<section class="fade-in">
+  <div class="cmp-grid">
+    <div class="cmp-card good">
+      <h4><span class="icon">🛡️</span> High Availability</h4>
+      <ul>
+        <li>If a node hosting a primary <strong>fails</strong>, its replica is promoted instantly.</li>
+        <li>No data loss — the copy already holds every document.</li>
+        <li>Replicas always live on a <strong>different node</strong> than their primary.</li>
+      </ul>
+    </div>
+    <div class="cmp-card neutral">
+      <h4><span class="icon">⚡</span> Read Performance</h4>
+      <ul>
+        <li>Queries can hit <strong>either</strong> the primary or a replica.</li>
+        <li>Load spreads across more nodes → lower latency.</li>
+        <li>Replica count is <strong>dynamic</strong> — scale reads up or down live.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="diagram-card">
+    <h4>Primary + Replica On Different Nodes</h4>
+    <svg viewBox="0 0 820 200" role="img" aria-label="Primary on node A, replica on node B">
+      <rect x="40" y="40" width="300" height="120" rx="14" fill="#f8fafc" stroke="#4f46e5"/>
+      <text x="190" y="66" text-anchor="middle" class="svg-text">🖥️ Node A</text>
+      <rect x="90" y="86" width="200" height="52" rx="10" fill="#0f172a"/>
+      <text x="190" y="118" text-anchor="middle" class="svg-text-w">🧩 Primary Shard 1</text>
+
+      <rect x="480" y="40" width="300" height="120" rx="14" fill="#f8fafc" stroke="#0d9488"/>
+      <text x="630" y="66" text-anchor="middle" class="svg-text">🖥️ Node B</text>
+      <rect x="530" y="86" width="200" height="52" rx="10" fill="#0d9488"/>
+      <text x="630" y="118" text-anchor="middle" class="svg-text-w">📑 Replica of Shard 1</text>
+
+      <path d="M290 112 H530" class="svg-edge-teal"/>
+      <text x="410" y="102" text-anchor="middle" class="svg-text-sm">replicated live</text>
+    </svg>
+    <div class="caption">Node A dies? Node B's replica takes over — reads never stop.</div>
+  </div>
+
+  <div class="analogy">
+    <div class="a-emoji">📸</div>
+    <div class="a-body">
+      <h4>Think of it like a backup photographer</h4>
+      <p>At a wedding, one photographer shoots the moments (primary). A second stands beside them capturing
+      the same shots (replica). If the first camera dies, you still have every picture — and two cameras
+      mean twice the coverage.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 04 — NODES ============ -->
+<div class="section-divider fade-in" id="nodes">
+  <span class="level-pill lvl-inter">Intermediate</span>
+  <div class="section-number">04</div>
+  <h2>Nodes &amp; Their Roles</h2>
+  <p>A <strong>node</strong> is a single running instance of OpenSearch on a machine. It stores data and
+  runs indexing and search tasks. Nodes can specialize into distinct roles.</p>
+</div>
+
+<section class="fade-in">
+  <div class="prim-grid">
+    <div class="prim-card c-rose">
+      <div class="prim-num">01</div>
+      <div class="prim-icon">👑</div>
+      <h4>Master (Cluster Manager)</h4>
+      <div class="prim-sub">coordination</div>
+      <p>Tracks cluster state — which nodes exist, where shards live, index settings. Lightweight but
+      critical; it makes the big decisions.</p>
+    </div>
+    <div class="prim-card c-indigo">
+      <div class="prim-num">02</div>
+      <div class="prim-icon">💾</div>
+      <h4>Data Node</h4>
+      <div class="prim-sub">storage + compute</div>
+      <p>Holds the shards and does the heavy lifting — indexing documents and executing search &amp;
+      aggregation queries.</p>
+    </div>
+    <div class="prim-card c-amber">
+      <div class="prim-num">03</div>
+      <div class="prim-icon">🧪</div>
+      <h4>Ingest Node</h4>
+      <div class="prim-sub">pre-processing</div>
+      <p>Transforms and enriches documents through pipelines <em>before</em> they're indexed — parsing,
+      renaming, and enrichment.</p>
+    </div>
+    <div class="prim-card c-teal">
+      <div class="prim-num">04</div>
+      <div class="prim-icon">🧭</div>
+      <h4>Coordinator Node</h4>
+      <div class="prim-sub">routing + merge</div>
+      <p>Receives a query, fans it out to the right data nodes, then merges their partial results into one
+      response for the client.</p>
+    </div>
+  </div>
+
+  <div class="usecase">
+    <div class="uc-label">Rule of thumb</div>
+    <div class="uc-title">One node can wear many hats — or specialize in one.</div>
+    <p>Small clusters run all roles on every node. As you grow, dedicate master nodes for stability and
+    coordinator nodes to offload merge work from data nodes.</p>
+  </div>
+</section>
+
+<!-- ============ 05 — CLUSTER ============ -->
+<div class="section-divider fade-in" id="cluster">
+  <span class="level-pill lvl-inter">Intermediate</span>
+  <div class="section-number">05</div>
+  <h2>The Cluster</h2>
+  <p>A <strong>cluster</strong> is a group of nodes working together under one namespace. Add nodes and the
+  workload spreads automatically — that's <strong>horizontal scaling</strong>.</p>
+</div>
+
+<section class="fade-in">
+  <div class="prim-grid">
+    <div class="prim-card c-indigo">
+      <div class="prim-icon">🌐</div>
+      <h4>Single Namespace</h4>
+      <div class="prim-sub">unified</div>
+      <p>Every node's data is treated as one system — you query the cluster, not individual machines.</p>
+    </div>
+    <div class="prim-card c-teal">
+      <div class="prim-icon">♻️</div>
+      <h4>Data Redundancy</h4>
+      <div class="prim-sub">replica shards</div>
+      <p>Replicas are copied across nodes so no single failure loses data.</p>
+    </div>
+    <div class="prim-card c-amber">
+      <div class="prim-icon">🚦</div>
+      <h4>High Availability</h4>
+      <div class="prim-sub">failover</div>
+      <p>A node drops? Queries reroute to replicas on healthy nodes — the cluster keeps serving.</p>
+    </div>
+  </div>
+
+  <div class="diagram-card">
+    <h4>A 5-Node Cluster</h4>
+    <svg viewBox="0 0 820 210" role="img" aria-label="One master node and four data nodes forming a cluster">
+      <rect x="20" y="20" width="780" height="170" rx="16" fill="#f8fafc" stroke="#4f46e5" stroke-dasharray="6 5"/>
+      <text x="410" y="45" text-anchor="middle" class="svg-text" style="font-size:14px">🌐 Cluster (single namespace)</text>
+
+      <rect x="60" y="75" width="130" height="90" rx="12" fill="#0f172a" class="svg-pulse"/>
+      <text x="125" y="108" text-anchor="middle" class="svg-text-w">👑 Node 1</text>
+      <text x="125" y="128" text-anchor="middle" style="fill:#f59e0b;font-family:var(--mono);font-size:10px">Master</text>
+
+      <rect x="215" y="75" width="130" height="90" rx="12" fill="#eef2ff" stroke="#4f46e5"/>
+      <text x="280" y="108" text-anchor="middle" class="svg-text">💾 Node 2</text>
+      <text x="280" y="128" text-anchor="middle" class="svg-text-sm">Data</text>
+
+      <rect x="370" y="75" width="130" height="90" rx="12" fill="#eef2ff" stroke="#4f46e5"/>
+      <text x="435" y="108" text-anchor="middle" class="svg-text">💾 Node 3</text>
+      <text x="435" y="128" text-anchor="middle" class="svg-text-sm">Data</text>
+
+      <rect x="525" y="75" width="130" height="90" rx="12" fill="#eef2ff" stroke="#4f46e5"/>
+      <text x="590" y="108" text-anchor="middle" class="svg-text">💾 Node 4</text>
+      <text x="590" y="128" text-anchor="middle" class="svg-text-sm">Data</text>
+
+      <rect x="680" y="75" width="100" height="90" rx="12" fill="#eef2ff" stroke="#4f46e5"/>
+      <text x="730" y="108" text-anchor="middle" class="svg-text">💾 Node 5</text>
+      <text x="730" y="128" text-anchor="middle" class="svg-text-sm">Data</text>
+    </svg>
+    <div class="scroll-hint">swipe to explore</div>
+    <div class="caption">One master coordinates; four data nodes store and search shards in parallel.</div>
+  </div>
+</section>
+
+<!-- ============ 06 — DATA DISTRIBUTION ============ -->
+<div class="section-divider fade-in" id="distribution">
+  <span class="level-pill lvl-advanced">Advanced</span>
+  <div class="section-number">06</div>
+  <h2>How Data Is Distributed</h2>
+  <p>Create an index with <strong>3 primary shards + 1 replica</strong> on our 5-node cluster. OpenSearch
+  places each primary and its replica on <em>different</em> nodes — so any single node can fail with zero
+  data loss.</p>
+</div>
+
+<section class="fade-in">
+  <div class="diagram-card">
+    <h4>3 Primaries + 1 Replica Across Data Nodes</h4>
+    <svg viewBox="0 0 820 240" role="img" aria-label="Shards and replicas spread across four data nodes">
+      <!-- Node 2 -->
+      <rect x="20" y="30" width="180" height="180" rx="12" fill="#f8fafc" stroke="#4f46e5"/>
+      <text x="110" y="55" text-anchor="middle" class="svg-text">💾 Node 2</text>
+      <rect x="45" y="75" width="130" height="46" rx="8" fill="#0f172a"/>
+      <text x="110" y="103" text-anchor="middle" class="svg-text-w">P1 (primary)</text>
+      <rect x="45" y="135" width="130" height="46" rx="8" fill="#0d9488"/>
+      <text x="110" y="163" text-anchor="middle" class="svg-text-w">R3 (replica)</text>
+
+      <!-- Node 3 -->
+      <rect x="220" y="30" width="180" height="180" rx="12" fill="#f8fafc" stroke="#4f46e5"/>
+      <text x="310" y="55" text-anchor="middle" class="svg-text">💾 Node 3</text>
+      <rect x="245" y="75" width="130" height="46" rx="8" fill="#0f172a"/>
+      <text x="310" y="103" text-anchor="middle" class="svg-text-w">P2 (primary)</text>
+      <rect x="245" y="135" width="130" height="46" rx="8" fill="#0d9488"/>
+      <text x="310" y="163" text-anchor="middle" class="svg-text-w">R1 (replica)</text>
+
+      <!-- Node 4 -->
+      <rect x="420" y="30" width="180" height="180" rx="12" fill="#f8fafc" stroke="#4f46e5"/>
+      <text x="510" y="55" text-anchor="middle" class="svg-text">💾 Node 4</text>
+      <rect x="445" y="75" width="130" height="46" rx="8" fill="#0f172a"/>
+      <text x="510" y="103" text-anchor="middle" class="svg-text-w">P3 (primary)</text>
+      <rect x="445" y="135" width="130" height="46" rx="8" fill="#0d9488"/>
+      <text x="510" y="163" text-anchor="middle" class="svg-text-w">R2 (replica)</text>
+
+      <!-- Node 5 -->
+      <rect x="620" y="30" width="180" height="180" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="5 4"/>
+      <text x="710" y="55" text-anchor="middle" class="svg-text">💾 Node 5</text>
+      <text x="710" y="120" text-anchor="middle" class="svg-text-sm">spare capacity</text>
+      <text x="710" y="140" text-anchor="middle" class="svg-text-sm">ready to absorb</text>
+      <text x="710" y="160" text-anchor="middle" class="svg-text-sm">a failed shard</text>
+    </svg>
+    <div class="scroll-hint">swipe to explore</div>
+    <div class="caption">Each primary (dark) and its replica (teal) sit on different nodes — lose any one node, data survives.</div>
+  </div>
+
+  <div class="cmp-grid">
+    <div class="cmp-card good">
+      <h4><span class="icon">⚖️</span> Load Balancing</h4>
+      <ul>
+        <li>Queries fan out across all nodes at once.</li>
+        <li>Reads use primaries <strong>and</strong> replicas.</li>
+      </ul>
+    </div>
+    <div class="cmp-card good">
+      <h4><span class="icon">🔁</span> Failover &amp; Recovery</h4>
+      <ul>
+        <li>Node down? Its replicas elsewhere are promoted.</li>
+        <li>The cluster reroutes queries automatically.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 07 — OPENSEARCH vs SQL ============ -->
+<div class="section-divider fade-in" id="vs-sql">
+  <span class="level-pill lvl-advanced">Advanced</span>
+  <div class="section-number">07</div>
+  <h2>OpenSearch vs SQL Databases</h2>
+  <p>A SQL database scans rows to match a <code>LIKE '%term%'</code>. OpenSearch pre-builds an
+  <strong>inverted index</strong> — term → documents — so text search is instant and ranked by relevance,
+  not just filtered.</p>
+</div>
+
+<section class="fade-in">
+  <div class="diagram-card">
+    <h4>Row Scan vs Inverted Index</h4>
+    <svg viewBox="0 0 820 220" role="img" aria-label="SQL scans every row while OpenSearch looks up terms">
+      <rect x="20" y="30" width="360" height="170" rx="12" fill="#fff1f3" stroke="#e11d48"/>
+      <text x="200" y="55" text-anchor="middle" class="svg-text" style="fill:#e11d48">🗄️ SQL · LIKE '%fast%'</text>
+      <rect x="45" y="72" width="310" height="24" rx="5" fill="#fee2e2"/><text x="55" y="89" class="svg-text-sm">row 1 — scan…</text>
+      <rect x="45" y="102" width="310" height="24" rx="5" fill="#fee2e2"/><text x="55" y="119" class="svg-text-sm">row 2 — scan…</text>
+      <rect x="45" y="132" width="310" height="24" rx="5" fill="#fee2e2"/><text x="55" y="149" class="svg-text-sm">row 3 — scan…</text>
+      <text x="200" y="182" text-anchor="middle" class="svg-text" style="fill:#e11d48;font-size:13px">O(n) full scan · no ranking</text>
+
+      <rect x="440" y="30" width="360" height="170" rx="12" fill="#f0fdf4" stroke="#16a34a"/>
+      <text x="620" y="55" text-anchor="middle" class="svg-text" style="fill:#16a34a">🔤 OpenSearch · match "fast"</text>
+      <rect x="465" y="72" width="140" height="90" rx="7" fill="#0f172a"/>
+      <text x="535" y="100" text-anchor="middle" class="svg-text-w" style="font-size:11px">term "fast"</text>
+      <text x="535" y="122" text-anchor="middle" style="fill:#34d399;font-family:var(--mono);font-size:10px">→ [1, 7, 9]</text>
+      <text x="535" y="142" text-anchor="middle" style="fill:#94a3b8;font-family:var(--mono);font-size:10px">posting list</text>
+      <path d="M605 117 H660" class="svg-edge-teal"/>
+      <text x="720" y="105" text-anchor="middle" class="svg-text" style="fill:#16a34a;font-size:13px">instant hits</text>
+      <text x="720" y="128" text-anchor="middle" class="svg-text-sm">ranked by BM25</text>
+      <text x="620" y="182" text-anchor="middle" class="svg-text" style="fill:#16a34a;font-size:13px">O(1) lookup · relevance-scored</text>
+    </svg>
+    <div class="scroll-hint">swipe to explore</div>
+    <div class="caption">SQL reads every row; OpenSearch jumps straight to the matching documents via the inverted index.</div>
+  </div>
+
+  <div class="cmp-table-wrap">
+    <table class="cmp-table">
+      <thead>
+        <tr><th>Aspect</th><th>SQL Database</th><th>OpenSearch</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Data model</td><td>Normalized rows &amp; joins</td><td>Denormalized JSON documents</td></tr>
+        <tr><td>Text search</td><td><span class="badge red">LIKE scan, no ranking</span></td><td><span class="badge green">Inverted index + BM25</span></td></tr>
+        <tr><td>Scale</td><td>Mostly vertical</td><td><span class="badge green">Horizontal (shards)</span></td></tr>
+        <tr><td>Analytics</td><td>GROUP BY</td><td>Aggregations · facets · pipelines</td></tr>
+        <tr><td>Consistency</td><td><span class="badge blue">Strong / ACID</span></td><td>Near real-time (eventual)</td></tr>
+        <tr><td>Best for</td><td>Transactions, integrity</td><td>Search, logs, analytics, vectors</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="analogy">
+    <div class="a-emoji">📖</div>
+    <div class="a-body">
+      <h4>Like the index at the back of a book</h4>
+      <p>SQL <code>LIKE</code> is reading every page to find a word. OpenSearch is flipping to the index at
+      the back — the word already lists every page it appears on. Use SQL for the source of truth and money;
+      use OpenSearch to search and analyze it fast.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 08 — VECTOR DATABASE ============ -->
+<div class="section-divider fade-in" id="vector">
+  <span class="level-pill lvl-expert">Expert</span>
+  <div class="section-number">08</div>
+  <h2>OpenSearch as a Vector Database</h2>
+  <p>Beyond keywords, OpenSearch stores <strong>vector embeddings</strong> and finds the <em>nearest</em>
+  ones with k-NN / ANN search. That powers <strong>semantic search, recommendations, and RAG</strong> —
+  matching by <em>meaning</em>, not exact words.</p>
+</div>
+
+<section class="fade-in">
+  <div class="big-quote">
+    <span>Keyword search asks</span> "which docs contain this word?" — <span>vector search asks</span> "which
+    docs <em>mean</em> the same thing?" OpenSearch does both, and blends them in <strong>hybrid search</strong>.
+  </div>
+
+  <div class="diagram-card">
+    <h4>Text → Embedding → Nearest Neighbors</h4>
+    <svg viewBox="0 0 820 210" role="img" aria-label="A query is embedded into a vector and matched to nearest document vectors">
+      <rect x="20" y="80" width="150" height="50" rx="10" fill="#eef2ff" stroke="#4f46e5"/>
+      <text x="95" y="103" text-anchor="middle" class="svg-text" style="font-size:12px">🔍 "cheap laptop"</text>
+      <text x="95" y="121" text-anchor="middle" class="svg-text-sm">query text</text>
+
+      <rect x="220" y="80" width="150" height="50" rx="10" fill="#0f172a" class="svg-pulse"/>
+      <text x="295" y="103" text-anchor="middle" class="svg-text-w" style="font-size:12px">🧠 ML Model</text>
+      <text x="295" y="121" text-anchor="middle" style="fill:#34d399;font-family:var(--mono);font-size:10px">→ [0.2, 0.8, …]</text>
+
+      <path d="M170 105 H220" class="svg-edge-active"/>
+      <path d="M370 105 H430" class="svg-edge-active"/>
+
+      <rect x="430" y="30" width="360" height="150" rx="12" fill="#f0fdfa" stroke="#0d9488"/>
+      <text x="610" y="52" text-anchor="middle" class="svg-text" style="fill:#0f766e">Vector space (k-NN)</text>
+      <circle cx="500" cy="90" r="8" fill="#0d9488"/><text x="515" y="94" class="svg-text-sm">budget notebook ✓</text>
+      <circle cx="560" cy="120" r="8" fill="#0d9488"/><text x="575" y="124" class="svg-text-sm">affordable PC ✓</text>
+      <circle cx="700" cy="150" r="6" fill="#cbd5e1"/><text x="712" y="154" class="svg-text-sm">banana ✗</text>
+      <circle cx="540" cy="105" r="5" fill="#e11d48"/><text x="470" y="108" class="svg-text-sm" style="fill:#e11d48">query</text>
+    </svg>
+    <div class="caption">"cheap laptop" lands near "budget notebook" in vector space — matched by meaning, no shared keyword.</div>
+  </div>
+
+  <div class="prim-grid">
+    <div class="prim-card c-indigo">
+      <div class="prim-icon">🧭</div>
+      <h4>k-NN / ANN Search</h4>
+      <div class="prim-sub">faiss · lucene · nmslib</div>
+      <p>Finds the closest vectors fast using approximate nearest-neighbor indexes — sub-second over millions
+      of embeddings.</p>
+    </div>
+    <div class="prim-card c-teal">
+      <div class="prim-icon">🔀</div>
+      <h4>Hybrid Search</h4>
+      <div class="prim-sub">keyword + vector</div>
+      <p>Combines BM25 keyword relevance with semantic similarity, then fuses the scores for the best of both
+      worlds.</p>
+    </div>
+    <div class="prim-card c-amber">
+      <div class="prim-icon">🤖</div>
+      <h4>RAG Retrieval</h4>
+      <div class="prim-sub">context for LLMs</div>
+      <p>Acts as the retrieval layer for AI apps — fetch the most relevant chunks to ground an LLM's answer.</p>
+    </div>
+    <div class="prim-card c-sky">
+      <div class="prim-icon">🗜️</div>
+      <h4>Quantization</h4>
+      <div class="prim-sub">smaller · faster</div>
+      <p>Scalar/1-bit quantization shrinks vectors so more fit in RAM, cutting cost while keeping recall
+      high.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 09 — NEAR REAL-TIME ============ -->
+<div class="section-divider fade-in" id="realtime">
+  <span class="level-pill lvl-advanced">Advanced</span>
+  <div class="section-number">09</div>
+  <h2>Near Real-Time Search</h2>
+  <p>OpenSearch is <strong>near real-time</strong>: a new document is searchable about a second after
+  indexing. Three mechanisms make that safe and fast — the <strong>translog, refresh, and flush</strong>.</p>
+</div>
+
+<section class="fade-in">
+  <div class="diagram-card">
+    <h4>Index → Translog → Refresh → Searchable → Flush</h4>
+    <svg viewBox="0 0 820 200" role="img" aria-label="Document indexing pipeline from write to durable flush">
+      <rect x="15" y="80" width="120" height="50" rx="9" fill="#eef2ff" stroke="#4f46e5"/>
+      <text x="75" y="102" text-anchor="middle" class="svg-text" style="font-size:12px">📝 Index doc</text>
+      <text x="75" y="120" text-anchor="middle" class="svg-text-sm">write</text>
+
+      <rect x="185" y="80" width="120" height="50" rx="9" fill="#fff7ed" stroke="#d97706"/>
+      <text x="245" y="102" text-anchor="middle" class="svg-text" style="font-size:12px;fill:#b45309">📜 Translog</text>
+      <text x="245" y="120" text-anchor="middle" class="svg-text-sm">crash-safe</text>
+
+      <rect x="355" y="80" width="120" height="50" rx="9" fill="#0f172a" class="svg-pulse"/>
+      <text x="415" y="102" text-anchor="middle" class="svg-text-w" style="font-size:12px">🔄 Refresh</text>
+      <text x="415" y="120" text-anchor="middle" style="fill:#34d399;font-family:var(--mono);font-size:10px">~1s</text>
+
+      <rect x="525" y="80" width="130" height="50" rx="9" fill="#f0fdfa" stroke="#0d9488"/>
+      <text x="590" y="102" text-anchor="middle" class="svg-text" style="font-size:12px;fill:#0f766e">🔍 Searchable</text>
+      <text x="590" y="120" text-anchor="middle" class="svg-text-sm">new segment</text>
+
+      <rect x="700" y="80" width="105" height="50" rx="9" fill="#f0fdf4" stroke="#16a34a"/>
+      <text x="752" y="102" text-anchor="middle" class="svg-text" style="font-size:12px;fill:#16a34a">💾 Flush</text>
+      <text x="752" y="120" text-anchor="middle" class="svg-text-sm">durable</text>
+
+      <path d="M135 105 H185" class="svg-edge-active"/>
+      <path d="M305 105 H355" class="svg-edge-active"/>
+      <path d="M475 105 H525" class="svg-edge-teal"/>
+      <path d="M655 105 H700" class="svg-edge-teal"/>
+    </svg>
+    <div class="scroll-hint">swipe to explore</div>
+    <div class="caption">The translog protects writes instantly; refresh (~1s) makes them searchable; flush commits them durably to disk.</div>
+  </div>
+
+  <div class="prim-grid">
+    <div class="prim-card c-amber">
+      <div class="prim-icon">📜</div>
+      <h4>Translog</h4>
+      <div class="prim-sub">durability first</div>
+      <p>Every write is appended to a transaction log before commit, so nothing is lost if a node crashes
+      mid-flight.</p>
+    </div>
+    <div class="prim-card c-indigo">
+      <div class="prim-icon">🔄</div>
+      <h4>Refresh</h4>
+      <div class="prim-sub">~1 second</div>
+      <p>Opens a new searcher over recent writes — this is what makes a just-indexed document appear in
+      results.</p>
+    </div>
+    <div class="prim-card c-green">
+      <div class="prim-icon">💾</div>
+      <h4>Flush</h4>
+      <div class="prim-sub">commit &amp; fsync</div>
+      <p>Persists Lucene segments to disk and clears old translog entries — the data is now durably stored.</p>
+    </div>
+  </div>
+
+  <div class="usecase">
+    <div class="uc-label">Real-time use cases</div>
+    <div class="uc-title">Log &amp; observability dashboards · live product search · fraud &amp; security analytics · clickstream metrics.</div>
+    <p>Sub-second visibility means alerts fire, dashboards update, and users see fresh results almost the
+    instant data arrives.</p>
+  </div>
+</section>
+
+<!-- ============ 10 — MEMORY & RAM CACHING ============ -->
+<div class="section-divider fade-in" id="memory">
+  <span class="level-pill lvl-advanced">Advanced</span>
+  <div class="section-number">10</div>
+  <h2>Memory &amp; Caching in RAM</h2>
+  <p>Speed in OpenSearch is a <strong>memory story</strong>. RAM is split between the <strong>JVM heap</strong>
+  (where OpenSearch runs) and the <strong>OS file-system cache</strong> (where the operating system keeps hot
+  index files) — plus several in-heap caches.</p>
+</div>
+
+<section class="fade-in">
+  <div class="big-quote">
+    <span>The golden rule:</span> give the JVM heap ~50% of RAM (and stay under ~32 GB), and leave the other
+    half to the OS. That free RAM silently caches your shard files and makes searches fly.
+  </div>
+
+  <div class="diagram-card">
+    <h4>How a Node Divides Its RAM</h4>
+    <svg viewBox="0 0 820 250" role="img" aria-label="Node RAM split between JVM heap and OS file cache">
+      <rect x="40" y="30" width="740" height="190" rx="14" fill="#f8fafc" stroke="#4f46e5"/>
+      <text x="410" y="55" text-anchor="middle" class="svg-text" style="font-size:14px">🖥️ Node — 64 GB RAM</text>
+
+      <!-- JVM heap half -->
+      <rect x="70" y="75" width="330" height="120" rx="10" fill="#0f172a"/>
+      <text x="235" y="105" text-anchor="middle" class="svg-text-w" style="font-size:14px">☕ JVM Heap (~50%)</text>
+      <text x="235" y="128" text-anchor="middle" style="fill:#34d399;font-family:var(--mono);font-size:10px">≤ 32 GB · runs OpenSearch</text>
+      <rect x="90" y="142" width="130" height="40" rx="7" fill="#4f46e5"/>
+      <text x="155" y="167" text-anchor="middle" class="svg-text-w" style="font-size:11px">query cache</text>
+      <rect x="250" y="142" width="130" height="40" rx="7" fill="#7c3aed"/>
+      <text x="315" y="167" text-anchor="middle" class="svg-text-w" style="font-size:11px">field data</text>
+
+      <!-- OS cache half -->
+      <rect x="420" y="75" width="330" height="120" rx="10" fill="#f0fdfa" stroke="#0d9488"/>
+      <text x="585" y="105" text-anchor="middle" class="svg-text" style="font-size:14px;fill:#0f766e">🗂️ OS File Cache (~50%)</text>
+      <text x="585" y="128" text-anchor="middle" class="svg-text-sm">hot Lucene segments in RAM</text>
+      <rect x="440" y="142" width="290" height="40" rx="7" fill="#0d9488"/>
+      <text x="585" y="167" text-anchor="middle" class="svg-text-w" style="font-size:11px">disk reads avoided → fast search</text>
+    </svg>
+    <div class="scroll-hint">swipe to explore</div>
+    <div class="caption">Half the RAM powers OpenSearch; the other half caches index files so disk is rarely touched.</div>
+  </div>
+
+  <div class="prim-grid">
+    <div class="prim-card c-indigo">
+      <div class="prim-icon">🔎</div>
+      <h4>Query / Request Cache</h4>
+      <div class="prim-sub">in JVM heap</div>
+      <p>Caches results of repeated filter and aggregation queries per shard, so identical searches return
+      instantly without recomputing.</p>
+    </div>
+    <div class="prim-card c-rose">
+      <div class="prim-icon">📊</div>
+      <h4>Field Data Cache</h4>
+      <div class="prim-sub">in JVM heap</div>
+      <p>Holds field values used for sorting and aggregations. Powerful but heap-hungry — the top cause of
+      memory pressure if left unbounded.</p>
+    </div>
+    <div class="prim-card c-teal">
+      <div class="prim-icon">🗂️</div>
+      <h4>OS File-System Cache</h4>
+      <div class="prim-sub">outside heap</div>
+      <p>Free RAM the OS uses to keep frequently-read index segments resident. This is what makes hot data
+      searchable at RAM speed.</p>
+    </div>
+  </div>
+
+  <div class="pitfall-grid">
+    <div class="pitfall">
+      <h4>Heap too large</h4>
+      <p>Going above ~32 GB disables compressed object pointers and starves the OS cache — searches slow
+      down, not up.</p>
+    </div>
+    <div class="pitfall">
+      <h4>Too many small shards</h4>
+      <p>Each shard carries fixed metadata in heap. Thousands of tiny shards exhaust the JVM heap and cause
+      GC pauses.</p>
+    </div>
+    <div class="pitfall tip">
+      <h4>50% rule</h4>
+      <p>Reserve half of RAM for the heap and half for the OS cache — the single most impactful memory
+      tuning you can do.</p>
+    </div>
+    <div class="pitfall tip">
+      <h4>Right-size shards</h4>
+      <p>Fewer, larger shards mean less metadata overhead and healthier JVM memory usage.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 11 — OPENSEARCH vs REDIS ============ -->
+<div class="section-divider fade-in" id="vs-redis">
+  <span class="level-pill lvl-expert">Expert</span>
+  <div class="section-number">11</div>
+  <h2>Replacing Redis — Cache the Whole Index in RAM</h2>
+  <p>Teams often bolt Redis in front of a search DB for speed. But OpenSearch already caches hot shard
+  files in RAM. Give a node <strong>enough memory to hold its whole index</strong> and disk is barely
+  touched — Redis-like latency, without a second system.</p>
+</div>
+
+<section class="fade-in">
+  <div class="cmp-grid">
+    <div class="cmp-card bad">
+      <h4>OpenSearch + Redis (two systems)</h4>
+      <ul>
+        <li><strong>Cache invalidation</strong> — keep Redis and the index in sync on every update.</li>
+        <li>Redis stores <strong>results</strong>, not the index — a cache miss still hits OpenSearch.</li>
+        <li>Extra cost, ops, and a second point of failure.</li>
+        <li>No relevance, aggregations, or vector search in the cache layer.</li>
+      </ul>
+    </div>
+    <div class="cmp-card good">
+      <h4>OpenSearch with index in RAM</h4>
+      <ul>
+        <li>Size the node so the <strong>whole index fits the OS file cache</strong>.</li>
+        <li>Every query is served from RAM — <strong>no cache to invalidate</strong>.</li>
+        <li>Full search, aggregations, and vectors stay hot in memory.</li>
+        <li>One system to run, monitor, and scale.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="diagram-card">
+    <h4>Two Caches vs One RAM-Resident Index</h4>
+    <svg viewBox="0 0 820 220" role="img" aria-label="Redis in front of OpenSearch versus the whole index cached in RAM">
+      <rect x="20" y="25" width="360" height="180" rx="12" fill="#fff1f3" stroke="#e11d48"/>
+      <text x="200" y="48" text-anchor="middle" class="svg-text" style="fill:#e11d48">Redis + OpenSearch</text>
+      <rect x="55" y="70" width="120" height="44" rx="8" fill="#e11d48"/>
+      <text x="115" y="97" text-anchor="middle" class="svg-text-w" style="font-size:11px">Redis cache</text>
+      <rect x="225" y="70" width="120" height="44" rx="8" fill="#0f172a"/>
+      <text x="285" y="97" text-anchor="middle" class="svg-text-w" style="font-size:11px">OpenSearch</text>
+      <path d="M175 92 H225" class="svg-edge-active"/>
+      <text x="200" y="140" text-anchor="middle" class="svg-text-sm">miss → recompute → sync</text>
+      <rect x="225" y="150" width="120" height="34" rx="7" fill="#94a3b8"/>
+      <text x="285" y="172" text-anchor="middle" class="svg-text-w" style="font-size:10px">💽 disk</text>
+      <path d="M285 114 V150" class="svg-edge"/>
+
+      <rect x="440" y="25" width="360" height="180" rx="12" fill="#f0fdf4" stroke="#16a34a"/>
+      <text x="620" y="48" text-anchor="middle" class="svg-text" style="fill:#16a34a">OpenSearch · index in RAM</text>
+      <rect x="490" y="72" width="220" height="70" rx="10" fill="#0f172a"/>
+      <text x="600" y="100" text-anchor="middle" class="svg-text-w" style="font-size:12px">🗂️ Whole index</text>
+      <text x="600" y="122" text-anchor="middle" style="fill:#34d399;font-family:var(--mono);font-size:10px">in OS file cache (RAM)</text>
+      <text x="600" y="165" text-anchor="middle" class="svg-text" style="fill:#16a34a;font-size:13px">every query served from RAM</text>
+      <text x="600" y="186" text-anchor="middle" class="svg-text-sm">no invalidation · one system</text>
+    </svg>
+    <div class="scroll-hint">swipe to explore</div>
+    <div class="caption">Redis caches answers you must keep in sync; a RAM-sized OpenSearch node keeps the entire index hot with nothing to invalidate.</div>
+  </div>
+
+  <div class="pitfall-grid">
+    <div class="pitfall tip">
+      <h4>Size RAM ≥ index (per node)</h4>
+      <p>If a node's shards fit in its free RAM, the OS keeps them fully cached and disk I/O nearly
+      disappears.</p>
+    </div>
+    <div class="pitfall tip">
+      <h4>Warm the cache</h4>
+      <p>Run representative queries after a restart (or use the request cache) so segments are resident
+      before real traffic hits.</p>
+    </div>
+    <div class="pitfall">
+      <h4>Redis still wins for pure KV</h4>
+      <p>For simple key-value lookups, counters, or session stores with no search or ranking, Redis remains
+      simpler and cheaper.</p>
+    </div>
+    <div class="pitfall tip">
+      <h4>Quantize vectors</h4>
+      <p>For vector workloads, quantization shrinks embeddings so an entire vector index fits in RAM.</p>
+    </div>
+  </div>
+
+  <div class="big-quote">
+    <span>The insight:</span> Redis caches <em>query results</em>; OpenSearch caches the <em>index itself</em>.
+    Give it the RAM and you get Redis-class latency plus real search — from one engine.
+  </div>
+</section>
+
+<!-- ============ 12 — GRAVITON ============ -->
+<div class="section-divider fade-in" id="graviton">
+  <span class="level-pill lvl-advanced">Advanced</span>
+  <div class="section-number">12</div>
+  <h2>Graviton — Better Memory per Dollar</h2>
+  <p><strong>AWS Graviton</strong> is an ARM-based processor family. On managed OpenSearch, Graviton
+  instances deliver more <strong>throughput and memory bandwidth per dollar</strong> — directly boosting the
+  cache-heavy work OpenSearch does.</p>
+</div>
+
+<section class="fade-in">
+  <div class="cmp-grid">
+    <div class="cmp-card neutral">
+      <h4><span class="icon">💪</span> Why Graviton Helps Search</h4>
+      <ul>
+        <li>Higher <strong>memory bandwidth</strong> feeds the OS cache and JVM faster.</li>
+        <li>More cores keep parallel shard searches flowing.</li>
+        <li>Better price-performance means <strong>more RAM for the same budget</strong>.</li>
+      </ul>
+    </div>
+    <div class="cmp-card good">
+      <h4><span class="icon">💰</span> The Practical Win</h4>
+      <ul>
+        <li>Same query latency at <strong>lower cost</strong>, or more data per node.</li>
+        <li>Larger OS file cache → fewer disk reads → faster searches.</li>
+        <li>Ideal for RAM-bound, cache-heavy OpenSearch workloads.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="diagram-card">
+    <h4>Same Budget → More Cache with Graviton</h4>
+    <svg viewBox="0 0 820 200" role="img" aria-label="Graviton gives a larger OS file cache for the same cost">
+      <rect x="40" y="40" width="330" height="120" rx="12" fill="#f8fafc" stroke="#94a3b8"/>
+      <text x="205" y="66" text-anchor="middle" class="svg-text">x86 Node · $</text>
+      <rect x="65" y="85" width="130" height="55" rx="8" fill="#0f172a"/>
+      <text x="130" y="118" text-anchor="middle" class="svg-text-w" style="font-size:11px">Heap</text>
+      <rect x="205" y="85" width="130" height="55" rx="8" fill="#0d9488"/>
+      <text x="270" y="118" text-anchor="middle" class="svg-text-w" style="font-size:11px">OS cache</text>
+
+      <path d="M380 100 H440" class="svg-edge-active"/>
+      <text x="410" y="90" text-anchor="middle" class="svg-text-sm">same $</text>
+
+      <rect x="450" y="40" width="330" height="120" rx="12" fill="#f0fdfa" stroke="#0d9488"/>
+      <text x="615" y="66" text-anchor="middle" class="svg-text" style="fill:#0f766e">Graviton Node · $</text>
+      <rect x="475" y="85" width="120" height="55" rx="8" fill="#0f172a"/>
+      <text x="535" y="118" text-anchor="middle" class="svg-text-w" style="font-size:11px">Heap</text>
+      <rect x="605" y="85" width="150" height="55" rx="8" fill="#0d9488"/>
+      <text x="680" y="118" text-anchor="middle" class="svg-text-w" style="font-size:11px">bigger OS cache</text>
+    </svg>
+    <div class="caption">More RAM bandwidth and a larger file cache for the same spend — searches stay hot.</div>
+  </div>
+</section>
+
+<!-- ============ 13 — SHARD SIZING ============ -->
+<div class="section-divider fade-in" id="sizing">
+  <span class="level-pill lvl-expert">Expert</span>
+  <div class="section-number">13</div>
+  <h2>Right-Sizing Shards</h2>
+  <p>Too many small shards waste memory on metadata; too few huge shards hurt parallelism and recovery.
+  Aim for <strong>10–50 GB per shard</strong>.</p>
+</div>
+
+<section class="fade-in">
+  <div class="diagram-card">
+    <h4>Case Study — Reducing Shard Count for JVM Health</h4>
+    <svg viewBox="0 0 820 210" role="img" aria-label="Before and after shard reconfiguration">
+      <rect x="30" y="35" width="330" height="150" rx="12" fill="#fff1f3" stroke="#e11d48"/>
+      <text x="195" y="62" text-anchor="middle" class="svg-text" style="fill:#e11d48">Before ✗</text>
+      <text x="195" y="90" text-anchor="middle" class="svg-text-sm">5 primaries · 2 replicas</text>
+      <text x="195" y="112" text-anchor="middle" class="svg-text-sm">15 total shards · 20 GB</text>
+      <text x="195" y="140" text-anchor="middle" class="svg-text" style="fill:#e11d48;font-size:15px">≈ 1.3 GB / shard</text>
+      <text x="195" y="163" text-anchor="middle" class="svg-text-sm">too small → heap waste</text>
+
+      <path d="M370 110 H450" class="svg-edge-active"/>
+      <text x="410" y="100" text-anchor="middle" class="svg-text-sm">reindex</text>
+
+      <rect x="460" y="35" width="330" height="150" rx="12" fill="#f0fdf4" stroke="#16a34a"/>
+      <text x="625" y="62" text-anchor="middle" class="svg-text" style="fill:#16a34a">After ✓</text>
+      <text x="625" y="90" text-anchor="middle" class="svg-text-sm">2 primaries · 1 replica</text>
+      <text x="625" y="112" text-anchor="middle" class="svg-text-sm">4 total shards · 20 GB</text>
+      <text x="625" y="140" text-anchor="middle" class="svg-text" style="fill:#16a34a;font-size:15px">≈ 10 GB / shard</text>
+      <text x="625" y="163" text-anchor="middle" class="svg-text-sm">balanced → less JVM pressure</text>
+    </svg>
+    <div class="scroll-hint">swipe to explore</div>
+    <div class="caption">Fewer, right-sized shards cut metadata overhead and JVM memory use — same data, better performance.</div>
+  </div>
+
+  <div class="cmp-table-wrap">
+    <table class="cmp-table">
+      <thead>
+        <tr><th>Config</th><th>Primaries</th><th>Replicas</th><th>Total Shards</th><th>Data / Shard</th><th>Verdict</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Before</td><td>5</td><td>2</td><td>15</td><td>~1.3 GB</td><td><span class="badge red">too small</span></td></tr>
+        <tr><td>After</td><td>2</td><td>1</td><td>4</td><td>~10 GB</td><td><span class="badge green">balanced</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="usecase">
+    <div class="uc-label">Remember</div>
+    <div class="uc-title">Primary count is fixed at creation — replicas are not.</div>
+    <p>To change primaries you must create a new index and reindex. Replicas can be raised or lowered live
+    with a single settings call.</p>
+  </div>
+</section>
+
+<!-- ============ 14 — BEST PRACTICES ============ -->
+<div class="section-divider fade-in" id="practices">
+  <span class="level-pill lvl-expert">Expert</span>
+  <div class="section-number">14</div>
+  <h2>Key Takeaways</h2>
+  <p>Nine habits that keep an OpenSearch cluster scalable, performant, and resource-efficient.</p>
+</div>
+
+<section class="fade-in">
+  <div class="pitfall-grid">
+    <div class="pitfall tip">
+      <h4>Right-size shards</h4>
+      <p>Target 10–50 GB per shard for balanced performance and recovery.</p>
+    </div>
+    <div class="pitfall tip">
+      <h4>Half RAM for heap</h4>
+      <p>Keep the JVM heap ≤ ~32 GB and leave the rest for the OS file cache.</p>
+    </div>
+    <div class="pitfall tip">
+      <h4>Minimize metadata</h4>
+      <p>Avoid excessive small shards to prevent JVM heap exhaustion.</p>
+    </div>
+    <div class="pitfall tip">
+      <h4>Adjust dynamically</h4>
+      <p>Use Reindex and Index Settings APIs to retune shard and replica counts.</p>
+    </div>
+    <div class="pitfall tip">
+      <h4>Bound field data</h4>
+      <p>Cap the field-data cache so aggregations can't blow the heap.</p>
+    </div>
+    <div class="pitfall tip">
+      <h4>Spread replicas</h4>
+      <p>Keep primaries and replicas on different nodes for real fault tolerance.</p>
+    </div>
+    <div class="pitfall tip">
+      <h4>Monitor shard health</h4>
+      <p>Review shard sizes and distribution regularly to catch skew early.</p>
+    </div>
+    <div class="pitfall tip">
+      <h4>Pick RAM-friendly hardware</h4>
+      <p>Graviton gives more memory bandwidth per dollar for cache-heavy search.</p>
+    </div>
+  </div>
+
+  <div class="big-quote">
+    A <span>node</span> stores and searches data · a <span>cluster</span> ties nodes together · <span>shards</span>
+    scale the data · <span>replicas</span> keep it safe · and <span>RAM</span> keeps it fast.
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <p>OpenSearch — Zero to Hero · a visual, system-design educational guide. Diagrams are conceptual and
+  numbers are illustrative, meant to teach the patterns rather than serve as production configuration.</p>
+</footer>
+
+<!-- ===== SCRIPTS ===== -->
+<script>
+// Scroll progress bar
+const progressBar = document.getElementById('progressBar');
+window.addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+  progressBar.style.width = pct + '%';
+});
+
+// Fade-in on scroll
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.08 });
+document.querySelectorAll('.fade-in').forEach(el => io.observe(el));
+
+// Nav active link as you scroll
+const navLinks = document.querySelectorAll('nav .nav-links a');
+const dividers = document.querySelectorAll('.section-divider');
+window.addEventListener('scroll', () => {
+  const y = window.scrollY + 120;
+  let activeIdx = 0;
+  dividers.forEach((d, i) => { if (d.offsetTop <= y) activeIdx = i; });
+  navLinks.forEach((a, i) => a.classList.toggle('active', i === activeIdx));
+});
+</script>
+</body>
+</html>

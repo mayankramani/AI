@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agent Harness &amp; Loop Engineering — Zero to Hero</title>
+<meta name="description" content="Agent = Model + Harness. A visual guide to harness engineering and loop engineering: agentfiles, skills, progressive disclosure, hooks and back-pressure, sub-agents as context firewalls, sandboxes, compaction, the ReAct loop and the Ralph loop.">
+<meta name="theme-color" content="#4f46e5">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Agent Harness &amp; Loop Engineering — Zero to Hero">
+<meta property="og:description" content="If you're not the model, you're the harness. The scaffolding — prompts, tools, hooks, sandboxes, loops — is the real engineering artifact.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23ffffff'/%3E%3Ccircle cx='50' cy='50' r='16' fill='%234f46e5'/%3E%3Ccircle cx='50' cy='50' r='30' fill='none' stroke='%230d9488' stroke-width='6' stroke-dasharray='30 12'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+
+<nav>
+  <div class="brand">
+    <svg viewBox="0 0 100 100" fill="none" aria-hidden="true"><circle cx="50" cy="50" r="16" fill="#4f46e5"/><circle cx="50" cy="50" r="32" fill="none" stroke="#0d9488" stroke-width="7" stroke-dasharray="30 12"/></svg>
+    <span>Harness &amp; Loop Engineering</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#what">What</a></li><li><a href="#why">Why</a></li><li><a href="#loop">The Loop</a></li>
+    <li><a href="#pillars">4 Pillars</a></li><li><a href="#primitives">Primitives</a></li><li><a href="#rot">Context Rot</a></li>
+    <li><a href="#longhorizon">Long Horizon</a></li><li><a href="#tradeoffs">Trade-offs</a></li><li><a href="#payoff">Payoff</a></li>
+  </ul>
+</nav>
+<div class="progress-bar" id="progressBar"></div>
+
+<header class="hero">
+  <div class="eyebrow">Agentic AI · Systems Engineering</div>
+  <h1>Agent = Model + Harness<span class="h1-sub">If you're not the model, you're the harness.</span></h1>
+  <p class="subtitle">A raw model is a text-prediction engine. It becomes an <strong>agent</strong> only when a harness wraps it in state, tool execution, feedback loops, and enforceable constraints. <strong>Harness engineering</strong> treats that scaffolding — prompts, tools, context policies, hooks, sandboxes, sub-agents — as a first-class artifact. <strong>Loop engineering</strong> designs the cycle it runs in.</p>
+  <div class="cta-row">
+    <a class="cta primary" href="#what">▶ Start from zero</a>
+    <a class="cta ghost" href="#pillars">Jump to the 4 pillars</a>
+    <a class="cta ghost" href="agentic-rag-zero-to-hero.html">↗ Agentic RAG</a>
+    <a class="cta ghost" href="MCP-zero-to-hero.html">↗ MCP</a>
+  </div>
+  <div class="session-info">
+    <div class="session-stat"><div class="number">4</div><div class="label">Harness Pillars</div></div>
+    <div class="session-stat"><div class="number">6</div><div class="label">Core Primitives</div></div>
+    <div class="session-stat"><div class="number">3</div><div class="label">Failure Modes</div></div>
+    <div class="session-stat"><div class="number">2</div><div class="label">Loop Patterns</div></div>
+  </div>
+</header>
+
+<!-- 01 — WHAT -->
+<div class="section-divider fade-in" id="what">
+  <span class="level-pill lvl-beginner">Beginner</span><div class="section-number">01</div>
+  <h2>What Exactly Is a "Harness"?</h2>
+  <p>A harness is <strong>every piece of code, configuration, and execution logic that isn't the model itself</strong>. Providers ship a default harness; the leverage is in the <em>user harness</em> you build for your system.</p>
+</div>
+
+<section class="fade-in">
+  <div class="big-quote"><span>The clean split:</span> the model contains the intelligence — the harness is the system that makes that intelligence <em>useful</em>.</div>
+
+  <div class="diagram-card">
+    <h4>The Equation, Unpacked</h4>
+    <div class="diagram-scroll">
+      <svg viewBox="0 0 820 250" role="img" aria-label="Agent equals model plus harness, with harness components listed">
+        <rect x="20" y="85" width="130" height="80" rx="14" fill="#0f172a" class="svg-pulse"/>
+        <text x="85" y="118" text-anchor="middle" class="svg-text-w">🧠 Model</text>
+        <text x="85" y="140" text-anchor="middle" style="fill:#34d399;font-family:var(--mono);font-size:10px">tokens in → out</text>
+        <text x="175" y="133" text-anchor="middle" class="svg-text" style="font-size:24px;fill:#475569">+</text>
+        <rect x="200" y="30" width="420" height="190" rx="16" fill="#f8fafc" stroke="#4f46e5" stroke-dasharray="6 4" stroke-width="2"/>
+        <text x="410" y="54" text-anchor="middle" class="svg-text" style="fill:#4f46e5">⚙️ HARNESS</text>
+        <rect x="216" y="66" width="188" height="34" rx="7" fill="#eef2ff" stroke="#4f46e5"/><text x="310" y="88" text-anchor="middle" class="svg-text-sm">System prompts · Agentfiles</text>
+        <rect x="416" y="66" width="188" height="34" rx="7" fill="#f0fdfa" stroke="#0d9488"/><text x="510" y="88" text-anchor="middle" class="svg-text-sm">Tools · Skills · MCP</text>
+        <rect x="216" y="108" width="188" height="34" rx="7" fill="#fff7ed" stroke="#d97706"/><text x="310" y="130" text-anchor="middle" class="svg-text-sm">Filesystem · Sandbox · Browser</text>
+        <rect x="416" y="108" width="188" height="34" rx="7" fill="#ede9fe" stroke="#7c3aed"/><text x="510" y="130" text-anchor="middle" class="svg-text-sm">Orchestration · Sub-agents</text>
+        <rect x="216" y="150" width="388" height="34" rx="7" fill="#dcfce7" stroke="#16a34a"/><text x="410" y="172" text-anchor="middle" class="svg-text-sm">Hooks · Middleware · Compaction · Recovery paths</text>
+        <text x="645" y="133" text-anchor="middle" class="svg-text" style="font-size:24px;fill:#475569">=</text>
+        <rect x="670" y="85" width="130" height="80" rx="14" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="735" y="118" text-anchor="middle" class="svg-text" style="fill:#15803d">🤖 Agent</text>
+        <text x="735" y="140" text-anchor="middle" class="svg-text-sm">does real work</text>
+        <path d="M150 125 H200" class="svg-edge-active"/><path d="M620 125 H670" class="svg-edge-teal"/>
+      </svg>
+    </div>
+    <div class="scroll-hint">swipe to explore</div>
+    <div class="caption">Swap the model and you get a different agent. Swap the harness and you get a <em>differently capable</em> agent — often a bigger delta.</div>
+  </div>
+
+  <div class="analogy">
+    <div class="a-emoji">🏎️</div>
+    <div class="a-body"><h4>The engine vs. the car</h4><p>A Formula 1 engine on a workbench does nothing. Bolt it into a chassis with steering, brakes, telemetry, and a pit crew and it wins races. The model is the engine; the harness is everything that converts raw power into a controlled lap. Two teams with the same engine finish minutes apart.</p></div>
+  </div>
+
+  <div class="usecase">
+    <div class="uc-label">The philosophy</div>
+    <div class="uc-title">Anytime your agent makes a mistake, engineer a fix into the harness so it can never make that exact mistake again.</div>
+    <p>Not a better prompt typed in the moment — a durable constraint, hook, or tool that persists across every future session.</p>
+  </div>
+</section>
+
+<!-- 02 — WHY -->
+<div class="section-divider fade-in" id="why">
+  <span class="level-pill lvl-beginner">Beginner</span><div class="section-number">02</div>
+  <h2>Why the Unbound Agent Fails</h2>
+  <p>Give a raw model a massive prompt and full repo access and you don't get autonomy — you get three predictable failure modes.</p>
+</div>
+
+<section class="fade-in">
+  <div class="prim-grid">
+    <div class="prim-card c-rose"><div class="prim-num">1</div><div class="prim-icon">🧟</div><h4>Context rot</h4><div class="prim-sub">the dumb zone</div><p>Models get <strong>worse</strong> as context fills. Stuffing every tool schema, instruction, and log file in doesn't help the agent find the needle — it just grows the haystack.</p></div>
+    <div class="prim-card c-rose"><div class="prim-num">2</div><div class="prim-icon">🌀</div><h4>Long-horizon breakdown</h4><div class="prim-sub">early stopping</div><p>Multi-step work triggers poor decomposition, premature exits, and incoherence across context windows. Worse, agents <strong>grade their own work positively</strong> — confidently calling a broken feature done.</p></div>
+    <div class="prim-card c-rose"><div class="prim-num">3</div><div class="prim-icon">☣️</div><h4>Safety &amp; trust</h4><div class="prim-sub">non-determinism</div><p>Instructions get ignored; dangerous commands get run. Unvetted MCP servers are worse — tool descriptions land in the prompt, so a sloppy or malicious server can <strong>prompt-inject you</strong> before you type a word.</p></div>
+  </div>
+
+  <div class="cmp-grid">
+    <div class="cmp-card bad"><h4><span class="icon">📚</span>The instinct: more context</h4><ul><li>Dump the whole repo into the window</li><li>Add every MCP server "just in case"</li><li>Write a 400-line style guide as an agentfile</li><li>Result: attention diluted, cost up, quality down</li></ul></div>
+    <div class="cmp-card good"><h4><span class="icon">🎯</span>The discipline: engineered context</h4><ul><li>Reveal instructions <strong>only when the task calls for them</strong></li><li>Load tools just-in-time, not at startup</li><li>Keep the agentfile a <strong>checklist</strong>, under ~60 lines</li><li>Result: the model stays in its smart zone</li></ul></div>
+  </div>
+</section>
+
+<!-- 03 — THE LOOP -->
+<div class="section-divider fade-in" id="loop">
+  <span class="level-pill lvl-inter">Intermediate</span><div class="section-number">03</div>
+  <h2>Loop Engineering — the Cycle the Model Runs In</h2>
+  <p>Agents run a <strong>ReAct loop</strong>: reason → act via a tool → observe the result → repeat. Loop engineering is designing <em>what enters</em> that cycle, <em>what ends it</em>, and <em>what forces it to continue</em>.</p>
+</div>
+
+<section class="fade-in">
+  <div class="diagram-card">
+    <h4>The Agent Loop — With Feedforward and Feedback</h4>
+    <div class="diagram-scroll">
+      <svg viewBox="0 0 820 320" role="img" aria-label="Agent loop of reason, act, observe with hooks providing back-pressure">
+        <rect x="20" y="120" width="120" height="70" rx="12" fill="#eef2ff" stroke="#4f46e5"/><text x="80" y="150" text-anchor="middle" class="svg-text">🎯 Goal</text><text x="80" y="170" text-anchor="middle" class="svg-text-sm">+ agentfile</text>
+        <circle cx="330" cy="155" r="92" fill="none" stroke="#cbd5e1" stroke-dasharray="5 5"/>
+        <rect x="262" y="34" width="136" height="40" rx="9" fill="#ede9fe" stroke="#7c3aed"/><text x="330" y="59" text-anchor="middle" class="svg-text-sm" style="fill:#6d28d9">① Reason / Plan</text>
+        <rect x="392" y="135" width="120" height="40" rx="9" fill="#fff7ed" stroke="#d97706"/><text x="452" y="160" text-anchor="middle" class="svg-text-sm" style="fill:#b45309">② Act (tool)</text>
+        <rect x="262" y="236" width="136" height="40" rx="9" fill="#f0fdfa" stroke="#0d9488"/><text x="330" y="261" text-anchor="middle" class="svg-text-sm" style="fill:#0f766e">③ Observe</text>
+        <rect x="148" y="135" width="120" height="40" rx="9" fill="#dcfce7" stroke="#16a34a"/><text x="208" y="160" text-anchor="middle" class="svg-text-sm" style="fill:#15803d">④ Verify</text>
+        <path d="M398 62 C430 78 448 108 452 135" class="svg-edge-active"/>
+        <path d="M440 175 C420 214 390 238 398 250" class="svg-edge-active"/>
+        <path d="M262 258 C226 246 210 210 208 175" class="svg-edge-teal"/>
+        <path d="M212 135 C220 100 238 70 262 58" class="svg-edge-teal"/>
+        <path d="M140 155 H148" class="svg-edge-active"/>
+        <rect x="560" y="40" width="240" height="90" rx="12" fill="#f8fafc" stroke="#16a34a" stroke-width="2"/>
+        <text x="680" y="66" text-anchor="middle" class="svg-text" style="fill:#15803d">🪝 Hook: agent tries to stop</text>
+        <text x="680" y="88" text-anchor="middle" class="svg-text-sm">tests / typecheck / lint run</text>
+        <text x="680" y="108" text-anchor="middle" class="svg-text-sm">pass → silent · fail → inject errors</text>
+        <rect x="560" y="160" width="240" height="60" rx="12" fill="#fff1f3" stroke="#e11d48"/>
+        <text x="680" y="185" text-anchor="middle" class="svg-text-sm" style="fill:#e11d48">❌ blocked from finishing</text>
+        <text x="680" y="205" text-anchor="middle" class="svg-text-sm">errors re-enter the loop</text>
+        <rect x="560" y="250" width="240" height="50" rx="12" fill="#dcfce7" stroke="#16a34a"/>
+        <text x="680" y="280" text-anchor="middle" class="svg-text-sm" style="fill:#15803d">✅ verified done → exit</text>
+        <path d="M268 155 C400 120 470 90 560 85" class="svg-edge"/>
+        <path d="M680 130 V160" class="svg-edge-active"/>
+        <path d="M560 190 C480 200 400 190 398 262" class="svg-edge-active"/>
+        <path d="M680 220 V250" class="svg-edge-teal"/>
+      </svg>
+    </div>
+    <div class="scroll-hint">swipe to explore</div>
+    <div class="caption">The loop only ends when reality — not the model's self-assessment — says it's done. That is <strong>back-pressure</strong>.</div>
+  </div>
+
+  <div class="cmp-grid">
+    <div class="cmp-card neutral"><h4><span class="icon">⏩</span>Feedforward</h4><ul><li>Anticipate unwanted output <em>before</em> it happens</li><li>Agentfile rules earned from past failures</li><li>Allow-listed commands, restricted tool surface</li><li>Just-in-time instructions at the moment of need</li></ul></div>
+    <div class="cmp-card good"><h4><span class="icon">⏪</span>Feedback</h4><ul><li>Let the agent <strong>self-correct</strong> against real signals</li><li>Test runners, type checks, linters, logs, screenshots</li><li>Failures surface <em>verbosely</em>; success stays silent</li><li>Grounds the agent in truth instead of optimism</li></ul></div>
+  </div>
+</section>
+
+<!-- 04 — FOUR PILLARS -->
+<div class="section-divider fade-in" id="pillars">
+  <span class="level-pill lvl-inter">Intermediate</span><div class="section-number">04</div>
+  <h2>The Four Highest-Leverage Configuration Points</h2>
+  <p>Mature harnesses converge on four pillars. Click through each — definition, rules, and the failure it prevents.</p>
+</div>
+
+<section class="fade-in" data-tab-group>
+  <div class="tabstrip c4">
+    <button class="tab-btn active" data-tab="t-af"><span class="tb-icon">📋</span>Agentfiles</button>
+    <button class="tab-btn" data-tab="t-sk"><span class="tb-icon">🎚️</span>Skills</button>
+    <button class="tab-btn" data-tab="t-hk"><span class="tb-icon">🪝</span>Hooks</button>
+    <button class="tab-btn" data-tab="t-sa"><span class="tb-icon">🧱</span>Sub-agents</button>
+  </div>
+
+  <div class="tab-panel active" id="t-af">
+    <div class="panel-grid">
+      <div class="panel-info">
+        <h3>1 · Agentfiles — the baseline</h3>
+        <p class="tagline"><code>AGENTS.md</code> / <code>CLAUDE.md</code>: markdown deterministically injected into the system prompt.</p>
+        <ul class="bullets">
+          <li>Treat it like a <strong>pilot's checklist</strong>, not a style guide. Best ones are under <strong>60 lines</strong>.</li>
+          <li><strong>Earn every rule</strong> — each line should trace to a real past failure or a hard constraint. Otherwise it's noise competing for attention.</li>
+          <li><strong>Don't auto-generate them.</strong> An ETH Zurich study of 138 agentfiles found LLM-generated ones <em>hurt</em> performance and raised cost by 20%+.</li>
+          <li>It is memory: a form of continual learning that carries knowledge from one session into all the next ones.</li>
+        </ul>
+      </div>
+      <div class="panel-visual">
+        <svg viewBox="0 0 300 200" width="100%" role="img" aria-label="Concise agentfile beats bloated agentfile">
+          <rect x="14" y="20" width="120" height="160" rx="9" fill="#fff1f3" stroke="#e11d48"/><text x="74" y="42" text-anchor="middle" class="svg-text-sm" style="fill:#e11d48">400 lines 🐘</text>
+          <g stroke="#fecdd3" stroke-width="5">
+            <path d="M28 60 H120"/><path d="M28 74 H120"/><path d="M28 88 H120"/><path d="M28 102 H120"/><path d="M28 116 H120"/><path d="M28 130 H120"/><path d="M28 144 H120"/><path d="M28 158 H120"/>
+          </g>
+          <text x="74" y="196" text-anchor="middle" class="svg-text-sm" style="fill:#e11d48">attention diluted</text>
+          <rect x="166" y="20" width="120" height="160" rx="9" fill="#f0fdf4" stroke="#16a34a"/><text x="226" y="42" text-anchor="middle" class="svg-text-sm" style="fill:#16a34a">40 lines ✓</text>
+          <g stroke="#bbf7d0" stroke-width="5"><path d="M180 60 H272"/><path d="M180 78 H272"/><path d="M180 96 H250"/></g>
+          <text x="226" y="196" text-anchor="middle" class="svg-text-sm" style="fill:#16a34a">every rule earned</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-panel" id="t-sk">
+    <div class="panel-grid">
+      <div class="panel-info">
+        <h3>2 · Skills &amp; progressive disclosure</h3>
+        <p class="tagline">Keep instructions and tools <em>hidden</em> until the task actually calls for them.</p>
+        <ul class="bullets">
+          <li>Front-loading every tool schema and MCP server burns the <strong>instruction budget</strong> before work begins.</li>
+          <li>A Skill exposes only a name + one-line description up front; the full playbook loads <strong>on demand</strong>.</li>
+          <li>The model never chose to have 40 tool schemas at startup — the harness protects it from that.</li>
+          <li>Net effect: the context window stays reserved for <strong>actual problem solving</strong>.</li>
+        </ul>
+      </div>
+      <div class="panel-visual">
+        <svg viewBox="0 0 300 200" width="100%" role="img" aria-label="Progressive disclosure loads skill detail only when needed">
+          <rect x="20" y="24" width="260" height="34" rx="7" fill="#eef2ff" stroke="#4f46e5"/><text x="150" y="46" text-anchor="middle" class="svg-text-sm">context on start: 3 one-line skill names</text>
+          <rect x="20" y="78" width="260" height="30" rx="7" fill="#f8fafc" stroke="#cbd5e1"/><text x="150" y="98" text-anchor="middle" class="svg-text-sm">🔒 deploy-runbook · 🔒 db-migrate · 🔒 pdf-parse</text>
+          <path d="M150 108 V132" class="svg-edge-active"/>
+          <text x="150" y="126" text-anchor="middle" class="svg-text-sm" style="fill:#4f46e5">task needs db-migrate</text>
+          <rect x="60" y="140" width="180" height="46" rx="8" fill="#f0fdfa" stroke="#0d9488"/><text x="150" y="162" text-anchor="middle" class="svg-text-sm" style="fill:#0f766e">🔓 db-migrate loaded</text><text x="150" y="178" text-anchor="middle" class="svg-text-sm">full steps + tools, just-in-time</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-panel" id="t-hk">
+    <div class="panel-grid">
+      <div class="panel-info">
+        <h3>3 · Hooks &amp; back-pressure</h3>
+        <p class="tagline">Deterministic scripts that fire at lifecycle points — before a tool call, after an edit, on stop.</p>
+        <ul class="bullets">
+          <li>An agent's success correlates strongly with its ability to <strong>verify its own work</strong>. Hooks make verification non-optional.</li>
+          <li><strong>Success is silent</strong> — the script exits quietly and nothing pollutes the context.</li>
+          <li><strong>Failure is verbose</strong> — the hook intercepts the stop, injects the exact compiler/test errors, and forces a fix.</li>
+          <li>This is the enforcement layer that makes an agent deal with reality instead of its own optimism.</li>
+        </ul>
+      </div>
+      <div class="panel-visual">
+        <svg viewBox="0 0 300 200" width="100%" role="img" aria-label="Stop hook gates completion on passing checks">
+          <rect x="80" y="16" width="140" height="34" rx="8" fill="#ede9fe" stroke="#7c3aed"/><text x="150" y="38" text-anchor="middle" class="svg-text-sm" style="fill:#6d28d9">agent: "I'm done"</text>
+          <path d="M150 50 V70" class="svg-edge-active"/>
+          <rect x="70" y="70" width="160" height="38" rx="8" fill="#fff7ed" stroke="#d97706" stroke-width="2"/><text x="150" y="94" text-anchor="middle" class="svg-text-sm" style="fill:#b45309">🪝 stop hook: tsc + tests</text>
+          <path d="M110 108 L60 140" class="svg-edge"/><path d="M190 108 L240 140" class="svg-edge"/>
+          <rect x="6" y="140" width="112" height="48" rx="8" fill="#fff1f3" stroke="#e11d48"/><text x="62" y="160" text-anchor="middle" class="svg-text-sm" style="fill:#e11d48">FAIL → verbose</text><text x="62" y="178" text-anchor="middle" class="svg-text-sm">errors → loop again</text>
+          <rect x="184" y="140" width="112" height="48" rx="8" fill="#f0fdf4" stroke="#16a34a"/><text x="240" y="160" text-anchor="middle" class="svg-text-sm" style="fill:#16a34a">PASS → silent</text><text x="240" y="178" text-anchor="middle" class="svg-text-sm">exit allowed</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-panel" id="t-sa">
+    <div class="panel-grid">
+      <div class="panel-info">
+        <h3>4 · Sub-agents — the context firewall</h3>
+        <p class="tagline">Not roleplaying personas. Strictly a mechanism for <strong>context control</strong>.</p>
+        <ul class="bullets">
+          <li>"Frontend engineer" / "data analyst" personas mostly don't work. Delegating for <strong>isolation</strong> does.</li>
+          <li>A delegated task ("find where the XYZ schema is defined") runs in a <strong>fresh context window</strong> with its own budget.</li>
+          <li>The sub-agent may fire 40 grep/bash calls — none of that noise reaches the parent thread. Only the <strong>condensed answer</strong> returns.</li>
+          <li><strong>Cost control:</strong> route small discrete lookups to cheap fast models; reserve the expensive model for parent orchestration.</li>
+          <li>Also the unit of <strong>parallelism</strong>: spawn independent subtasks side by side.</li>
+        </ul>
+      </div>
+      <div class="panel-visual">
+        <svg viewBox="0 0 300 210" width="100%" role="img" aria-label="Sub-agent isolates noisy tool calls from the parent context">
+          <rect x="70" y="14" width="160" height="40" rx="9" fill="#0f172a"/><text x="150" y="32" text-anchor="middle" class="svg-text-w" style="font-size:11px">Parent agent</text><text x="150" y="47" text-anchor="middle" style="fill:#34d399;font-family:var(--mono);font-size:9px">clean context</text>
+          <path d="M150 54 V78" class="svg-edge-active"/>
+          <rect x="24" y="78" width="252" height="86" rx="10" fill="#f8fafc" stroke="#e11d48" stroke-dasharray="5 4"/>
+          <text x="150" y="97" text-anchor="middle" class="svg-text-sm" style="fill:#e11d48">🔥 sub-agent · isolated window</text>
+          <g stroke="#fca5a5" stroke-width="3"><path d="M40 110 H260"/><path d="M40 122 H260"/><path d="M40 134 H230"/><path d="M40 146 H260"/></g>
+          <text x="150" y="182" text-anchor="middle" class="svg-text-sm">↑ 40 noisy grep/bash calls trapped here</text>
+          <path d="M150 164 V196" class="svg-edge-teal"/>
+          <rect x="84" y="192" width="132" height="14" rx="7" fill="#dcfce7" stroke="#16a34a"/><text x="150" y="203" text-anchor="middle" class="svg-text-sm" style="fill:#15803d">one condensed answer</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="code-block">
+    <div class="ctitle"><span class="dot" style="background:#f472b6"></span><span class="dot" style="background:#fbbf24"></span><span class="dot" style="background:#34d399"></span>&nbsp;&nbsp;stop_hook.sh — silent on success, loud on failure</div>
+<pre><span class="cm">#!/usr/bin/env bash</span>
+<span class="cm"># Fires when the agent tries to finish. Exit 0 = allowed to stop.</span>
+<span class="cm"># Exit 2 = blocked; stderr is injected back into the agent's context.</span>
+
+out=$(npx tsc --noEmit <span class="num">2</span>&gt;&amp;<span class="num">1</span>) &amp;&amp; out+=$(npm test --silent <span class="num">2</span>&gt;&amp;<span class="num">1</span>)
+
+<span class="kw">if</span> [ $? -eq <span class="num">0</span> ]; <span class="kw">then</span>
+  <span class="fn">exit</span> <span class="num">0</span>                                  <span class="cm"># ✅ silent — zero tokens spent</span>
+<span class="kw">else</span>
+  <span class="fn">echo</span> <span class="str">"BLOCKED — fix these before finishing:"</span> &gt;&amp;<span class="num">2</span>
+  <span class="fn">echo</span> <span class="str">"$out"</span> &gt;&amp;<span class="num">2</span>                        <span class="cm"># ❌ verbose — exact errors re-enter the loop</span>
+  <span class="fn">exit</span> <span class="num">2</span>
+<span class="kw">fi</span>
+</pre>
+  </div>
+</section>
+
+<!-- 05 — PRIMITIVES -->
+<div class="section-divider fade-in" id="primitives">
+  <span class="level-pill lvl-advanced">Advanced</span><div class="section-number">05</div>
+  <h2>Deriving the Primitives — Behavior → Harness Feature</h2>
+  <p>Every harness component exists because we wanted a behavior a raw model can't do. Work backwards: <strong>behavior we want → harness design that delivers it</strong>.</p>
+</div>
+
+<section class="fade-in">
+  <div class="cmp-table-wrap">
+    <table class="cmp-table">
+      <thead><tr><th>Behavior we want</th><th>Harness feature</th><th>Why the model can't do it alone</th></tr></thead>
+      <tbody>
+        <tr><td>Durable state across sessions</td><td><span class="badge blue">Filesystem + git</span></td><td>Models only operate on the current context window; files outlive it and act as a shared ledger</td></tr>
+        <tr><td>Solve problems we didn't pre-tool for</td><td><span class="badge green">Bash + code execution</span></td><td>A general-purpose tool lets the agent invent its own tools instead of being capped by a fixed set</td></tr>
+        <tr><td>Act safely and at scale</td><td><span class="badge amber">Sandbox</span></td><td>Running agent code locally is risky and doesn't fan out; sandboxes isolate, allow-list, and scale on demand</td></tr>
+        <tr><td>Observe and verify its own work</td><td><span class="badge green">Test runners · logs · browser</span></td><td>Without a reality signal, agents skew positive when grading themselves</td></tr>
+        <tr><td>Know things past the knowledge cutoff</td><td><span class="badge blue">Web search · memory files</span></td><td>Weights are frozen; the only way to add knowledge is context injection</td></tr>
+        <tr><td>Survive a full context window</td><td><span class="badge amber">Compaction · tool-output offload</span></td><td>The model has no mechanism to summarize and discard its own history mid-run</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="prim-grid">
+    <div class="prim-card c-indigo"><div class="prim-icon">🗂️</div><h4>Filesystem</h4><div class="prim-sub">most foundational</div><p>A workspace to read code and docs, offload intermediate output, persist work — and a natural <strong>collaboration surface</strong> where multiple agents and humans coordinate through shared files. Git adds rollback and branching.</p></div>
+    <div class="prim-card c-teal"><div class="prim-icon">💻</div><h4>Bash as a universal tool</h4><div class="prim-sub">give it a computer</div><p>Rather than pre-building a tool for every action, hand the agent code execution and let it compose its own solution on the fly.</p></div>
+    <div class="prim-card c-amber"><div class="prim-icon">📦</div><h4>Sandbox + good defaults</h4><div class="prim-sub">safe execution</div><p>Pre-installed runtimes, CLIs, and browsers with network isolation and command allow-lists. Create on demand, fan out, tear down.</p></div>
+    <div class="prim-card c-sky"><div class="prim-icon">🧠</div><h4>Memory &amp; search</h4><div class="prim-sub">continual learning</div><p>Memory files injected at start; web search and doc tools for anything past the cutoff. The agent's lessons persist into the next run.</p></div>
+    <div class="prim-card c-green"><div class="prim-icon">🗜️</div><h4>Compaction</h4><div class="prim-sub">context hygiene</div><p>When the window nears full, summarize and offload instead of erroring out — so long tasks continue coherently.</p></div>
+    <div class="prim-card c-rose"><div class="prim-icon">📤</div><h4>Tool-output offloading</h4><div class="prim-sub">anti-clutter</div><p>Keep the head and tail of a huge tool result in context; write the full output to disk so the agent can fetch it only if needed.</p></div>
+  </div>
+</section>
+
+<!-- 06 — LONG HORIZON -->
+<div class="section-divider fade-in" id="longhorizon">
+  <span class="level-pill lvl-expert">Expert</span><div class="section-number">06</div>
+  <h2>Long-Horizon Loops — Ralph, Plans &amp; Self-Verification</h2>
+  <p>Autonomous work spanning many context windows is where the primitives compound. The <strong>Ralph loop</strong> is the canonical pattern: intercept the exit, reset the context, keep the state.</p>
+</div>
+
+<section class="fade-in">
+  <div class="diagram-card">
+    <h4>The Ralph Loop — Fresh Context, Persistent State</h4>
+    <div class="diagram-scroll">
+      <svg viewBox="0 0 820 260" role="img" aria-label="Ralph loop reinjects the prompt into a fresh context window while state lives on the filesystem">
+        <rect x="30" y="40" width="170" height="70" rx="12" fill="#eef2ff" stroke="#4f46e5"/><text x="115" y="70" text-anchor="middle" class="svg-text-sm">iteration N</text><text x="115" y="90" text-anchor="middle" class="svg-text-sm">context filling… 85%</text>
+        <rect x="240" y="40" width="150" height="70" rx="12" fill="#ede9fe" stroke="#7c3aed"/><text x="315" y="70" text-anchor="middle" class="svg-text-sm" style="fill:#6d28d9">agent tries to exit</text><text x="315" y="90" text-anchor="middle" class="svg-text-sm">"good enough?"</text>
+        <rect x="430" y="30" width="160" height="90" rx="12" fill="#fff7ed" stroke="#d97706" stroke-width="2" class="svg-pulse"/><text x="510" y="58" text-anchor="middle" class="svg-text" style="fill:#b45309">🪝 intercept</text><text x="510" y="80" text-anchor="middle" class="svg-text-sm">goal met?</text><text x="510" y="100" text-anchor="middle" class="svg-text-sm">no → reinject prompt</text>
+        <rect x="630" y="40" width="160" height="70" rx="12" fill="#f0fdfa" stroke="#0d9488"/><text x="710" y="70" text-anchor="middle" class="svg-text-sm" style="fill:#0f766e">iteration N+1</text><text x="710" y="90" text-anchor="middle" class="svg-text-sm">clean context · 0%</text>
+        <rect x="200" y="175" width="420" height="60" rx="12" fill="#0f172a"/><text x="410" y="200" text-anchor="middle" class="svg-text-w">🗂️ Filesystem + git — the durable memory</text><text x="410" y="222" text-anchor="middle" style="fill:#34d399;font-family:var(--mono);font-size:10px">plan.md · progress notes · code · test results</text>
+        <path d="M200 75 H240" class="svg-edge-active"/><path d="M390 75 H430" class="svg-edge-active"/><path d="M590 75 H630" class="svg-edge-teal"/>
+        <path d="M115 110 C130 150 170 175 200 190" class="svg-edge"/>
+        <path d="M620 195 C680 180 700 140 710 110" class="svg-edge-teal"/>
+        <text x="410" y="252" text-anchor="middle" class="svg-text-sm" style="fill:#475569">each iteration starts blank but reads everything the last one learned</text>
+      </svg>
+    </div>
+    <div class="scroll-hint">swipe to explore</div>
+    <div class="caption">Context resets; progress doesn't. That separation is what makes million-token tasks survivable.</div>
+  </div>
+
+  <div class="steps">
+    <div class="step"><div class="step-num">1</div><div><h4>Decompose into a plan file</h4><p>The harness prompts the agent to write <code>plan.md</code> with explicit steps and checkboxes — decomposition it won't do reliably on its own, and progress a fresh context can re-read.</p><div class="step-detail"><span class="lbl">plan.md</span><br>[x] 1. map auth module  [ ] 2. migrate to JWT  [ ] 3. update tests  <span class="out"># resume point</span></div></div></div>
+    <div class="step"><div class="step-num">2</div><div><h4>Delegate wide work in parallel</h4><p>Independent subtasks fan out to sub-agents with isolated contexts — cheap models for lookups, the expensive model reserved for orchestration.</p><div class="step-detail"><span class="lbl">spawn</span> [find-schema, audit-deps, list-callers] → 3 isolated windows  <span class="out"># only summaries return</span></div></div></div>
+    <div class="step"><div class="step-num">3</div><div><h4>Verify every step against reality</h4><p>After each step a hook runs the suite. Failures re-enter the loop as concrete errors; nothing is "done" on the model's say-so.</p><div class="step-detail"><span class="lbl">hook</span> npm test → 2 failing  <span class="out"># injected into context, agent must fix</span></div></div></div>
+    <div class="step"><div class="step-num">4</div><div><h4>Capture the learning</h4><p>The failure that slipped through becomes a new agentfile rule or a new hook — so the next run can't repeat it. That's the <strong>feedback flywheel</strong>.</p><div class="step-detail"><span class="lbl">AGENTS.md +1 line</span> "Never edit generated/*.ts — regenerate instead."  <span class="out"># earned rule</span></div></div></div>
+  </div>
+</section>
+
+<!-- 07 — CONTEXT ROT -->
+<div class="section-divider fade-in" id="rot">
+  <span class="level-pill lvl-advanced">Advanced</span><div class="section-number">07</div>
+  <h2>The Context Budget — Smart Zone vs. Dumb Zone</h2>
+  <p>Context is a <strong>scarce, degrading resource</strong>, not free space. Every irrelevant tool schema and giant log is a distractor that measurably lowers reasoning quality.</p>
+</div>
+
+<section class="fade-in">
+  <div class="diagram-card">
+    <h4>Reasoning Quality Falls as the Window Fills</h4>
+    <div class="diagram-scroll">
+      <svg viewBox="0 0 820 230" role="img" aria-label="Quality degrades as context length increases">
+        <line x1="60" y1="180" x2="780" y2="180" stroke="#cbd5e1" stroke-width="2"/>
+        <line x1="60" y1="180" x2="60" y2="30" stroke="#cbd5e1" stroke-width="2"/>
+        <text x="420" y="212" text-anchor="middle" class="svg-text-sm">context used →</text>
+        <text x="30" y="105" text-anchor="middle" class="svg-text-sm" transform="rotate(-90 30 105)">quality</text>
+        <rect x="60" y="30" width="300" height="150" fill="#f0fdf4"/><rect x="360" y="30" width="180" height="150" fill="#fffbeb"/><rect x="540" y="30" width="240" height="150" fill="#fff1f3"/>
+        <text x="210" y="52" text-anchor="middle" class="svg-text-sm" style="fill:#16a34a">SMART ZONE</text>
+        <text x="450" y="52" text-anchor="middle" class="svg-text-sm" style="fill:#b45309">DRIFT</text>
+        <text x="660" y="52" text-anchor="middle" class="svg-text-sm" style="fill:#e11d48">DUMB ZONE</text>
+        <path d="M60 62 C240 66 330 80 420 108 C520 140 640 166 780 174" stroke="#4f46e5" stroke-width="3" fill="none"/>
+        <circle cx="200" cy="68" r="5" fill="#16a34a"/><text x="200" y="92" text-anchor="middle" class="svg-text-sm">lean prompt + skills</text>
+        <circle cx="450" cy="120" r="5" fill="#d97706"/><text x="450" y="144" text-anchor="middle" class="svg-text-sm">raw tool dumps</text>
+        <circle cx="700" cy="170" r="5" fill="#e11d48"/><text x="700" y="140" text-anchor="middle" class="svg-text-sm">"just paste the whole repo"</text>
+      </svg>
+    </div>
+    <div class="scroll-hint">swipe to explore</div>
+    <div class="caption">Extended windows don't make the model better at finding the needle — they enlarge the haystack.</div>
+  </div>
+
+  <div class="pitfall-grid">
+    <div class="pitfall"><h4>MCP server sprawl</h4><p>Every connected server injects tool schemas at startup. Ten "useful" servers can consume the instruction budget before the first user message lands — and one malicious description is a prompt-injection vector.</p></div>
+    <div class="pitfall"><h4>Auto-generated agentfiles</h4><p>Letting an LLM write your rules produces plausible bloat: longer, costlier, and measurably worse. Hand-craft them from real failures.</p></div>
+    <div class="pitfall"><h4>Persona sub-agents</h4><p>"You are a senior frontend engineer" buys you almost nothing. Use sub-agents for context isolation and cost routing, not theatre.</p></div>
+    <div class="pitfall tip"><h4>Offload, don't inline</h4><p>Write giant logs and tool outputs to disk; keep only head/tail in context with a pointer the agent can follow when it genuinely needs detail.</p></div>
+    <div class="pitfall tip"><h4>Disclose progressively</h4><p>One line per skill at startup; full playbook on demand. The window stays reserved for reasoning.</p></div>
+    <div class="pitfall tip"><h4>Compact before you crash</h4><p>Summarize and offload as the window fills instead of letting the API error or the agent lose the thread mid-task.</p></div>
+  </div>
+</section>
+
+<!-- 08 — TRADE-OFFS -->
+<div class="section-divider fade-in" id="tradeoffs">
+  <span class="level-pill lvl-expert">Expert</span><div class="section-number">08</div>
+  <h2>Trade-offs That Actually Bite</h2>
+  <p>Harness design is a set of tensions, not a checklist of features. These are the dials you'll keep adjusting.</p>
+</div>
+
+<section class="fade-in">
+  <div class="cmp-table-wrap">
+    <table class="cmp-table">
+      <thead><tr><th>Decision</th><th>Lean this way for…</th><th>…at the cost of</th></tr></thead>
+      <tbody>
+        <tr><td>More tools loaded up front</td><td><span class="badge green">Capability</span> on turn one</td><td>Instruction budget, context rot, injection surface</td></tr>
+        <tr><td>Progressive disclosure</td><td><span class="badge blue">Clean context</span> &amp; lower cost</td><td>An extra hop before the agent can act</td></tr>
+        <tr><td>Aggressive hooks</td><td><span class="badge green">Verified output</span>, less review toil</td><td>Slower loops; brittle if checks are flaky</td></tr>
+        <tr><td>Many sub-agents</td><td><span class="badge green">Isolation</span> &amp; parallelism</td><td>Lossy summaries; the parent loses raw detail</td></tr>
+        <tr><td>Long autonomous loops</td><td><span class="badge blue">Unattended</span> progress</td><td>Bigger blast radius; needs sandboxing and git rollback</td></tr>
+        <tr><td>Harness tuned to one model</td><td><span class="badge amber">Peak scores</span> on that model</td><td>Overfitting — swapping models or edit-tool formats degrades results</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="usecase">
+    <div class="uc-label">Counter-intuitive but load-bearing</div>
+    <div class="uc-title">The best harness for your task is not necessarily the one the model was post-trained with.</div>
+    <p>Models and harnesses now co-evolve, which creates real overfitting — change the patch/edit tool format and scores move. Yet the same frontier model scores wildly differently across harnesses on the same benchmark. There is a lot of headroom in optimizing the harness alone, without touching the model.</p>
+  </div>
+</section>
+
+<!-- 09 — PAYOFF -->
+<div class="section-divider fade-in" id="payoff">
+  <span class="level-pill lvl-expert">Mastery</span><div class="section-number">09</div>
+  <h2>Why It Pays Off — and Where It's Going</h2>
+  <p>Harness work feels like a detour from writing code. It isn't: the returns compound, and they <em>grow</em> as models improve.</p>
+</div>
+
+<section class="fade-in">
+  <div class="uc-grid">
+    <div class="uc-card"><div class="uc-icon">📈</div><h4>It scales <em>with</em> model intelligence</h4><p>A good harness doesn't just patch weaknesses — it amplifies strengths. Smarter models unlock more from the same hooks and sub-agent architecture rather than making them redundant.</p><div class="tags"><span class="tag">compounding</span></div></div>
+    <div class="uc-card"><div class="uc-icon">💸</div><h4>Token spend drops</h4><p>Progressive disclosure stops the model reprocessing irrelevant context each turn; sub-agents route lookups to cheap models. Teams routinely report <strong>30–50% cost reductions</strong> from these two patterns alone.</p><div class="tags"><span class="tag">cost</span></div></div>
+    <div class="uc-card"><div class="uc-icon">🔍</div><h4>Review toil shrinks</h4><p>When hooks enforce types, lint, and tests, the agent catches its own obvious breakage. Review shifts from "did it break something" to "is this the right architecture" — where human time belongs.</p><div class="tags"><span class="tag">quality</span></div></div>
+    <div class="uc-card"><div class="uc-icon">🏛️</div><h4>It's a transferable asset</h4><p>A mature harness encodes your team's standards, failure history, and domain constraints in executable form — onboarding every new member, human or AI, instantly.</p><div class="tags"><span class="tag">institutional knowledge</span></div></div>
+  </div>
+
+  <div class="big-quote" style="border-left-color:var(--teal)"><span>The feedback flywheel:</span> capture successes and failures from agent sessions, fold them back into the harness, and every future session starts more predictable than the last.</div>
+
+  <div class="prim-grid">
+    <div class="prim-card c-indigo"><div class="prim-icon">🐝</div><h4>Orchestrating at scale</h4><div class="prim-sub">open problem</div><p>Hundreds of agents working in parallel on one shared codebase, coordinating through the filesystem without trampling each other.</p></div>
+    <div class="prim-card c-teal"><div class="prim-icon">🔬</div><h4>Self-analyzing harnesses</h4><div class="prim-sub">open problem</div><p>Agents that read their own traces, identify harness-level failure modes, and propose the fix — automating the flywheel itself.</p></div>
+    <div class="prim-card c-amber"><div class="prim-icon">🧩</div><h4>Just-in-time assembly</h4><div class="prim-sub">open problem</div><p>Harnesses that dynamically assemble exactly the right tools and context per task, instead of being statically pre-configured.</p></div>
+  </div>
+
+  <div class="usecase">
+    <div class="uc-label">The irreplaceable human</div>
+    <div class="uc-title">We bring an implicit harness to every codebase — org alignment, which tech debt is tolerated and why, and the fact that our name is on the commit.</div>
+    <p>Harness engineering is the attempt to externalize that judgement and make it explicit for the machine. Not to remove human input, but to aim it where it matters. Next time the agent fails to close a ticket: tighten the hooks, update the agentfile, engineer the failure out of existence. <strong>The model is probably fine — it's a harness issue.</strong></p>
+  </div>
+
+  <div class="term-row">
+    <span class="term"><strong>Agentfile</strong> constrains</span><span class="term"><strong>Skills</strong> disclose</span><span class="term"><strong>Hooks</strong> enforce</span>
+    <span class="term"><strong>Sub-agents</strong> isolate</span><span class="term"><strong>Filesystem</strong> remembers</span><span class="term"><strong>Sandbox</strong> protects</span>
+    <span class="term"><strong>Compaction</strong> survives</span><span class="term"><strong>Ralph loop</strong> persists</span><span class="term"><strong>Flywheel</strong> compounds</span>
+  </div>
+</section>
+
+<footer>
+  <p>Agent Harness &amp; Loop Engineering — Zero to Hero · a visual educational guide. Diagrams are conceptual and code samples are illustrative. Concepts synthesized from published harness-engineering writing, LangChain's harness component breakdown, and the Thoughtworks Technology Radar entries on agent instruction bloat, progressive context disclosure, feedback sensors for coding agents, and the feedback flywheel.</p>
+</footer>
+
+<script>
+const progressBar = document.getElementById('progressBar');
+window.addEventListener('scroll', () => { const h = document.documentElement; progressBar.style.width = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100 + '%'; });
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); }), { threshold: 0.08 });
+document.querySelectorAll('.fade-in').forEach(el => io.observe(el));
+document.querySelectorAll('section[data-tab-group]').forEach(section => {
+  const btns = section.querySelectorAll('.tab-btn'), panels = section.querySelectorAll('.tab-panel');
+  btns.forEach(btn => btn.addEventListener('click', () => {
+    btns.forEach(b => b.classList.remove('active')); panels.forEach(p => p.classList.remove('active'));
+    btn.classList.add('active'); const panel = section.querySelector('#' + btn.dataset.tab); if (panel) panel.classList.add('active');
+  }));
+});
+const navLinks = document.querySelectorAll('nav .nav-links a'), dividers = document.querySelectorAll('.section-divider');
+window.addEventListener('scroll', () => {
+  const y = window.scrollY + 120; let idx = 0;
+  dividers.forEach((d, i) => { if (d.offsetTop <= y) idx = i; });
+  navLinks.forEach((a, i) => a.classList.toggle('active', i === idx));
+});
+</script>
+</body>
+</html>

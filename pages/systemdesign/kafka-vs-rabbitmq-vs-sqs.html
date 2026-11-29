@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kafka vs RabbitMQ vs SQS — Messaging Trade-offs | A Visual Guide</title>
+
+<!-- SEO -->
+<meta name="description" content="A visual, system-design trade-off guide comparing Apache Kafka, RabbitMQ, and Amazon SQS. Understand the three fundamental models — distributed log, routed broker, managed queue — with diagrams, use-case flows, strengths, weaknesses, a decision guide, and how to use them together.">
+<meta name="theme-color" content="#4f46e5">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Kafka vs RabbitMQ vs SQS — Messaging Trade-offs">
+<meta property="og:description" content="Distributed log vs routed broker vs managed queue: diagrams, use-case flows, strengths, weaknesses, and a decision guide.">
+
+<!-- Inline SVG favicon -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23ffffff'/%3E%3Crect x='20' y='24' width='18' height='52' rx='4' fill='%234f46e5'/%3E%3Crect x='42' y='24' width='18' height='52' rx='4' fill='%230d9488'/%3E%3Crect x='64' y='24' width='18' height='52' rx='4' fill='%23f59e0b'/%3E%3C/svg%3E">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+
+<!-- ===== NAV ===== -->
+<nav>
+  <div class="brand">
+    <svg viewBox="0 0 100 100" fill="none" aria-hidden="true">
+      <rect x="20" y="24" width="18" height="52" rx="4" fill="#4f46e5"/>
+      <rect x="42" y="24" width="18" height="52" rx="4" fill="#0d9488"/>
+      <rect x="64" y="24" width="18" height="52" rx="4" fill="#f59e0b"/>
+    </svg>
+    <span>Kafka vs RabbitMQ vs SQS</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#models">Three Models</a></li>
+    <li><a href="#kafka">Kafka</a></li>
+    <li><a href="#rabbitmq">RabbitMQ</a></li>
+    <li><a href="#sqs">Amazon SQS</a></li>
+    <li><a href="#decision">Decision Guide</a></li>
+    <li><a href="#together">Using Together</a></li>
+  </ul>
+</nav>
+<div class="progress-bar" id="progressBar"></div>
+
+<!-- ===== HERO ===== -->
+<header class="hero">
+  <div class="eyebrow">Messaging Trade-offs · System Design</div>
+  <h1>Kafka vs RabbitMQ vs SQS<span class="h1-sub">Three messaging systems. Three fundamentally different models.</span></h1>
+  <p class="subtitle">
+    Most confusion comes from treating Kafka, RabbitMQ, and SQS as interchangeable queues.
+    <strong>They are not.</strong> One is a <strong>distributed log</strong>, one is a <strong>routed
+    broker</strong>, and one is a <strong>fully managed queue</strong>. This guide visualizes how each one
+    actually works, where each shines, the trade-offs that matter — and how mature systems use all three
+    together.
+  </p>
+  <div class="cta-row">
+    <a class="cta primary" href="#models">▶ Start with the models</a>
+    <a class="cta ghost" href="#decision">Jump to the decision guide</a>
+    <a class="cta ghost" href="kafka-zero-to-hero.html">↗ Kafka — Zero to Hero</a>
+    <a class="cta ghost" href="microservices-patterns.html">↗ Microservices Patterns</a>
+  </div>
+  <div class="session-info">
+    <div class="session-stat"><div class="number">3</div><div class="label">Messaging Systems</div></div>
+    <div class="session-stat"><div class="number">6</div><div class="label">Visual Diagrams</div></div>
+    <div class="session-stat"><div class="number">6</div><div class="label">Comparison Axes</div></div>
+    <div class="session-stat"><div class="number">1</div><div class="label">Combined Architecture</div></div>
+  </div>
+</header>
+
+<!-- ============================================================
+     SECTION 01 — THREE DIFFERENT MODELS
+============================================================ -->
+<div class="section-divider fade-in" id="models">
+  <span class="level-pill lvl-guide">Foundations</span>
+  <div class="section-number">01</div>
+  <h2>Three Different Models</h2>
+  <p>Before comparing them, understand what each system fundamentally <em>is</em>. Get the mental model
+  right and every trade-off downstream becomes obvious.</p>
+</div>
+
+<section class="fade-in">
+  <p class="lead">
+    <strong>Kafka</strong> stores messages in an <strong>append-only log</strong>. Consumers track their
+    position with offsets, and messages remain available until the retention period expires — so multiple
+    consumers can read the same data independently and replay old messages when needed.
+  </p>
+  <p class="lead">
+    <strong>RabbitMQ</strong> works like a traditional broker. Producers send to <strong>exchanges</strong>,
+    exchanges route to <strong>queues</strong>, and consumers receive from those queues. Once a consumer
+    acknowledges a message, RabbitMQ removes it.
+  </p>
+  <p class="lead">
+    <strong>SQS</strong> is the simplest. You send messages to a queue, consumers poll the queue, and
+    <strong>AWS manages the infrastructure</strong> behind it.
+  </p>
+
+  <div class="prim-grid">
+    <div class="prim-card c-indigo">
+      <div class="prim-num">01</div>
+      <div class="prim-icon">🪵</div>
+      <h4>Apache Kafka</h4>
+      <div class="prim-sub">Distributed append-only log</div>
+      <p>Messages are appended to ordered, immutable logs and <strong>retained</strong>. Consumers read by
+      offset and can rewind. Built for high-throughput event streams that many teams consume.</p>
+    </div>
+    <div class="prim-card c-amber">
+      <div class="prim-num">02</div>
+      <div class="prim-icon">🐰</div>
+      <h4>RabbitMQ</h4>
+      <div class="prim-sub">Flexible routing broker</div>
+      <p>Producers publish to exchanges that route to queues via <strong>bindings</strong>. Push-based
+      delivery with per-message ack. Built to get each message to the right worker quickly.</p>
+    </div>
+    <div class="prim-card c-teal">
+      <div class="prim-num">03</div>
+      <div class="prim-icon">☁️</div>
+      <h4>Amazon SQS</h4>
+      <div class="prim-sub">Fully managed queue</div>
+      <p>Create a queue, send, poll, delete — AWS handles durability, scaling, and availability. Almost
+      <strong>zero operational work</strong>, deep AWS integration, pay-per-request.</p>
+    </div>
+  </div>
+
+  <div class="diagram-card wide">
+    <h4>The Three Models Side by Side</h4>
+    <div class="diagram-scroll">
+      <svg viewBox="0 0 900 380" role="img" aria-label="Kafka log vs RabbitMQ broker vs SQS managed queue">
+        <defs>
+          <marker id="ah1" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#94a3b8"/></marker>
+          <marker id="ah1b" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#4f46e5"/></marker>
+          <marker id="ah1a" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#d97706"/></marker>
+          <marker id="ah1t" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#0d9488"/></marker>
+        </defs>
+
+        <!-- dividers -->
+        <line x1="300" y1="20" x2="300" y2="360" stroke="#e2e8f0" stroke-width="1.5" stroke-dasharray="4 5"/>
+        <line x1="600" y1="20" x2="600" y2="360" stroke="#e2e8f0" stroke-width="1.5" stroke-dasharray="4 5"/>
+
+        <!-- ===== KAFKA ===== -->
+        <text x="150" y="34" text-anchor="middle" class="svg-title" fill="#4f46e5">KAFKA · APPEND-ONLY LOG</text>
+        <rect x="105" y="52" width="90" height="30" rx="7" fill="#eef2ff" stroke="#4f46e5"/>
+        <text x="150" y="72" text-anchor="middle" class="svg-text" fill="#4f46e5">Producer</text>
+        <path class="svg-edge-active" marker-end="url(#ah1b)" d="M150 82 L150 116"/>
+        <!-- log cells -->
+        <g>
+          <rect x="34" y="120" width="46" height="36" rx="5" fill="#fff" stroke="#4f46e5" stroke-width="1.5"/>
+          <rect x="80" y="120" width="46" height="36" rx="5" fill="#fff" stroke="#4f46e5" stroke-width="1.5"/>
+          <rect x="126" y="120" width="46" height="36" rx="5" fill="#fff" stroke="#4f46e5" stroke-width="1.5"/>
+          <rect x="172" y="120" width="46" height="36" rx="5" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.5"/>
+          <rect x="218" y="120" width="46" height="36" rx="5" fill="#fff" stroke="#cbd5e1" stroke-dasharray="3 3"/>
+          <text x="57" y="143" text-anchor="middle" class="svg-text-sm">0</text>
+          <text x="103" y="143" text-anchor="middle" class="svg-text-sm">1</text>
+          <text x="149" y="143" text-anchor="middle" class="svg-text-sm">2</text>
+          <text x="195" y="143" text-anchor="middle" class="svg-text-sm">3</text>
+          <text x="241" y="143" text-anchor="middle" class="svg-text-sm" fill="#cbd5e1">…</text>
+        </g>
+        <text x="150" y="177" text-anchor="middle" class="svg-text-sm">offsets · immutable · retained</text>
+        <!-- consumers reading at different offsets -->
+        <rect x="30" y="250" width="100" height="30" rx="7" fill="#f0fdfa" stroke="#0d9488"/>
+        <text x="80" y="270" text-anchor="middle" class="svg-text" fill="#0d9488">Consumer A</text>
+        <rect x="168" y="250" width="100" height="30" rx="7" fill="#f0fdfa" stroke="#0d9488"/>
+        <text x="218" y="270" text-anchor="middle" class="svg-text" fill="#0d9488">Consumer B</text>
+        <path class="svg-edge-teal" marker-end="url(#ah1t)" d="M80 250 L100 160"/>
+        <path class="svg-edge-teal" marker-end="url(#ah1t)" d="M218 250 L196 160"/>
+        <text x="150" y="312" text-anchor="middle" class="svg-text-sm">independent offsets → replay</text>
+        <text x="150" y="332" text-anchor="middle" class="svg-text-sm" fill="#16a34a">✓ nothing deleted on read</text>
+
+        <!-- ===== RABBITMQ ===== -->
+        <text x="450" y="34" text-anchor="middle" class="svg-title" fill="#d97706">RABBITMQ · ROUTED BROKER</text>
+        <rect x="405" y="52" width="90" height="30" rx="7" fill="#fff7ed" stroke="#d97706"/>
+        <text x="450" y="72" text-anchor="middle" class="svg-text" fill="#d97706">Producer</text>
+        <path class="svg-edge-amber" marker-end="url(#ah1a)" d="M450 82 L450 108"/>
+        <!-- exchange diamond -->
+        <path d="M450 110 L492 145 L450 180 L408 145 Z" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+        <text x="450" y="149" text-anchor="middle" class="svg-text" fill="#d97706">Exchange</text>
+        <!-- queues -->
+        <rect x="330" y="215" width="102" height="30" rx="7" fill="#fff" stroke="#d97706"/>
+        <text x="381" y="235" text-anchor="middle" class="svg-text-sm" fill="#b45309">queue.orders</text>
+        <rect x="470" y="215" width="102" height="30" rx="7" fill="#fff" stroke="#d97706"/>
+        <text x="521" y="235" text-anchor="middle" class="svg-text-sm" fill="#b45309">queue.email</text>
+        <path class="svg-edge-amber" marker-end="url(#ah1a)" d="M425 165 L390 213"/>
+        <path class="svg-edge-amber" marker-end="url(#ah1a)" d="M475 165 L512 213"/>
+        <!-- consumers -->
+        <rect x="330" y="290" width="102" height="28" rx="7" fill="#f8fafc" stroke="#cbd5e1"/>
+        <text x="381" y="309" text-anchor="middle" class="svg-text-sm">Worker 1</text>
+        <rect x="470" y="290" width="102" height="28" rx="7" fill="#f8fafc" stroke="#cbd5e1"/>
+        <text x="521" y="309" text-anchor="middle" class="svg-text-sm">Worker 2</text>
+        <path class="svg-edge" marker-end="url(#ah1)" d="M381 245 L381 288"/>
+        <path class="svg-edge" marker-end="url(#ah1)" d="M521 245 L521 288"/>
+        <text x="450" y="342" text-anchor="middle" class="svg-text-sm" fill="#e11d48">✗ ack ⇒ message deleted</text>
+
+        <!-- ===== SQS ===== -->
+        <text x="750" y="34" text-anchor="middle" class="svg-title" fill="#0d9488">SQS · MANAGED QUEUE</text>
+        <rect x="705" y="52" width="90" height="30" rx="7" fill="#f0fdfa" stroke="#0d9488"/>
+        <text x="750" y="72" text-anchor="middle" class="svg-text" fill="#0d9488">Producer</text>
+        <path class="svg-edge-teal" marker-end="url(#ah1t)" d="M750 82 L750 112"/>
+        <!-- AWS cloud wrapper -->
+        <rect x="640" y="115" width="220" height="150" rx="14" fill="#ecfeff" stroke="#0d9488" stroke-dasharray="5 4" opacity="0.6"/>
+        <text x="850" y="133" text-anchor="end" class="svg-text-sm" fill="#0d9488">AWS-managed</text>
+        <!-- queue -->
+        <rect x="675" y="140" width="150" height="34" rx="8" fill="#fff" stroke="#0d9488" stroke-width="1.6"/>
+        <text x="750" y="162" text-anchor="middle" class="svg-text" fill="#0d9488">SQS Queue</text>
+        <text x="750" y="196" text-anchor="middle" class="svg-text-sm">visibility timeout hides msg</text>
+        <path class="svg-edge-teal" marker-end="url(#ah1t)" d="M750 208 L750 232"/>
+        <rect x="690" y="234" width="120" height="28" rx="7" fill="#f8fafc" stroke="#cbd5e1"/>
+        <text x="750" y="253" text-anchor="middle" class="svg-text-sm">Consumer (poll)</text>
+        <!-- DLQ -->
+        <rect x="700" y="292" width="100" height="26" rx="6" fill="#fff1f3" stroke="#e11d48" stroke-dasharray="3 3"/>
+        <text x="750" y="309" text-anchor="middle" class="svg-text-sm" fill="#e11d48">Dead-letter queue</text>
+        <path class="svg-edge" marker-end="url(#ah1)" d="M750 262 L750 290" stroke="#e11d48" stroke-dasharray="3 3"/>
+        <text x="750" y="342" text-anchor="middle" class="svg-text-sm" fill="#16a34a">✓ zero infra to run</text>
+      </svg>
+    </div>
+    <div class="caption">Same job — move a message — three very different mechanics underneath.</div>
+    <div class="scroll-hint">swipe to explore</div>
+  </div>
+
+  <h3>How they differ across dimensions</h3>
+  <div class="cmp-table-wrap">
+    <table class="cmp-table">
+      <thead>
+        <tr>
+          <th>Dimension</th>
+          <th class="k">Apache Kafka</th>
+          <th class="r">RabbitMQ</th>
+          <th class="s">Amazon SQS</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Core model</td>
+          <td>Distributed append-only log</td>
+          <td>Exchange → queue broker</td>
+          <td>Managed poll-based queue</td>
+        </tr>
+        <tr>
+          <td>Retention / replay</td>
+          <td><span class="badge green">Retained · replayable</span></td>
+          <td><span class="badge red">Deleted on ack</span></td>
+          <td><span class="badge amber">≤ 14 days · no replay</span></td>
+        </tr>
+        <tr>
+          <td>Delivery style</td>
+          <td>Pull by offset</td>
+          <td>Push + ack</td>
+          <td>Poll + visibility timeout</td>
+        </tr>
+        <tr>
+          <td>Ordering</td>
+          <td>Per partition</td>
+          <td>Per queue (best-effort)</td>
+          <td>FIFO queue only</td>
+        </tr>
+        <tr>
+          <td>Routing logic</td>
+          <td><span class="badge red">None (consumer filters)</span></td>
+          <td><span class="badge green">Rich (direct/topic/fanout/headers)</span></td>
+          <td><span class="badge amber">None (pair with SNS)</span></td>
+        </tr>
+        <tr>
+          <td>Throughput</td>
+          <td><span class="badge green">Very high (millions/s)</span></td>
+          <td><span class="badge amber">Tens of thousands/s/node</span></td>
+          <td><span class="badge blue">High · auto-scaling</span></td>
+        </tr>
+        <tr>
+          <td>Ops burden</td>
+          <td><span class="badge red">Heavy (self-run)</span></td>
+          <td><span class="badge amber">Moderate</span></td>
+          <td><span class="badge green">Near zero (managed)</span></td>
+        </tr>
+        <tr>
+          <td>Best for</td>
+          <td>Event streams, replay, analytics</td>
+          <td>Task routing, priority, low latency</td>
+          <td>AWS-native async work</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="big-quote">
+    They are <span>not interchangeable queues</span>. Kafka is a stream you replay, RabbitMQ is a router
+    that hands work to the right worker, and SQS is a queue AWS runs for you.
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 02 — APACHE KAFKA
+============================================================ -->
+<div class="section-divider fade-in" id="kafka">
+  <span class="level-pill lvl-kafka">Distributed Log</span>
+  <div class="section-number">02</div>
+  <h2>Apache Kafka — The Distributed Log</h2>
+  <p>Born at LinkedIn to move page views, clicks, and searches at massive scale, Kafka modeled messaging
+  as a distributed, immutable, append-only log.</p>
+</div>
+
+<section class="fade-in">
+  <p class="lead">
+    The core idea is simple: messages are <strong>appended to ordered, immutable logs</strong>. Each topic
+    is split into <strong>partitions</strong> spread across brokers for parallelism and fault tolerance. A
+    <strong>partition key</strong> decides where a message lands, keeping related messages ordered.
+  </p>
+  <p class="lead">
+    Consumers read by <strong>offset</strong>. Kafka does <em>not</em> delete a message when it is read —
+    messages stay until the retention period expires, which is what makes <strong>replay</strong> possible.
+    Within one <strong>consumer group</strong>, each partition is assigned to exactly one consumer; a second
+    group gets its own independent view of the same stream.
+  </p>
+
+  <div class="diagram-card wide">
+    <h4>Kafka Flow — Partitions, Offsets &amp; Consumer Groups</h4>
+    <div class="diagram-scroll">
+      <svg viewBox="0 0 900 400" role="img" aria-label="Kafka producer to partitioned topic to independent consumer groups">
+        <defs>
+          <marker id="ka" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#4f46e5"/></marker>
+          <marker id="kt" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#0d9488"/></marker>
+          <marker id="kg" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#94a3b8"/></marker>
+        </defs>
+        <!-- producer -->
+        <rect x="30" y="150" width="110" height="60" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.6"/>
+        <text x="85" y="176" text-anchor="middle" class="svg-text" fill="#4f46e5">Producer</text>
+        <text x="85" y="196" text-anchor="middle" class="svg-text-sm">key → partition</text>
+        <!-- topic label -->
+        <text x="430" y="40" text-anchor="middle" class="svg-title" fill="#4f46e5">TOPIC: orders (3 partitions)</text>
+        <!-- partitions -->
+        <g>
+          <!-- P0 -->
+          <text x="185" y="80" class="svg-text-sm">P0</text>
+          <rect x="185" y="88" width="42" height="30" rx="4" fill="#fff" stroke="#4f46e5"/>
+          <rect x="227" y="88" width="42" height="30" rx="4" fill="#fff" stroke="#4f46e5"/>
+          <rect x="269" y="88" width="42" height="30" rx="4" fill="#eef2ff" stroke="#4f46e5"/>
+          <rect x="311" y="88" width="42" height="30" rx="4" fill="#fff" stroke="#cbd5e1" stroke-dasharray="3 3"/>
+          <!-- P1 -->
+          <text x="185" y="150" class="svg-text-sm">P1</text>
+          <rect x="185" y="158" width="42" height="30" rx="4" fill="#fff" stroke="#4f46e5"/>
+          <rect x="227" y="158" width="42" height="30" rx="4" fill="#eef2ff" stroke="#4f46e5"/>
+          <rect x="269" y="158" width="42" height="30" rx="4" fill="#fff" stroke="#cbd5e1" stroke-dasharray="3 3"/>
+          <!-- P2 -->
+          <text x="185" y="220" class="svg-text-sm">P2</text>
+          <rect x="185" y="228" width="42" height="30" rx="4" fill="#fff" stroke="#4f46e5"/>
+          <rect x="227" y="228" width="42" height="30" rx="4" fill="#fff" stroke="#4f46e5"/>
+          <rect x="269" y="228" width="42" height="30" rx="4" fill="#eef2ff" stroke="#4f46e5"/>
+          <rect x="311" y="228" width="42" height="30" rx="4" fill="#fff" stroke="#cbd5e1" stroke-dasharray="3 3"/>
+        </g>
+        <text x="270" y="285" text-anchor="middle" class="svg-text-sm">offsets grow → (retained, replayable)</text>
+        <path class="svg-edge-active" marker-end="url(#ka)" d="M140 172 L182 103"/>
+        <path class="svg-edge-active" marker-end="url(#ka)" d="M140 180 L182 173"/>
+        <path class="svg-edge-active" marker-end="url(#ka)" d="M140 188 L182 243"/>
+        <!-- consumer group A -->
+        <rect x="470" y="60" width="400" height="130" rx="12" fill="#f0fdfa" stroke="#0d9488" stroke-dasharray="5 4" opacity="0.55"/>
+        <text x="490" y="82" class="svg-text-sm" fill="#0d9488">Consumer Group A — order service</text>
+        <rect x="500" y="95" width="150" height="34" rx="8" fill="#fff" stroke="#0d9488"/>
+        <text x="575" y="117" text-anchor="middle" class="svg-text-sm" fill="#0d9488">consumer 1 · P0,P1</text>
+        <rect x="690" y="95" width="150" height="34" rx="8" fill="#fff" stroke="#0d9488"/>
+        <text x="765" y="117" text-anchor="middle" class="svg-text-sm" fill="#0d9488">consumer 2 · P2</text>
+        <text x="490" y="160" class="svg-text-sm">each partition → exactly one consumer in the group</text>
+        <!-- consumer group B -->
+        <rect x="470" y="240" width="400" height="110" rx="12" fill="#eef2ff" stroke="#4f46e5" stroke-dasharray="5 4" opacity="0.5"/>
+        <text x="490" y="262" class="svg-text-sm" fill="#4f46e5">Consumer Group B — analytics (independent offsets)</text>
+        <rect x="500" y="275" width="340" height="34" rx="8" fill="#fff" stroke="#4f46e5"/>
+        <text x="670" y="297" text-anchor="middle" class="svg-text-sm" fill="#4f46e5">reads the SAME stream from its own position</text>
+        <path class="svg-edge-teal" marker-end="url(#kt)" d="M355 150 L498 112"/>
+        <path class="svg-edge-active" marker-end="url(#ka)" d="M355 180 L498 292"/>
+      </svg>
+    </div>
+    <div class="caption">One event feed powers analytics, billing, search, and fraud — all at once, all replayable.</div>
+    <div class="scroll-hint">swipe to explore</div>
+  </div>
+
+  <div class="cmp-grid">
+    <div class="cmp-card good">
+      <h4><span class="icon">💪</span>Strengths</h4>
+      <ul>
+        <li>Very <strong>high throughput</strong> on commodity hardware (sequential I/O, batching, compression)</li>
+        <li>Messages are <strong>retained</strong> — consumers can replay history</li>
+        <li><strong>Multiple independent consumer groups</strong> read the same data</li>
+        <li>Mature stream-processing ecosystem — <strong>Kafka Streams, ksqlDB, Connect</strong></li>
+      </ul>
+    </div>
+    <div class="cmp-card bad">
+      <h4><span class="icon">⚠️</span>Weaknesses</h4>
+      <ul>
+        <li>Operationally heavy to self-run (brokers, partitions, <strong>rebalancing</strong>, ZooKeeper/KRaft)</li>
+        <li><strong>No per-message routing</strong> — consumers filter on their own</li>
+        <li>No native <strong>priority queues</strong> or per-message delay</li>
+        <li><strong>Overkill</strong> for simple task queues</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="usecase">
+    <div class="uc-label">Choose Kafka when</div>
+    <div class="uc-title">You need replay, event sourcing, very high throughput, real-time stream processing, or many teams consuming the same feed independently.</div>
+    <p>Kafka is best when events become a <strong>long-lived stream of data</strong>, not just temporary
+    work items to be consumed once and discarded.</p>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 03 — RABBITMQ
+============================================================ -->
+<div class="section-divider fade-in" id="rabbitmq">
+  <span class="level-pill lvl-rabbit">Flexible Broker</span>
+  <div class="section-number">03</div>
+  <h2>RabbitMQ — The Flexible Broker</h2>
+  <p>A traditional message broker built around routing and reliable delivery. Where Kafka stores streams,
+  RabbitMQ gets <em>each message to the right consumer</em> quickly.</p>
+</div>
+
+<section class="fade-in">
+  <p class="lead">
+    Producers usually don't publish directly to queues — they publish to an <strong>exchange</strong>. The
+    exchange routes each message to one or more queues using rules called <strong>bindings</strong>. That
+    routing model is RabbitMQ's biggest strength: routing lives in the broker instead of being hardcoded in
+    every producer and consumer.
+  </p>
+  <p class="lead">
+    Delivery is <strong>push-based</strong> with per-message <strong>ack</strong>. Once RabbitMQ receives
+    the ack, it removes the message. If the consumer crashes before acking, the message can be
+    <strong>requeued</strong> and redelivered.
+  </p>
+
+  <div class="term-row">
+    <span class="term"><strong>Direct</strong> — exact routing-key match</span>
+    <span class="term"><strong>Topic</strong> — pattern, e.g. <code>order.*</code></span>
+    <span class="term"><strong>Fanout</strong> — broadcast to all bound queues</span>
+    <span class="term"><strong>Headers</strong> — route on message headers</span>
+  </div>
+
+  <div class="diagram-card wide">
+    <h4>RabbitMQ Flow — Exchange Types &amp; Routing</h4>
+    <div class="diagram-scroll">
+      <svg viewBox="0 0 900 400" role="img" aria-label="RabbitMQ producer publishes to exchanges which route to queues by binding">
+        <defs>
+          <marker id="ra" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#d97706"/></marker>
+          <marker id="rg" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#94a3b8"/></marker>
+        </defs>
+        <!-- producer -->
+        <rect x="30" y="170" width="110" height="60" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+        <text x="85" y="196" text-anchor="middle" class="svg-text" fill="#d97706">Producer</text>
+        <text x="85" y="216" text-anchor="middle" class="svg-text-sm">routing key: order.paid</text>
+
+        <!-- exchange -->
+        <path d="M255 200 L315 155 L375 200 L315 245 Z" fill="#fff7ed" stroke="#d97706" stroke-width="1.8" class="svg-pulse"/>
+        <text x="315" y="196" text-anchor="middle" class="svg-text" fill="#b45309">Topic</text>
+        <text x="315" y="214" text-anchor="middle" class="svg-text-sm" fill="#b45309">Exchange</text>
+        <path class="svg-edge-amber" marker-end="url(#ra)" d="M140 200 L252 200"/>
+        <text x="196" y="190" text-anchor="middle" class="svg-text-sm">publish</text>
+
+        <!-- bindings + queues -->
+        <text x="470" y="60" text-anchor="middle" class="svg-text-sm">binding: order.*</text>
+        <rect x="470" y="70" width="150" height="34" rx="8" fill="#fff" stroke="#d97706"/>
+        <text x="545" y="92" text-anchor="middle" class="svg-text-sm" fill="#b45309">queue.orders</text>
+
+        <text x="470" y="150" text-anchor="middle" class="svg-text-sm">binding: order.paid</text>
+        <rect x="470" y="160" width="150" height="34" rx="8" fill="#fff" stroke="#d97706"/>
+        <text x="545" y="182" text-anchor="middle" class="svg-text-sm" fill="#b45309">queue.billing</text>
+
+        <text x="470" y="240" text-anchor="middle" class="svg-text-sm">binding: order.#</text>
+        <rect x="470" y="250" width="150" height="34" rx="8" fill="#fff" stroke="#d97706"/>
+        <text x="545" y="272" text-anchor="middle" class="svg-text-sm" fill="#b45309">queue.audit</text>
+
+        <path class="svg-edge-amber" marker-end="url(#ra)" d="M360 178 L468 90"/>
+        <path class="svg-edge-amber" marker-end="url(#ra)" d="M375 200 L468 178"/>
+        <path class="svg-edge-amber" marker-end="url(#ra)" d="M360 222 L468 262"/>
+
+        <!-- consumers push+ack -->
+        <rect x="700" y="70" width="150" height="34" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+        <text x="775" y="92" text-anchor="middle" class="svg-text-sm">Order worker</text>
+        <rect x="700" y="160" width="150" height="34" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+        <text x="775" y="182" text-anchor="middle" class="svg-text-sm">Billing worker</text>
+        <rect x="700" y="250" width="150" height="34" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+        <text x="775" y="272" text-anchor="middle" class="svg-text-sm">Audit worker</text>
+
+        <path class="svg-edge" marker-end="url(#rg)" d="M620 87 L698 87"/>
+        <path class="svg-edge" marker-end="url(#rg)" d="M620 177 L698 177"/>
+        <path class="svg-edge" marker-end="url(#rg)" d="M620 267 L698 267"/>
+        <text x="660" y="78" text-anchor="middle" class="svg-text-sm" fill="#0d9488">push</text>
+
+        <!-- ack back -->
+        <path class="svg-edge" marker-end="url(#rg)" d="M775 194 C 775 320, 545 320, 545 288" stroke-dasharray="4 4"/>
+        <text x="640" y="335" text-anchor="middle" class="svg-text-sm" fill="#16a34a">✓ ack ⇒ RabbitMQ deletes the message · crash before ack ⇒ requeue</text>
+      </svg>
+    </div>
+    <div class="caption">Routing rules live in the broker — one publish fans out to orders, billing, and audit by binding.</div>
+    <div class="scroll-hint">swipe to explore</div>
+  </div>
+
+  <div class="cmp-grid">
+    <div class="cmp-card good">
+      <h4><span class="icon">💪</span>Strengths</h4>
+      <ul>
+        <li><strong>Flexible routing</strong> through exchange types (direct, topic, fanout, headers)</li>
+        <li><strong>Low per-message latency</strong> from push-based delivery</li>
+        <li>Native <strong>priority queues, per-message TTL, delayed delivery</strong> (via plugin)</li>
+        <li>Multiple protocols (<strong>AMQP, MQTT, STOMP</strong>) and a built-in management UI</li>
+      </ul>
+    </div>
+    <div class="cmp-card bad">
+      <h4><span class="icon">⚠️</span>Weaknesses</h4>
+      <ul>
+        <li><strong>Lower throughput</strong> than Kafka — typically tens of thousands msg/s per node</li>
+        <li><strong>No replay</strong> — once a message is acked, it's gone</li>
+        <li>Throughput drops when queues grow <strong>very deep</strong> (tuned for near-empty queues)</li>
+        <li>Clustering and mirrored/quorum queues add <strong>operational complexity</strong></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="usecase amber">
+    <div class="uc-label">Choose RabbitMQ when</div>
+    <div class="uc-title">You need flexible routing, priority queues, request-reply, per-message delays, or low latency for individual messages.</div>
+    <p>A strong fit when the main problem is getting <strong>each message to the right worker</strong>
+    quickly and reliably — not storing a long history.</p>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 04 — AMAZON SQS
+============================================================ -->
+<div class="section-divider fade-in" id="sqs">
+  <span class="level-pill lvl-sqs">Managed Queue</span>
+  <div class="section-number">04</div>
+  <h2>Amazon SQS — The Managed Queue</h2>
+  <p>The simplest of the three. It gives up Kafka's replay and RabbitMQ's routing in exchange for one big
+  benefit: <em>almost no operational work</em>.</p>
+</div>
+
+<section class="fade-in">
+  <p class="lead">
+    No brokers to provision, no clusters to size, no replication settings. You <strong>create a queue,
+    send messages, and AWS handles the infrastructure</strong>. Producers send; consumers poll; AWS manages
+    durability, scaling, and availability.
+  </p>
+  <p class="lead">
+    The key concept is the <strong>visibility timeout</strong>. When a consumer receives a message, SQS
+    doesn't delete it — it <strong>hides</strong> the message from others for a configured period. The
+    consumer processes it, then explicitly <strong>deletes</strong> it. If the consumer crashes first, the
+    timeout expires and the message reappears for another consumer. After N failed attempts, it moves to a
+    <strong>dead-letter queue</strong>.
+  </p>
+
+  <div class="diagram-card wide">
+    <h4>SQS Flow — Visibility Timeout &amp; Dead-Letter Queue</h4>
+    <div class="diagram-scroll">
+      <svg viewBox="0 0 900 380" role="img" aria-label="SQS producer sends to a managed queue, consumer polls under a visibility timeout, failures go to a dead-letter queue">
+        <defs>
+          <marker id="sa" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#0d9488"/></marker>
+          <marker id="sg" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#94a3b8"/></marker>
+          <marker id="sr" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#e11d48"/></marker>
+        </defs>
+        <!-- producer -->
+        <rect x="30" y="150" width="110" height="60" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.6"/>
+        <text x="85" y="184" text-anchor="middle" class="svg-text" fill="#0d9488">Producer</text>
+
+        <!-- AWS managed boundary -->
+        <rect x="200" y="60" width="480" height="240" rx="16" fill="#ecfeff" stroke="#0d9488" stroke-dasharray="6 5" opacity="0.5"/>
+        <text x="660" y="82" text-anchor="end" class="svg-text-sm" fill="#0d9488">☁ AWS-managed · auto-scaling · durable</text>
+
+        <!-- queue -->
+        <rect x="245" y="150" width="170" height="60" rx="12" fill="#fff" stroke="#0d9488" stroke-width="1.8"/>
+        <text x="330" y="176" text-anchor="middle" class="svg-text" fill="#0d9488">SQS Queue</text>
+        <text x="330" y="196" text-anchor="middle" class="svg-text-sm">Standard / FIFO</text>
+        <path class="svg-edge-teal" marker-end="url(#sa)" d="M140 180 L243 180"/>
+        <text x="192" y="170" text-anchor="middle" class="svg-text-sm">send</text>
+
+        <!-- consumer -->
+        <rect x="500" y="150" width="150" height="60" rx="12" fill="#fff" stroke="#0d9488"/>
+        <text x="575" y="176" text-anchor="middle" class="svg-text" fill="#0d9488">Consumer</text>
+        <text x="575" y="196" text-anchor="middle" class="svg-text-sm">poll → process</text>
+        <path class="svg-edge-teal" marker-end="url(#sa)" d="M415 172 L498 172"/>
+        <text x="457" y="162" text-anchor="middle" class="svg-text-sm">receive</text>
+
+        <!-- visibility timeout note -->
+        <rect x="245" y="235" width="405" height="42" rx="8" fill="#fff7ed" stroke="#d97706" stroke-dasharray="4 3"/>
+        <text x="447" y="255" text-anchor="middle" class="svg-text-sm" fill="#b45309">⏱ visibility timeout: message hidden from other consumers while in flight</text>
+        <text x="447" y="270" text-anchor="middle" class="svg-text-sm" fill="#16a34a">✓ delete on success · ✗ crash ⇒ timeout expires ⇒ message reappears</text>
+
+        <!-- ack delete loop -->
+        <path class="svg-edge" marker-end="url(#sg)" d="M575 150 C 575 120, 415 120, 380 148" stroke-dasharray="4 4"/>
+        <text x="480" y="118" text-anchor="middle" class="svg-text-sm" fill="#16a34a">delete after success</text>
+
+        <!-- DLQ -->
+        <rect x="720" y="150" width="150" height="60" rx="12" fill="#fff1f3" stroke="#e11d48"/>
+        <text x="795" y="176" text-anchor="middle" class="svg-text" fill="#e11d48">Dead-letter</text>
+        <text x="795" y="196" text-anchor="middle" class="svg-text-sm" fill="#e11d48">after N retries</text>
+        <path class="svg-edge" marker-end="url(#sr)" d="M650 180 L718 180" stroke="#e11d48" stroke-dasharray="4 3"/>
+
+        <!-- queue types -->
+        <text x="330" y="330" text-anchor="middle" class="svg-text-sm"><tspan fill="#0284c7" font-weight="700">Standard:</tspan> high throughput · at-least-once · best-effort order</text>
+        <text x="330" y="350" text-anchor="middle" class="svg-text-sm"><tspan fill="#7c3aed" font-weight="700">FIFO:</tspan> ordered per group · dedup · lower throughput</text>
+      </svg>
+    </div>
+    <div class="caption">SQS trades replay and routing for a queue AWS runs, scales, and heals for you.</div>
+    <div class="scroll-hint">swipe to explore</div>
+  </div>
+
+  <div class="cmp-grid">
+    <div class="cmp-card good">
+      <h4><span class="icon">💪</span>Strengths</h4>
+      <ul>
+        <li><strong>No infrastructure</strong> to manage — AWS runs it for you</li>
+        <li>Scales <strong>automatically</strong> and absorbs traffic spikes</li>
+        <li>Deep AWS integration — <strong>Lambda, SNS, S3, CloudWatch</strong></li>
+        <li><strong>Pay-per-request</strong> pricing with no idle cost</li>
+      </ul>
+    </div>
+    <div class="cmp-card bad">
+      <h4><span class="icon">⚠️</span>Weaknesses</h4>
+      <ul>
+        <li><strong>AWS-only</strong> — no portability to other clouds or on-prem</li>
+        <li>No replay and a <strong>14-day maximum retention</strong></li>
+        <li>No built-in routing — pair with <strong>SNS</strong> for fan-out</li>
+        <li><strong>256 KB</strong> message limit; FIFO throughput is capped</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="usecase teal">
+    <div class="uc-label">Choose SQS when</div>
+    <div class="uc-title">You are on AWS and want a reliable queue with almost no operational overhead.</div>
+    <p>Ideal for <strong>serverless workflows, bursty background jobs, and simple asynchronous
+    processing</strong> where you don't need replay or advanced routing.</p>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 05 — DECISION GUIDE
+============================================================ -->
+<div class="section-divider fade-in" id="decision">
+  <span class="level-pill lvl-guide">Decision Guide</span>
+  <div class="section-number">05</div>
+  <h2>Choosing the Right One</h2>
+  <p>Ask what the messages actually <em>are</em>: a durable stream of events, work that must reach a
+  specific worker, or async tasks on AWS you'd rather not operate.</p>
+</div>
+
+<section class="fade-in">
+  <div class="diagram-card wide">
+    <h4>Decision Flow — Which System Fits?</h4>
+    <div class="diagram-scroll">
+      <svg viewBox="0 0 900 360" role="img" aria-label="Decision tree choosing between Kafka, RabbitMQ, and SQS">
+        <defs>
+          <marker id="da" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#94a3b8"/></marker>
+        </defs>
+        <!-- Q1 -->
+        <rect x="30" y="150" width="170" height="66" rx="12" fill="#fff" stroke="#4f46e5" stroke-width="1.6"/>
+        <text x="115" y="178" text-anchor="middle" class="svg-text">Need replay / history</text>
+        <text x="115" y="196" text-anchor="middle" class="svg-text-sm">or many consumers?</text>
+
+        <!-- Kafka -->
+        <rect x="290" y="40" width="180" height="70" rx="12" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.8"/>
+        <text x="380" y="70" text-anchor="middle" class="svg-text" fill="#4f46e5">🪵 Apache Kafka</text>
+        <text x="380" y="90" text-anchor="middle" class="svg-text-sm">streams · replay · scale</text>
+        <path class="svg-edge" marker-end="url(#da)" d="M200 168 C 250 130, 260 100, 288 88"/>
+        <text x="250" y="118" text-anchor="middle" class="svg-text-sm" fill="#16a34a">YES</text>
+
+        <!-- Q2 -->
+        <rect x="290" y="150" width="180" height="66" rx="12" fill="#fff" stroke="#d97706" stroke-width="1.6"/>
+        <text x="380" y="178" text-anchor="middle" class="svg-text">Need routing / priority</text>
+        <text x="380" y="196" text-anchor="middle" class="svg-text-sm">/ low latency?</text>
+        <path class="svg-edge" marker-end="url(#da)" d="M200 190 L288 186"/>
+        <text x="244" y="178" text-anchor="middle" class="svg-text-sm" fill="#e11d48">NO ↓</text>
+
+        <!-- RabbitMQ -->
+        <rect x="560" y="120" width="180" height="70" rx="12" fill="#fff7ed" stroke="#d97706" stroke-width="1.8"/>
+        <text x="650" y="150" text-anchor="middle" class="svg-text" fill="#d97706">🐰 RabbitMQ</text>
+        <text x="650" y="170" text-anchor="middle" class="svg-text-sm">route to the right worker</text>
+        <path class="svg-edge" marker-end="url(#da)" d="M470 176 L558 162"/>
+        <text x="516" y="152" text-anchor="middle" class="svg-text-sm" fill="#16a34a">YES</text>
+
+        <!-- Q3 -->
+        <rect x="290" y="256" width="180" height="62" rx="12" fill="#fff" stroke="#0d9488" stroke-width="1.6"/>
+        <text x="380" y="282" text-anchor="middle" class="svg-text">On AWS &amp; want</text>
+        <text x="380" y="300" text-anchor="middle" class="svg-text-sm">zero ops?</text>
+        <path class="svg-edge" marker-end="url(#da)" d="M380 216 L380 254"/>
+        <text x="410" y="240" text-anchor="middle" class="svg-text-sm" fill="#e11d48">NO</text>
+
+        <!-- SQS -->
+        <rect x="560" y="256" width="180" height="62" rx="12" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8"/>
+        <text x="650" y="282" text-anchor="middle" class="svg-text" fill="#0d9488">☁️ Amazon SQS</text>
+        <text x="650" y="300" text-anchor="middle" class="svg-text-sm">managed async tasks</text>
+        <path class="svg-edge" marker-end="url(#da)" d="M470 287 L558 287"/>
+        <text x="516" y="276" text-anchor="middle" class="svg-text-sm" fill="#16a34a">YES</text>
+      </svg>
+    </div>
+    <div class="caption">Start from the message's nature, not the brand — the right tool falls out of the answer.</div>
+    <div class="scroll-hint">swipe to explore</div>
+  </div>
+
+  <div class="uc-grid">
+    <div class="uc-card k">
+      <div class="uc-icon">🪵</div>
+      <h4>Reach for Kafka</h4>
+      <p>Durable, replayable, high-throughput event streams that multiple teams consume independently for
+      analytics, billing, search indexing, and fraud detection.</p>
+      <div class="tags"><span class="tag">replay</span><span class="tag">event-sourcing</span><span class="tag">streams</span></div>
+      <span class="uc-real"><strong>Signal:</strong> "events are long-lived data" — not throwaway work items.</span>
+    </div>
+    <div class="uc-card r">
+      <div class="uc-icon">🐰</div>
+      <h4>Reach for RabbitMQ</h4>
+      <p>Flexible routing, priority handling, request-reply, per-message delays, or dedicated worker pools
+      where each message must reach a specific worker fast.</p>
+      <div class="tags"><span class="tag">routing</span><span class="tag">priority</span><span class="tag">low-latency</span></div>
+      <span class="uc-real"><strong>Signal:</strong> "get this message to the right worker, now."</span>
+    </div>
+    <div class="uc-card s">
+      <div class="uc-icon">☁️</div>
+      <h4>Reach for SQS</h4>
+      <p>AWS-native async work you want off your plate operationally — Lambda, ECS, or EC2 workers handling
+      bursty background jobs with pay-per-request pricing.</p>
+      <div class="tags"><span class="tag">serverless</span><span class="tag">managed</span><span class="tag">aws-native</span></div>
+      <span class="uc-real"><strong>Signal:</strong> "simple async on AWS, no infra to babysit."</span>
+    </div>
+  </div>
+
+  <div class="pitfall-grid">
+    <div class="pitfall">
+      <h4>Don't use Kafka as a task queue</h4>
+      <p>If messages are throwaway work items and you don't need replay, Kafka's partitions, rebalancing,
+      and ops burden are pure overhead. Reach for a queue instead.</p>
+    </div>
+    <div class="pitfall">
+      <h4>Don't expect replay from RabbitMQ or SQS</h4>
+      <p>Both delete messages once processed. If a downstream team later needs the same events, you'll wish
+      you had put them on Kafka first.</p>
+    </div>
+    <div class="pitfall tip">
+      <h4>Match ordering to the model</h4>
+      <p>Kafka orders per partition, SQS only in FIFO queues, RabbitMQ best-effort per queue. Design your
+      partition key / message group around the ordering you truly need.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 06 — USING THEM TOGETHER
+============================================================ -->
+<div class="section-divider fade-in" id="together">
+  <span class="level-pill lvl-guide">Architecture</span>
+  <div class="section-number">06</div>
+  <h2>Using Them Together</h2>
+  <p>These systems aren't mutually exclusive. Mature architectures often use more than one because they
+  solve different problems.</p>
+</div>
+
+<section class="fade-in">
+  <p class="lead">
+    A common pattern uses <strong>Kafka as the central event backbone</strong>. Services publish
+    high-volume events to Kafka, and downstream systems consume them for analytics, stream processing,
+    search indexing, billing, and auditing. From there, a <strong>bridge service</strong> forwards selected
+    events into a task queue: <strong>RabbitMQ</strong> when the work needs flexible routing, priority, or
+    dedicated worker pools; <strong>SQS</strong> when the work is AWS-native and you want Lambda/ECS/EC2 to
+    process it with minimal operations.
+  </p>
+
+  <div class="diagram-card wide">
+    <h4>Combined Architecture — Kafka Backbone → Task Queues</h4>
+    <div class="diagram-scroll">
+      <svg viewBox="0 0 900 400" role="img" aria-label="Kafka as event backbone feeding analytics and a bridge that forwards work to RabbitMQ and SQS">
+        <defs>
+          <marker id="ta" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#4f46e5"/></marker>
+          <marker id="tg" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#94a3b8"/></marker>
+          <marker id="taa" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#d97706"/></marker>
+          <marker id="tat" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#0d9488"/></marker>
+        </defs>
+        <!-- producers -->
+        <rect x="20" y="150" width="110" height="90" rx="10" fill="#eef2ff" stroke="#4f46e5"/>
+        <text x="75" y="188" text-anchor="middle" class="svg-text" fill="#4f46e5">Services</text>
+        <text x="75" y="208" text-anchor="middle" class="svg-text-sm">emit events</text>
+
+        <!-- kafka backbone -->
+        <rect x="180" y="130" width="150" height="130" rx="12" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.8" class="svg-pulse"/>
+        <text x="255" y="165" text-anchor="middle" class="svg-text" fill="#4f46e5">Apache Kafka</text>
+        <text x="255" y="184" text-anchor="middle" class="svg-text-sm">event backbone</text>
+        <text x="255" y="204" text-anchor="middle" class="svg-text-sm">durable · replayable</text>
+        <text x="255" y="224" text-anchor="middle" class="svg-text-sm">high throughput</text>
+        <path class="svg-edge-active" marker-end="url(#ta)" d="M130 195 L178 195"/>
+
+        <!-- analytics consumers (direct off kafka) -->
+        <rect x="180" y="290" width="150" height="34" rx="8" fill="#fff" stroke="#4f46e5"/>
+        <text x="255" y="312" text-anchor="middle" class="svg-text-sm" fill="#4f46e5">Analytics · Search · Billing</text>
+        <path class="svg-edge-active" marker-end="url(#ta)" d="M255 260 L255 288"/>
+
+        <!-- bridge -->
+        <rect x="390" y="160" width="130" height="70" rx="12" fill="#fff" stroke="#7c3aed" stroke-width="1.6"/>
+        <text x="455" y="188" text-anchor="middle" class="svg-text" fill="#7c3aed">Bridge svc</text>
+        <text x="455" y="208" text-anchor="middle" class="svg-text-sm">forward selected</text>
+        <path class="svg-edge-active" marker-end="url(#ta)" d="M330 195 L388 195"/>
+
+        <!-- RabbitMQ branch -->
+        <rect x="580" y="80" width="150" height="60" rx="12" fill="#fff7ed" stroke="#d97706" stroke-width="1.6"/>
+        <text x="655" y="106" text-anchor="middle" class="svg-text" fill="#d97706">🐰 RabbitMQ</text>
+        <text x="655" y="125" text-anchor="middle" class="svg-text-sm">routing · priority</text>
+        <path class="svg-edge-amber" marker-end="url(#taa)" d="M520 178 L578 120"/>
+        <rect x="770" y="86" width="110" height="48" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+        <text x="825" y="114" text-anchor="middle" class="svg-text-sm">Worker pool</text>
+        <path class="svg-edge" marker-end="url(#tg)" d="M730 110 L768 110"/>
+
+        <!-- SQS branch -->
+        <rect x="580" y="250" width="150" height="60" rx="12" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.6"/>
+        <text x="655" y="276" text-anchor="middle" class="svg-text" fill="#0d9488">☁️ Amazon SQS</text>
+        <text x="655" y="295" text-anchor="middle" class="svg-text-sm">AWS-native tasks</text>
+        <path class="svg-edge-teal" marker-end="url(#tat)" d="M520 212 L578 275"/>
+        <rect x="770" y="256" width="110" height="48" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+        <text x="825" y="284" text-anchor="middle" class="svg-text-sm">Lambda / ECS</text>
+        <path class="svg-edge" marker-end="url(#tg)" d="M730 280 L768 280"/>
+
+        <text x="450" y="370" text-anchor="middle" class="svg-text-sm">Kafka = durable replayable streams · RabbitMQ &amp; SQS = short-lived work that disappears when done</text>
+      </svg>
+    </div>
+    <div class="caption">Each system plays to its strength: Kafka streams the events; RabbitMQ and SQS process the work.</div>
+    <div class="scroll-hint">swipe to explore</div>
+  </div>
+
+  <div class="cmp-grid">
+    <div class="cmp-card neutral">
+      <h4><span class="icon">🪵</span>Kafka's job</h4>
+      <ul>
+        <li>Durable, <strong>replayable</strong>, high-throughput event streams</li>
+        <li>One feed, <strong>many independent consumers</strong> (analytics, billing, search, audit)</li>
+        <li>The <strong>source of truth</strong> other systems branch from</li>
+      </ul>
+    </div>
+    <div class="cmp-card neutral">
+      <h4><span class="icon">🐰☁️</span>RabbitMQ &amp; SQS's job</h4>
+      <ul>
+        <li>Short-lived <strong>task processing</strong> — work that disappears once completed</li>
+        <li>RabbitMQ for <strong>routing &amp; priority</strong>; SQS for <strong>AWS-native, zero-ops</strong> work</li>
+        <li>Fed by a <strong>bridge service</strong> that forwards only the events that need action</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="big-quote">
+    The question is rarely <span>"which one?"</span> — it's <span>"which one for this message?"</span>
+    Kafka for the stream, RabbitMQ or SQS for the work it triggers.
+  </div>
+
+  <div class="cta-row" style="display:flex;gap:1rem;flex-wrap:wrap;margin-top:2rem;">
+    <a class="cta primary" href="kafka-zero-to-hero.html">🪵 Go deeper: Kafka — Zero to Hero</a>
+    <a class="cta ghost" href="#models">↑ Back to the three models</a>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <p>Kafka vs RabbitMQ vs SQS — a visual, system-design trade-off guide. Diagrams are conceptual and meant
+  to teach the mental models rather than serve as production configuration. Concepts referenced from the
+  Apache Kafka, RabbitMQ, and AWS SQS documentation and community best practices.
+  See also <a href="kafka-zero-to-hero.html">Apache Kafka — Zero to Hero</a>.</p>
+</footer>
+
+<!-- ============================================================ SCRIPTS ============================================================ -->
+<script>
+// Scroll progress bar
+const progressBar = document.getElementById('progressBar');
+window.addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+  progressBar.style.width = pct + '%';
+});
+
+// Fade-in on scroll
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.08 });
+document.querySelectorAll('.fade-in').forEach(el => io.observe(el));
+
+// Nav active link as you scroll
+const navLinks = document.querySelectorAll('nav .nav-links a');
+const dividers = document.querySelectorAll('.section-divider');
+window.addEventListener('scroll', () => {
+  const y = window.scrollY + 120;
+  let activeIdx = 0;
+  dividers.forEach((d, i) => { if (d.offsetTop <= y) activeIdx = i; });
+  navLinks.forEach((a, i) => a.classList.toggle('active', i === activeIdx));
+});
+</script>
+</body>
+</html>

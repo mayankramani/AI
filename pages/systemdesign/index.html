@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>System Design Hub — Kafka · Microservices · OpenSearch · Micro-Frontends · Security</title>
+
+<!-- SEO -->
+<meta name="description" content="A visual System Design learning hub from beginner to staff engineer: Apache Kafka, Kafka vs RabbitMQ vs SQS, 19 Microservices Patterns, OpenSearch,Micro-Frontends, Cross-MFE Communication, React Performance, Security Flows, and OAuth 2.0 + PKCE.">
+<meta name="theme-color" content="#0d9488">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23ffffff'/%3E%3Crect x='20' y='24' width='18' height='52' rx='4' fill='%234f46e5'/%3E%3Crect x='42' y='24' width='18' height='52' rx='4' fill='%230d9488'/%3E%3Crect x='64' y='24' width='18' height='52' rx='4' fill='%23f59e0b'/%3E%3C/svg%3E">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+.path-timeline { position: relative; padding: 1.5rem 0 0.5rem; margin: 1.5rem 0; }
+.path-timeline::before { content: ''; position: absolute; left: 22px; top: 0; bottom: 0; width: 2px; background: linear-gradient(180deg, #0d9488, #4f46e5); opacity: 0.5; }
+.path-step { display: grid; grid-template-columns: 60px 1fr; gap: 1.2rem; position: relative; margin-bottom: 1.35rem; }
+.path-step .dot { width: 44px; height: 44px; border-radius: 50%; background: var(--bg-card); border: 2px solid #0d9488; display: flex; align-items: center; justify-content: center; font-family: var(--display); font-weight: 800; color: #0d9488; font-size: 1.05rem; z-index: 2; }
+.path-step .body { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 1.1rem 1.3rem; }
+.path-step .body h4 { color: var(--ink); font-size: 1.05rem; margin-bottom: 0.3rem; }
+.path-step .body p { font-size: 0.9rem; color: var(--ink-muted, var(--text-muted)); line-height: 1.55; }
+.path-step .body .badge-row { display: flex; gap: 0.4rem; margin-top: 0.6rem; flex-wrap: wrap; }
+
+.deck-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.4rem; margin: 1.8rem 0; }
+.deck-tile { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 1.7rem 1.6rem; display: flex; flex-direction: column; transition: var(--transition); text-decoration: none; color: inherit; position: relative; overflow: hidden; box-shadow: var(--shadow-sm); }
+.deck-tile::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, #0d9488, #4f46e5); }
+.deck-tile:hover { transform: translateY(-4px); border-color: #0d9488; box-shadow: var(--shadow-lift); }
+.deck-tile .deck-num { font-family: var(--mono); font-size: 0.72rem; color: var(--ink-dim, var(--text-dim)); letter-spacing: 0.14em; text-transform: uppercase; }
+.deck-tile h3 { color: var(--ink); margin-top: 0.4rem; margin-bottom: 0.45rem; font-size: 1.45rem; }
+.deck-tile .tagline { color: var(--ink-muted, var(--text-muted)); font-size: 0.92rem; margin-bottom: 1rem; line-height: 1.55; }
+.deck-tile .deck-meta { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.deck-tile .meta-pill { background: var(--brand-soft); color: var(--brand); font-family: var(--mono); font-size: 0.7rem; padding: 3px 9px; border-radius: 4px; }
+.deck-tile .open-btn { margin-top: auto; align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; background: rgba(13,148,136,0.1); color: #0d9488; border: 1px solid rgba(13,148,136,0.3); padding: 0.5rem 1rem; border-radius: 8px; font-family: var(--display); font-weight: 600; font-size: 0.85rem; }
+.deck-tile:hover .open-btn { background: #0d9488; color: #fff; }
+</style>
+</head>
+<body>
+
+<!-- ===== NAV ===== -->
+<nav>
+  <div class="brand">
+    <svg viewBox="0 0 100 100" fill="none" aria-hidden="true">
+      <rect x="20" y="24" width="18" height="52" rx="4" fill="#4f46e5"/>
+      <rect x="42" y="24" width="18" height="52" rx="4" fill="#0d9488"/>
+      <rect x="64" y="24" width="18" height="52" rx="4" fill="#f59e0b"/>
+    </svg>
+    <span>System Design — Zero to Hero Hub</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="../../index.html" style="color:#4f46e5;font-weight:700;background:rgba(79,70,229,0.1)">← Applied AI Hub</a></li>
+    <li><a href="#path">Learning Path</a></li>
+    <li><a href="#distributed">Messaging &amp; Distributed</a></li>
+    <li><a href="#search-web">Search &amp; Global Scale</a></li>
+    <li><a href="#frontend">Frontend Architecture</a></li>
+    <li><a href="#security">Security &amp; Identity</a></li>
+    <li><a href="#matrix">Quick Matrix</a></li>
+  </ul>
+</nav>
+<div class="progress-bar" id="progressBar"></div>
+
+<!-- ===== HERO ===== -->
+<header class="hero" id="start">
+  <div class="eyebrow">System Design · Beginner to Staff Engineer</div>
+  <h1>System Design Hub<span class="h1-sub">Distributed systems · search · frontend architecture · security</span></h1>
+  <p class="subtitle">
+    Ten visual, interview-ready engineering guides covering <strong>event streaming</strong>,
+    <strong>19 microservices patterns</strong>, <strong>OpenSearch</strong>,
+    <strong>micro-frontends &amp; React performance</strong>, and <strong>OAuth 2.0 / identity security</strong>.
+    Every guide is packed with diagrams, trade-offs, and production failure modes.
+  </p>
+  <div class="cta-row">
+    <a class="cta primary" href="#distributed">▶ Browse all 10 guides</a>
+    <a class="cta ghost" href="#path">Recommended order</a>
+    <a class="cta ghost" href="../../index.html">🧠 Switch to Applied AI Hub ↗</a>
+  </div>
+  <div class="session-info">
+    <div class="session-stat"><div class="number">10</div><div class="label">Visual Guides</div></div>
+    <div class="session-stat"><div class="number">4</div><div class="label">Core Domains</div></div>
+    <div class="session-stat"><div class="number">70+</div><div class="label">Diagrams &amp; Flows</div></div>
+    <div class="session-stat"><div class="number">Staff</div><div class="label">Interview Depth</div></div>
+  </div>
+</header>
+
+<!-- ===== SECTION 01 — RECOMMENDED LEARNING PATH ===== -->
+<div class="section-divider fade-in" id="path">
+  <div class="section-number">01</div>
+  <h2>Recommended Learning Path</h2>
+  <p>Follow these four stages to move from core distributed primitives to staff-level end-to-end architecture.</p>
+</div>
+
+<section class="fade-in">
+  <div class="path-timeline">
+    <div class="path-step">
+      <div class="dot">1</div>
+      <div class="body">
+        <h4>Distributed Foundations — <a href="microservices-patterns.html">Microservices Patterns</a> &amp; <a href="kafka-vs-rabbitmq-vs-sqs.html">Messaging Trade-offs</a></h4>
+        <p>Learn the 19 foundational patterns (Gateway, Circuit Breaker, Saga, CQRS, Sharding) and when to reach for Kafka vs. RabbitMQ vs. SQS.</p>
+      </div>
+    </div>
+    <div class="path-step">
+      <div class="dot">2</div>
+      <div class="body">
+        <h4>Streaming &amp; Search Engines — <a href="kafka-zero-to-hero.html">Apache Kafka</a> &amp; <a href="opensearch-zero-to-hero.html">OpenSearch</a></h4>
+        <p>Master partitions, replication/ISR, KRaft, schema evolution, Lucene inverted indexes, k-NN vectors, and JVM vs. OS RAM caching.</p>
+      </div>
+    </div>
+    <div class="path-step">
+      <div class="dot">3</div>
+      <div class="body">
+        <h4>Frontend &amp; Identity — <a href="micro-frontends-zero-to-hero.html">Micro-Frontends</a>, <a href="react-architecture-performance.html">React Performance</a>, <a href="oauth-pkce-zero-to-hero.html">OAuth + PKCE</a> &amp; <a href="security-identity-flows.html">Security Flows</a></h4>
+        <p>Design vertical UI slices, optimize Core Web Vitals (LCP/INP/CLS), and defend trust boundaries with BFF sessions and PKCE.</p>
+      </div>
+    </div>
+    
+  </div>
+</section>
+
+<!-- ===== SECTION 02 — MESSAGING & DISTRIBUTED SYSTEMS ===== -->
+<div class="section-divider fade-in" id="distributed">
+  <div class="section-number">02</div>
+  <h2>Messaging &amp; Distributed Systems</h2>
+  <p>Event streaming, broker trade-offs, and the 19 patterns that keep distributed backends resilient.</p>
+</div>
+
+<section class="fade-in">
+  <div class="deck-grid">
+    <a class="deck-tile" href="kafka-zero-to-hero.html">
+      <span class="deck-num">GUIDE 01 / 10 · STREAMING</span>
+      <h3>Apache Kafka — Zero to Hero</h3>
+      <p class="tagline">9 core components, partitions, consumer groups, ISR replication, delivery semantics, KRaft, rebalancing, schema evolution, compaction, security &amp; JMX monitoring.</p>
+      <div class="deck-meta"><span class="meta-pill">19 sections</span><span class="meta-pill">20+ diagrams</span><span class="meta-pill">beginner → expert</span></div>
+      <span class="open-btn">Open Kafka guide →</span>
+    </a>
+    <a class="deck-tile" href="kafka-vs-rabbitmq-vs-sqs.html">
+      <span class="deck-num">GUIDE 02 / 10 · TRADE-OFFS</span>
+      <h3>Kafka vs RabbitMQ vs SQS</h3>
+      <p class="tagline">Distributed append-only log vs. routed broker vs. managed queue — mechanics, strengths, weaknesses, decision tree, and combined backbone architecture.</p>
+      <div class="deck-meta"><span class="meta-pill">6 sections</span><span class="meta-pill">6 diagrams</span><span class="meta-pill">decision guide</span></div>
+      <span class="open-btn">Open Messaging guide →</span>
+    </a>
+    <a class="deck-tile" href="microservices-patterns.html">
+      <span class="deck-num">GUIDE 03 / 10 · PATTERNS</span>
+      <h3>Microservices Design Patterns</h3>
+      <p class="tagline">19 essential patterns: API Gateway, BFF, Discovery, Circuit Breaker, Bulkhead, Retry, Saga, Event Sourcing, CQRS, Sharding, Sidecar, Strangler Fig &amp; Shadow Deploys.</p>
+      <div class="deck-meta"><span class="meta-pill">19 patterns</span><span class="meta-pill">13 diagrams</span><span class="meta-pill">interview cheat sheet</span></div>
+      <span class="open-btn">Open Microservices guide →</span>
+    </a>
+  </div>
+</section>
+
+<!-- ===== SECTION 03 — SEARCH & GLOBAL ARCHITECTURE ===== -->
+<div class="section-divider fade-in" id="search-web">
+  <div class="section-number">03</div>
+  <h2>Search Engines &amp; Global Web Scale</h2>
+  <p>Sub-100ms hybrid search internals and a full staff-level global platform design exercise.</p>
+</div>
+
+<section class="fade-in">
+  <div class="deck-grid">
+    <a class="deck-tile" href="opensearch-zero-to-hero.html">
+      <span class="deck-num">GUIDE 04 / 10 · SEARCH</span>
+      <h3>OpenSearch — Zero to Hero</h3>
+      <p class="tagline">Lucene inverted index vs. SQL, shards &amp; replicas, k-NN vector search, translog/refresh/flush, 50/50 JVM &amp; OS RAM caching, replacing Redis, and AWS Graviton.</p>
+      <div class="deck-meta"><span class="meta-pill">14 sections</span><span class="meta-pill">k-NN + BM25</span><span class="meta-pill">memory tuning</span></div>
+      <span class="open-btn">Open OpenSearch guide →</span>
+    </a>
+    <a class="deck-tile" href="global-cms-website-design.html">
+      <span class="deck-num">GUIDE 05 / 10 · STAFF CAPSTONE</span>
+      <h3>Global CMS-Driven Website Design</h3>
+      <p class="tagline">4-plane AWS architecture (CloudFront, Fargate, Step Functions/MWAA, OpenSearch + MCP AI search), 100k req/s sizing, 16 decision chains, and 8 interview drills.</p>
+      <div class="deck-meta"><span class="meta-pill">16 decisions</span><span class="meta-pill">8 drills</span><span class="meta-pill">staff level</span></div>
+      <span class="open-btn">Open Global CMS guide →</span>
+    </a>
+  </div>
+</section>
+
+<!-- ===== SECTION 04 — FRONTEND ARCHITECTURE ===== -->
+<div class="section-divider fade-in" id="frontend">
+  <div class="section-number">04</div>
+  <h2>Frontend Architecture &amp; Performance</h2>
+  <p>Scaling UI teams with micro-frontends and mastering React from the browser rendering pipeline up.</p>
+</div>
+
+<section class="fade-in">
+  <div class="deck-grid">
+    <a class="deck-tile" href="micro-frontends-zero-to-hero.html">
+      <span class="deck-num">GUIDE 06 / 10 · ARCHITECTURE</span>
+      <h3>Micro-Frontends — Zero to Hero</h3>
+      <p class="tagline">Vertical domain slicing, 6 composition patterns, Build-time vs. Run-time trade-offs, Module Federation step-by-step, strangler migration, and governance.</p>
+      <div class="deck-meta"><span class="meta-pill">6 patterns</span><span class="meta-pill">Module Federation</span><span class="meta-pill">maturity ladder</span></div>
+      <span class="open-btn">Open Micro-Frontends guide →</span>
+    </a>
+    <a class="deck-tile" href="micro-frontend-communication.html">
+      <span class="deck-num">GUIDE 07 / 10 · INTEGRATION</span>
+      <h3>Cross Micro-Frontend Communication</h3>
+      <p class="tagline">5 techniques to share state across isolated MFEs (Catalog → Cart): Props, Platform Storage, Browser Custom Events, Message Bus, and postMessage in iFrames.</p>
+      <div class="deck-meta"><span class="meta-pill">5 techniques</span><span class="meta-pill">comparison table</span><span class="meta-pill">pub/sub</span></div>
+      <span class="open-btn">Open Cross-MFE guide →</span>
+    </a>
+    <a class="deck-tile" href="react-architecture-performance.html">
+      <span class="deck-num">GUIDE 08 / 10 · PERFORMANCE</span>
+      <h3>React — Architecture &amp; Performance</h3>
+      <p class="tagline">Render vs. Commit vs. Paint vs. Effects, 10 core mental models, 6-rung state ladder, Core Web Vitals (LCP/INP/CLS), SSR/hydration, 7 drills &amp; profile lab.</p>
+      <div class="deck-meta"><span class="meta-pill">10 concepts</span><span class="meta-pill">CWV targets</span><span class="meta-pill">profile lab</span></div>
+      <span class="open-btn">Open React guide →</span>
+    </a>
+  </div>
+</section>
+
+<!-- ===== SECTION 05 — SECURITY & IDENTITY ===== -->
+<div class="section-divider fade-in" id="security">
+  <div class="section-number">05</div>
+  <h2>Security &amp; Identity Flows</h2>
+  <p>Draw every authentication flow, validate every token, and defend every trust boundary.</p>
+</div>
+
+<section class="fade-in">
+  <div class="deck-grid">
+    <a class="deck-tile" href="security-identity-flows.html">
+      <span class="deck-num">GUIDE 09 / 10 · SECURITY</span>
+      <h3>Security — Flows &amp; Trust Boundaries</h3>
+      <p class="tagline">AuthN vs. AuthZ, 12-step Browser→BFF→IdP→API flow, JWT &amp; JWKS rotation, 10 AppSec threats (XSS, CSRF, CORS, SQLi, SSRF, BOLA), STRIDE &amp; 6 drills.</p>
+      <div class="deck-meta"><span class="meta-pill">12-step flow</span><span class="meta-pill">10 threats</span><span class="meta-pill">STRIDE</span></div>
+      <span class="open-btn">Open Security guide →</span>
+    </a>
+    <a class="deck-tile" href="oauth-pkce-zero-to-hero.html">
+      <span class="deck-num">GUIDE 10 / 10 · AUTHENTICATION</span>
+      <h3>OAuth 2.0 with PKCE (RFC 7636)</h3>
+      <p class="tagline">Why public clients cannot keep secrets, why Implicit failed, how code_verifier + S256 code_challenge stop code interception, plus a live in-browser SHA-256 demo.</p>
+      <div class="deck-meta"><span class="meta-pill">RFC 7636</span><span class="meta-pill">live SHA-256 demo</span><span class="meta-pill">OAuth 2.1</span></div>
+      <span class="open-btn">Open OAuth + PKCE guide →</span>
+    </a>
+  </div>
+</section>
+
+<!-- ===== SECTION 06 — QUICK MATRIX ===== -->
+<div class="section-divider fade-in" id="matrix">
+  <div class="section-number">06</div>
+  <h2>Quick Reference Matrix</h2>
+  <p>Pick the exact guide for the architecture problem in front of you.</p>
+</div>
+
+<section class="fade-in">
+  <div class="cmp-table-wrap">
+    <table class="cmp-table">
+      <thead><tr><th>Problem / Interview Topic</th><th>Open This Guide</th><th>Key Takeaway</th></tr></thead>
+      <tbody>
+        <tr><td>Event streaming, replay, partitions, lag</td><td><a href="kafka-zero-to-hero.html">Apache Kafka — Zero to Hero</a></td><td>Distributed append-only commit log</td></tr>
+        <tr><td>Choosing between Kafka, RabbitMQ &amp; SQS</td><td><a href="kafka-vs-rabbitmq-vs-sqs.html">Kafka vs RabbitMQ vs SQS</a></td><td>Log vs. routed broker vs. managed queue</td></tr>
+        <tr><td>Resilience, distributed transactions, data split</td><td><a href="microservices-patterns.html">Microservices Design Patterns</a></td><td>19 patterns mapped to exact failure modes</td></tr>
+        <tr><td>Fast full-text, vector search &amp; RAM caching</td><td><a href="opensearch-zero-to-hero.html">OpenSearch — Zero to Hero</a></td><td>10–50 GB shards + 50/50 JVM &amp; OS RAM</td></tr>
+        <tr><td>End-to-end 100k req/s global platform</td><td><a href="global-cms-website-design.html">Global CMS Website Design</a></td><td>4 independent planes + degradation ladder</td></tr>
+        <tr><td>Scaling frontend teams &amp; releases</td><td><a href="micro-frontends-zero-to-hero.html">Micro-Frontends — Zero to Hero</a></td><td>Vertical slices; run-time only when needed</td></tr>
+        <tr><td>Sharing state across isolated MFEs</td><td><a href="micro-frontend-communication.html">Cross-MFE Communication</a></td><td>URL → Custom Events → Bus → postMessage</td></tr>
+        <tr><td>Fixing slow LCP/INP/CLS in React</td><td><a href="react-architecture-performance.html">React Architecture &amp; Performance</a></td><td>Profile first; Render ≠ Commit</td></tr>
+        <tr><td>BFF login, JWT validation, BOLA, STRIDE</td><td><a href="security-identity-flows.html">Security Flows &amp; Boundaries</a></td><td>AuthN once at IdP; AuthZ at every resource</td></tr>
+        <tr><td>Securing SPA / mobile OAuth login</td><td><a href="oauth-pkce-zero-to-hero.html">OAuth 2.0 with PKCE</a></td><td>Per-login S256 proof; zero stored secrets</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <p>System Design Hub · <a href="../../index.html"><strong>← Back to Applied AI Hub</strong></a> ·
+  <a href="kafka-zero-to-hero.html">Kafka</a> ·
+  <a href="kafka-vs-rabbitmq-vs-sqs.html">Messaging</a> ·
+  <a href="microservices-patterns.html">Microservices</a> ·
+  <a href="opensearch-zero-to-hero.html">OpenSearch</a> ·
+  <a href="global-cms-website-design.html">Global CMS</a> ·
+  <a href="micro-frontends-zero-to-hero.html">Micro-Frontends</a> ·
+  <a href="micro-frontend-communication.html">Cross-MFE</a> ·
+  <a href="react-architecture-performance.html">React</a> ·
+  <a href="security-identity-flows.html">Security</a> ·
+  <a href="oauth-pkce-zero-to-hero.html">OAuth + PKCE</a></p>
+</footer>
+
+<script>
+const progressBar = document.getElementById('progressBar');
+window.addEventListener('scroll', () => {
+  const h = document.documentElement;
+  progressBar.style.width = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100 + '%';
+});
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.08 });
+document.querySelectorAll('.fade-in').forEach(el => io.observe(el));
+</script>
+</body>
+</html>

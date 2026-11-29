@@ -1,0 +1,1953 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Apache Kafka — Zero to Hero | A Visual System-Design Guide</title>
+
+<!-- SEO -->
+<meta name="description" content="A visual, system-design-focused guide to Apache Kafka — from beginner to expert. Covers the why, the Pub/Sub model, every core component (producer, consumer, broker, cluster, topic, partition, offset, consumer group, ZooKeeper/KRaft), replication, delivery semantics, real-time examples, and architecture trade-offs.">
+<meta name="theme-color" content="#4f46e5">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Apache Kafka — Zero to Hero | Visual System-Design Guide">
+<meta property="og:description" content="From beginner to expert: Kafka's architecture, partitions, replication, delivery semantics, real-time examples, and the trade-offs that matter.">
+
+<!-- Inline SVG favicon -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23ffffff'/%3E%3Ccircle cx='34' cy='30' r='9' fill='%234f46e5'/%3E%3Ccircle cx='34' cy='70' r='9' fill='%230d9488'/%3E%3Ccircle cx='66' cy='50' r='9' fill='%23f59e0b'/%3E%3Cpath d='M34 30 L66 50 L34 70' stroke='%230f172a' stroke-width='5' fill='none'/%3E%3C/svg%3E">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+
+<!-- ===== NAV ===== -->
+<nav>
+  <div class="brand">
+    <svg viewBox="0 0 100 100" fill="none" aria-hidden="true">
+      <circle cx="34" cy="30" r="9" fill="#4f46e5"/>
+      <circle cx="34" cy="70" r="9" fill="#0d9488"/>
+      <circle cx="66" cy="50" r="9" fill="#f59e0b"/>
+      <path d="M34 30 L66 50 L34 70" stroke="#0f172a" stroke-width="5"/>
+    </svg>
+    <span>Apache Kafka — Zero to Hero</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#what">What</a></li>
+    <li><a href="#why">Why Kafka</a></li>
+    <li><a href="#pubsub">Pub/Sub</a></li>
+    <li><a href="#components">Components</a></li>
+    <li><a href="#partitions">Partitions</a></li>
+    <li><a href="#groups">Consumer Groups</a></li>
+    <li><a href="#replication">Replication</a></li>
+    <li><a href="#delivery">Delivery Semantics</a></li>
+    <li><a href="#design">System Design</a></li>
+    <li><a href="#examples">Real-Time Examples</a></li>
+    <li><a href="#expert">Expert</a></li>
+    <li><a href="#pitfalls">Best Practices</a></li>
+    <li><a href="#rebalance">Rebalancing</a></li>
+    <li><a href="#offsets">Offset Mgmt</a></li>
+    <li><a href="#controller">Controller</a></li>
+    <li><a href="#schema">Schema Evolution</a></li>
+    <li><a href="#retention">Retention &amp; Compaction</a></li>
+    <li><a href="#security">Security</a></li>
+    <li><a href="#monitoring">Monitoring</a></li>
+  </ul>
+</nav>
+<div class="progress-bar" id="progressBar"></div>
+
+<!-- ===== HERO ===== -->
+<header class="hero">
+  <div class="eyebrow">Event Streaming · System Design</div>
+  <h1>Apache Kafka<span class="h1-sub">From beginner to expert — visualized.</span></h1>
+  <p class="subtitle">
+    Kafka isn't a queue, a database, or "just a message broker." It's a <strong>distributed, append-only
+    commit log</strong> that lets thousands of services exchange events in real time without ever talking
+    to each other directly. This guide walks you up the ladder — <strong>the why, the architecture, the
+    partitions, the trade-offs</strong> — with diagrams and real production examples at every rung.
+  </p>
+  <div class="cta-row">
+    <a class="cta primary" href="#what">▶ Start from zero</a>
+    <a class="cta ghost" href="#design">Jump to trade-offs</a>
+    <a class="cta ghost" href="kafka-vs-rabbitmq-vs-sqs.html">↗ Kafka vs RabbitMQ vs SQS</a>
+    <a class="cta ghost" href="microservices-patterns.html">↗ Microservices Patterns</a>
+  </div>
+  <div class="session-info">
+    <div class="session-stat"><div class="number">9</div><div class="label">Core Components</div></div>
+    <div class="session-stat"><div class="number">20+</div><div class="label">Visual Diagrams</div></div>
+    <div class="session-stat"><div class="number">3</div><div class="label">Delivery Semantics</div></div>
+    <div class="session-stat"><div class="number">7+</div><div class="label">Real-World Examples</div></div>
+  </div>
+</header>
+
+<!-- ============================================================
+     SECTION 01 — WHAT IS KAFKA
+============================================================ -->
+<div class="section-divider fade-in" id="what">
+  <span class="level-pill lvl-beginner">Beginner</span>
+  <div class="section-number">01</div>
+  <h2>What is Apache Kafka?</h2>
+  <p>Apache Kafka is an open-source <strong>distributed event-streaming platform</strong>. Originally built
+  at LinkedIn, it does two distinct jobs: it <strong>creates</strong> real-time streams of events, and it
+  helps other systems <strong>process</strong> those streams as they happen.</p>
+</div>
+
+<section class="fade-in">
+  <div class="big-quote">
+    <span>Think of Kafka as</span> a central nervous system for your data — every event that happens anywhere
+    in your company flows through it, in order, and can be replayed at any time.
+  </div>
+
+  <div class="prim-grid">
+    <div class="prim-card c-indigo">
+      <div class="prim-icon">🌊</div>
+      <h4>Create real-time streams</h4>
+      <div class="prim-sub">ingest</div>
+      <p>Picture Google Pay on a busy day — millions of people paying at once. Every transaction is an
+      <em>event</em>. Kafka rapidly funnels that flood of events into a central place as a continuous,
+      ordered stream.</p>
+    </div>
+    <div class="prim-card c-teal">
+      <div class="prim-icon">⚙️</div>
+      <h4>Process real-time streams</h4>
+      <div class="prim-sub">react</div>
+      <p>Once events land in Kafka, downstream services (fraud checks, limit checks, ledgers) <em>listen</em>
+      to the stream and make decisions in real time — validating transactions the instant they arrive.</p>
+    </div>
+    <div class="prim-card c-amber">
+      <div class="prim-icon">🌍</div>
+      <h4>Distributed by design</h4>
+      <div class="prim-sub">resilient</div>
+      <p>Kafka runs as a cluster of servers spread across machines and regions. If one server dies, traffic
+      seamlessly shifts to a healthy one — minimizing downtime and data loss.</p>
+    </div>
+    <div class="prim-card c-sky">
+      <div class="prim-icon">⏪</div>
+      <h4>Durable &amp; replayable</h4>
+      <div class="prim-sub">commit log</div>
+      <p>Events are written to disk and kept for a configurable time. New consumers can rewind to the
+      beginning and re-read history — something a traditional queue throws away after delivery.</p>
+    </div>
+  </div>
+
+  <div class="diagram-card">
+    <h4>The Kafka Streaming Process</h4>
+    <svg viewBox="0 0 820 240" role="img" aria-label="Producers stream events into Kafka, consumers process them">
+      <!-- Sources -->
+      <rect x="14" y="30" width="150" height="40" rx="8" fill="#eef2ff" stroke="#4f46e5"/>
+      <text x="89" y="55" text-anchor="middle" class="svg-text">📱 Mobile App</text>
+      <rect x="14" y="100" width="150" height="40" rx="8" fill="#eef2ff" stroke="#4f46e5"/>
+      <text x="89" y="125" text-anchor="middle" class="svg-text">💳 Payments</text>
+      <rect x="14" y="170" width="150" height="40" rx="8" fill="#eef2ff" stroke="#4f46e5"/>
+      <text x="89" y="195" text-anchor="middle" class="svg-text">🌐 Web Clicks</text>
+
+      <!-- Kafka core -->
+      <rect x="320" y="60" width="180" height="120" rx="16" fill="#0f172a" class="svg-pulse"/>
+      <text x="410" y="105" text-anchor="middle" class="svg-text-w" style="font-size:16px">Apache Kafka</text>
+      <text x="410" y="128" text-anchor="middle" style="fill:#94a3b8;font-family:var(--mono);font-size:11px">ordered event log</text>
+      <text x="410" y="150" text-anchor="middle" style="fill:#34d399;font-family:var(--mono);font-size:11px">durable · distributed</text>
+
+      <!-- Consumers -->
+      <rect x="656" y="30" width="150" height="40" rx="8" fill="#f0fdfa" stroke="#0d9488"/>
+      <text x="731" y="55" text-anchor="middle" class="svg-text">🛡 Fraud Check</text>
+      <rect x="656" y="100" width="150" height="40" rx="8" fill="#f0fdfa" stroke="#0d9488"/>
+      <text x="731" y="125" text-anchor="middle" class="svg-text">📊 Analytics</text>
+      <rect x="656" y="170" width="150" height="40" rx="8" fill="#f0fdfa" stroke="#0d9488"/>
+      <text x="731" y="195" text-anchor="middle" class="svg-text">🗄 Data Lake</text>
+
+      <!-- edges in -->
+      <path d="M164 50 C250 50 250 95 320 100" class="svg-edge-active"/>
+      <path d="M164 120 H320" class="svg-edge-active"/>
+      <path d="M164 190 C250 190 250 145 320 140" class="svg-edge-active"/>
+      <!-- edges out -->
+      <path d="M500 100 C580 95 580 50 656 50" class="svg-edge-teal"/>
+      <path d="M500 120 H656" class="svg-edge-teal"/>
+      <path d="M500 140 C580 145 580 190 656 190" class="svg-edge-teal"/>
+    </svg>
+    <div class="caption">Producers (left) write events once; many independent consumers (right) read them at their own pace.</div>
+  </div>
+
+  <div class="usecase">
+    <div class="uc-label">In one line</div>
+    <div class="uc-title">Kafka decouples the systems that produce data from the systems that consume it.</div>
+    <p>Producers don't know or care who reads their events. Consumers don't know who wrote them. Kafka sits
+    in the middle as a durable, ordered buffer — and that single idea unlocks everything that follows.</p>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 02 — WHY KAFKA
+============================================================ -->
+<div class="section-divider fade-in" id="why">
+  <span class="level-pill lvl-beginner">Beginner</span>
+  <div class="section-number">02</div>
+  <h2>Why do we even need Kafka?</h2>
+  <p>Imagine two apps, <strong>App&nbsp;1</strong> and <strong>App&nbsp;2</strong>. App&nbsp;1 sends a
+  message to App&nbsp;2 — but App&nbsp;2 is down. The message is <strong>lost</strong>. Now multiply that
+  fragility across hundreds of services. That's the problem Kafka was born to solve.</p>
+</div>
+
+<section class="fade-in">
+  <div class="analogy">
+    <div class="a-emoji">📮</div>
+    <div class="a-body">
+      <h4>The post-office analogy</h4>
+      <p>Without Kafka, sending a message is like hand-delivering a letter: if the recipient isn't home, the
+      letter is lost. With Kafka, you drop the letter at the <em>post office</em> (Kafka). It's stored
+      safely until the recipient is ready to pick it up. Nothing is lost just because someone was offline.</p>
+    </div>
+  </div>
+
+  <h3>The three pains of a "Kafka-less" architecture</h3>
+  <div class="prim-grid">
+    <div class="prim-card c-rose">
+      <div class="prim-icon">🧩</div>
+      <h4>Data-format complexity</h4>
+      <div class="prim-sub">schema chaos</div>
+      <p>Big systems juggle many data formats and schemas — JSON here, Avro there, CSV somewhere else.
+      Every pair of services must agree on a format. Coordinating that is painful and brittle.</p>
+    </div>
+    <div class="prim-card c-rose">
+      <div class="prim-icon">🔌</div>
+      <h4>Connection-type sprawl</h4>
+      <div class="prim-sub">HTTP · TCP · JDBC…</div>
+      <p>Services speak different protocols: HTTP, JDBC, TCP, gRPC. Managing all those connection types
+      across every service-to-service link is complex and error-prone.</p>
+    </div>
+    <div class="prim-card c-rose">
+      <div class="prim-icon">🕸️</div>
+      <h4>Connection explosion</h4>
+      <div class="prim-sub">N × M problem</div>
+      <p>Wire every service to every other and the count explodes. 4 producers × 5 consumers = 20 links.
+      Add one service and you add many more. This grows quadratically — an operations nightmare.</p>
+    </div>
+  </div>
+
+  <div class="cmp-grid">
+    <div class="diagram-card compact" style="margin:0">
+      <h4>❌ Without Kafka — Spaghetti</h4>
+      <svg viewBox="0 0 380 300" role="img" aria-label="Many-to-many tangled connections without Kafka">
+        <!-- left services -->
+        <g>
+          <rect x="20" y="30" width="100" height="34" rx="7" fill="#fff1f3" stroke="#e11d48"/><text x="70" y="52" text-anchor="middle" class="svg-text-sm">Service A</text>
+          <rect x="20" y="100" width="100" height="34" rx="7" fill="#fff1f3" stroke="#e11d48"/><text x="70" y="122" text-anchor="middle" class="svg-text-sm">Service B</text>
+          <rect x="20" y="170" width="100" height="34" rx="7" fill="#fff1f3" stroke="#e11d48"/><text x="70" y="192" text-anchor="middle" class="svg-text-sm">Service C</text>
+          <rect x="20" y="240" width="100" height="34" rx="7" fill="#fff1f3" stroke="#e11d48"/><text x="70" y="262" text-anchor="middle" class="svg-text-sm">Service D</text>
+        </g>
+        <!-- right services -->
+        <g>
+          <rect x="260" y="30" width="100" height="34" rx="7" fill="#fff1f3" stroke="#e11d48"/><text x="310" y="52" text-anchor="middle" class="svg-text-sm">Service E</text>
+          <rect x="260" y="100" width="100" height="34" rx="7" fill="#fff1f3" stroke="#e11d48"/><text x="310" y="122" text-anchor="middle" class="svg-text-sm">Service F</text>
+          <rect x="260" y="170" width="100" height="34" rx="7" fill="#fff1f3" stroke="#e11d48"/><text x="310" y="192" text-anchor="middle" class="svg-text-sm">Service G</text>
+          <rect x="260" y="240" width="100" height="34" rx="7" fill="#fff1f3" stroke="#e11d48"/><text x="310" y="262" text-anchor="middle" class="svg-text-sm">Service H</text>
+        </g>
+        <!-- tangled edges -->
+        <g stroke="#fb7185" stroke-width="1.1" fill="none" opacity="0.8">
+          <path d="M120 47 L260 47"/><path d="M120 47 L260 117"/><path d="M120 47 L260 187"/><path d="M120 47 L260 257"/>
+          <path d="M120 117 L260 47"/><path d="M120 117 L260 117"/><path d="M120 117 L260 187"/><path d="M120 117 L260 257"/>
+          <path d="M120 187 L260 47"/><path d="M120 187 L260 117"/><path d="M120 187 L260 187"/><path d="M120 187 L260 257"/>
+          <path d="M120 257 L260 47"/><path d="M120 257 L260 117"/><path d="M120 257 L260 187"/><path d="M120 257 L260 257"/>
+        </g>
+        <text x="190" y="295" text-anchor="middle" style="fill:#e11d48;font-family:var(--mono);font-size:11px;font-weight:600">16 fragile point-to-point links</text>
+      </svg>
+    </div>
+
+    <div class="diagram-card compact" style="margin:0">
+      <h4>✅ With Kafka — Hub</h4>
+      <svg viewBox="0 0 380 300" role="img" aria-label="Star topology with Kafka in the middle">
+        <!-- left services -->
+        <g>
+          <rect x="20" y="30" width="92" height="34" rx="7" fill="#eef2ff" stroke="#4f46e5"/><text x="66" y="52" text-anchor="middle" class="svg-text-sm">Service A</text>
+          <rect x="20" y="100" width="92" height="34" rx="7" fill="#eef2ff" stroke="#4f46e5"/><text x="66" y="122" text-anchor="middle" class="svg-text-sm">Service B</text>
+          <rect x="20" y="170" width="92" height="34" rx="7" fill="#eef2ff" stroke="#4f46e5"/><text x="66" y="192" text-anchor="middle" class="svg-text-sm">Service C</text>
+          <rect x="20" y="240" width="92" height="34" rx="7" fill="#eef2ff" stroke="#4f46e5"/><text x="66" y="262" text-anchor="middle" class="svg-text-sm">Service D</text>
+        </g>
+        <!-- hub -->
+        <rect x="150" y="120" width="80" height="64" rx="12" fill="#0f172a" class="svg-pulse"/>
+        <text x="190" y="148" text-anchor="middle" class="svg-text-w">Kafka</text>
+        <text x="190" y="166" text-anchor="middle" style="fill:#34d399;font-family:var(--mono);font-size:9px">hub</text>
+        <!-- right services -->
+        <g>
+          <rect x="268" y="30" width="92" height="34" rx="7" fill="#f0fdfa" stroke="#0d9488"/><text x="314" y="52" text-anchor="middle" class="svg-text-sm">Service E</text>
+          <rect x="268" y="100" width="92" height="34" rx="7" fill="#f0fdfa" stroke="#0d9488"/><text x="314" y="122" text-anchor="middle" class="svg-text-sm">Service F</text>
+          <rect x="268" y="170" width="92" height="34" rx="7" fill="#f0fdfa" stroke="#0d9488"/><text x="314" y="192" text-anchor="middle" class="svg-text-sm">Service G</text>
+          <rect x="268" y="240" width="92" height="34" rx="7" fill="#f0fdfa" stroke="#0d9488"/><text x="314" y="262" text-anchor="middle" class="svg-text-sm">Service H</text>
+        </g>
+        <!-- clean edges -->
+        <g>
+          <path d="M112 47 C140 60 150 120 150 135" class="svg-edge-active"/>
+          <path d="M112 117 C140 125 150 130 150 145" class="svg-edge-active"/>
+          <path d="M112 187 C140 175 150 165 150 158" class="svg-edge-active"/>
+          <path d="M112 257 C140 230 150 180 150 170" class="svg-edge-active"/>
+          <path d="M230 135 C250 120 260 60 268 47" class="svg-edge-teal"/>
+          <path d="M230 145 C250 130 260 125 268 117" class="svg-edge-teal"/>
+          <path d="M230 158 C250 165 260 175 268 187" class="svg-edge-teal"/>
+          <path d="M230 170 C250 180 260 230 268 257" class="svg-edge-teal"/>
+        </g>
+        <text x="190" y="295" text-anchor="middle" style="fill:#4f46e5;font-family:var(--mono);font-size:11px;font-weight:600">8 links · add a service = 1 link</text>
+      </svg>
+    </div>
+  </div>
+
+  <div class="usecase">
+    <div class="uc-label">The payoff</div>
+    <div class="uc-title">Senders use any protocol or format to write to Kafka; receivers read from Kafka. One hub replaces the mesh.</div>
+    <p>Kafka turns an <code>N × M</code> tangle into <code>N + M</code> simple connections. Each service
+    talks to exactly one thing — Kafka — and Kafka handles durability, ordering, and fan-out.</p>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 03 — PUB/SUB MODEL
+============================================================ -->
+<div class="section-divider fade-in" id="pubsub">
+  <span class="level-pill lvl-beginner">Beginner</span>
+  <div class="section-number">03</div>
+  <h2>How Kafka Works — the Pub/Sub Model</h2>
+  <p>Kafka runs on a <strong>Publisher / Subscriber</strong> model. Senders <em>publish</em> messages to a
+  named <strong>topic</strong>; receivers <em>subscribe</em> to that topic and get the messages. Nobody
+  addresses anybody directly.</p>
+</div>
+
+<section class="fade-in">
+  <div class="diagram-card">
+    <h4>Publish → Topic → Subscribe</h4>
+    <svg viewBox="0 0 820 260" role="img" aria-label="Publish subscribe model around a topic">
+      <!-- publishers -->
+      <rect x="20" y="50" width="150" height="44" rx="9" fill="#eef2ff" stroke="#4f46e5"/>
+      <text x="95" y="77" text-anchor="middle" class="svg-text">✍️ Publisher 1</text>
+      <rect x="20" y="160" width="150" height="44" rx="9" fill="#eef2ff" stroke="#4f46e5"/>
+      <text x="95" y="187" text-anchor="middle" class="svg-text">✍️ Publisher 2</text>
+
+      <!-- topic -->
+      <rect x="320" y="80" width="180" height="100" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+      <text x="410" y="120" text-anchor="middle" class="svg-text" style="fill:#b45309">📨 Topic</text>
+      <text x="410" y="142" text-anchor="middle" class="svg-text-sm">"payments"</text>
+      <text x="410" y="162" text-anchor="middle" class="svg-text-sm">named channel</text>
+
+      <!-- subscribers -->
+      <rect x="650" y="30" width="150" height="44" rx="9" fill="#f0fdfa" stroke="#0d9488"/>
+      <text x="725" y="57" text-anchor="middle" class="svg-text">📥 Subscriber A</text>
+      <rect x="650" y="108" width="150" height="44" rx="9" fill="#f0fdfa" stroke="#0d9488"/>
+      <text x="725" y="135" text-anchor="middle" class="svg-text">📥 Subscriber B</text>
+      <rect x="650" y="186" width="150" height="44" rx="9" fill="#f0fdfa" stroke="#0d9488"/>
+      <text x="725" y="213" text-anchor="middle" class="svg-text">📥 Subscriber C</text>
+
+      <path d="M170 72 C250 80 260 110 320 115" class="svg-edge-active"/>
+      <path d="M170 182 C250 170 260 150 320 145" class="svg-edge-active"/>
+      <path d="M500 110 C580 80 580 55 650 52" class="svg-edge-teal"/>
+      <path d="M500 130 H650" class="svg-edge-teal"/>
+      <path d="M500 150 C580 180 580 205 650 208" class="svg-edge-teal"/>
+    </svg>
+    <div class="caption">One message published to a topic can be delivered to every interested subscriber — fan-out for free.</div>
+  </div>
+
+  <div class="prim-grid">
+    <div class="prim-card c-indigo">
+      <div class="prim-icon">🏛️</div>
+      <h4>Kafka = central hub</h4>
+      <div class="prim-sub">step 1</div>
+      <p>Picture Kafka as a central exchange for messages and data that every system can reach.</p>
+    </div>
+    <div class="prim-card c-teal">
+      <div class="prim-icon">📤</div>
+      <h4>Publish to a topic</h4>
+      <div class="prim-sub">step 2</div>
+      <p>A sender (publisher) writes its message to a specific named topic — e.g. <code>orders</code> or
+      <code>clicks</code>.</p>
+    </div>
+    <div class="prim-card c-amber">
+      <div class="prim-icon">🔔</div>
+      <h4>Subscribe to a topic</h4>
+      <div class="prim-sub">step 3</div>
+      <p>A receiver interested in that topic subscribes to it. It can join at any time.</p>
+    </div>
+    <div class="prim-card c-sky">
+      <div class="prim-icon">📬</div>
+      <h4>Receive in real time</h4>
+      <div class="prim-sub">step 4</div>
+      <p>Once subscribed, the receiver gets every message published to the topic — directly and in order.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 04 — ARCHITECTURE & COMPONENTS
+============================================================ -->
+<div class="section-divider fade-in" id="components">
+  <span class="level-pill lvl-inter">Intermediate</span>
+  <div class="section-number">04</div>
+  <h2>Kafka Architecture &amp; Its 9 Components</h2>
+  <p>Now the real engineering. Kafka's architecture is built from nine components that work in harmony.
+  Click through each one — every component has a definition, a diagram, and the role it plays.</p>
+</div>
+
+<section class="fade-in" data-tab-group>
+  <div class="tabstrip c5">
+    <button class="tab-btn active" data-tab="t-producer"><span class="tb-icon">✍️</span>Producer</button>
+    <button class="tab-btn" data-tab="t-consumer"><span class="tb-icon">📥</span>Consumer</button>
+    <button class="tab-btn" data-tab="t-broker"><span class="tb-icon">🔀</span>Broker</button>
+    <button class="tab-btn" data-tab="t-cluster"><span class="tb-icon">🖧</span>Cluster</button>
+    <button class="tab-btn" data-tab="t-topic"><span class="tb-icon">📨</span>Topic</button>
+  </div>
+  <div class="tabstrip c4">
+    <button class="tab-btn" data-tab="t-partition"><span class="tb-icon">🧱</span>Partition</button>
+    <button class="tab-btn" data-tab="t-offset"><span class="tb-icon">🔢</span>Offset</button>
+    <button class="tab-btn" data-tab="t-group"><span class="tb-icon">👥</span>Consumer Group</button>
+    <button class="tab-btn" data-tab="t-zk"><span class="tb-icon">🦓</span>ZooKeeper / KRaft</button>
+  </div>
+
+  <!-- PRODUCER -->
+  <div class="tab-panel active" id="t-producer">
+    <div class="panel-grid">
+      <div class="panel-info">
+        <h3>1 · Producer</h3>
+        <p class="tagline">The writer. Creates and publishes messages into Kafka.</p>
+        <ul class="bullets">
+          <li>Generates events and <strong>publishes</strong> them to a topic.</li>
+          <li>Chooses (directly or via a key) which <strong>partition</strong> a message lands in.</li>
+          <li>Can wait for acknowledgements (<code>acks</code>) to guarantee durability.</li>
+          <li>Examples: the checkout service emitting an <code>order_placed</code> event; an IoT sensor pushing readings.</li>
+        </ul>
+      </div>
+      <div class="panel-visual">
+        <svg viewBox="0 0 300 180" width="100%" role="img" aria-label="Producer writing to Kafka">
+          <rect x="20" y="65" width="110" height="50" rx="10" fill="#eef2ff" stroke="#4f46e5"/>
+          <text x="75" y="86" text-anchor="middle" class="svg-text">✍️ Producer</text>
+          <text x="75" y="104" text-anchor="middle" class="svg-text-sm">send()</text>
+          <rect x="190" y="55" width="90" height="70" rx="10" fill="#0f172a"/>
+          <text x="235" y="95" text-anchor="middle" class="svg-text-w">Kafka</text>
+          <path d="M130 90 H190" class="svg-edge-active"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONSUMER -->
+  <div class="tab-panel" id="t-consumer">
+    <div class="panel-grid">
+      <div class="panel-info">
+        <h3>2 · Consumer</h3>
+        <p class="tagline">The reader. Receives and processes messages / events.</p>
+        <ul class="bullets">
+          <li><strong>Subscribes</strong> to one or more topics and pulls messages in order.</li>
+          <li>Tracks its position with an <strong>offset</strong> so it can resume after a restart.</li>
+          <li>Processing is independent — slow consumers don't block producers.</li>
+          <li>Examples: a fraud-detection service reading <code>payments</code>; a search indexer reading <code>product_updates</code>.</li>
+        </ul>
+      </div>
+      <div class="panel-visual">
+        <svg viewBox="0 0 300 180" width="100%" role="img" aria-label="Consumer reading from Kafka">
+          <rect x="20" y="55" width="90" height="70" rx="10" fill="#0f172a"/>
+          <text x="65" y="95" text-anchor="middle" class="svg-text-w">Kafka</text>
+          <rect x="170" y="65" width="110" height="50" rx="10" fill="#f0fdfa" stroke="#0d9488"/>
+          <text x="225" y="86" text-anchor="middle" class="svg-text">📥 Consumer</text>
+          <text x="225" y="104" text-anchor="middle" class="svg-text-sm">poll()</text>
+          <path d="M110 90 H170" class="svg-edge-teal"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- BROKER -->
+  <div class="tab-panel" id="t-broker">
+    <div class="panel-grid">
+      <div class="panel-info">
+        <h3>3 · Broker</h3>
+        <p class="tagline">The middleman server that actually stores and serves messages.</p>
+        <ul class="bullets">
+          <li>A single Kafka <strong>server</strong>. It receives writes from producers and serves reads to consumers.</li>
+          <li>Stores partitions on disk and ensures messages reach their intended recipients.</li>
+          <li>A production cluster has <strong>many brokers</strong> for scale and fault tolerance.</li>
+          <li>Each broker is the <em>leader</em> for some partitions and a <em>follower</em> for others.</li>
+        </ul>
+      </div>
+      <div class="panel-visual">
+        <svg viewBox="0 0 300 180" width="100%" role="img" aria-label="Producer broker consumer">
+          <rect x="10" y="70" width="80" height="44" rx="9" fill="#eef2ff" stroke="#4f46e5"/><text x="50" y="97" text-anchor="middle" class="svg-text-sm">Producer</text>
+          <rect x="115" y="60" width="70" height="64" rx="11" fill="#fff7ed" stroke="#d97706"/><text x="150" y="90" text-anchor="middle" class="svg-text" style="fill:#b45309">🔀</text><text x="150" y="108" text-anchor="middle" class="svg-text-sm">Broker</text>
+          <rect x="210" y="70" width="80" height="44" rx="9" fill="#f0fdfa" stroke="#0d9488"/><text x="250" y="97" text-anchor="middle" class="svg-text-sm">Consumer</text>
+          <path d="M90 92 H115" class="svg-edge-active"/>
+          <path d="M185 92 H210" class="svg-edge-teal"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- CLUSTER -->
+  <div class="tab-panel" id="t-cluster">
+    <div class="panel-grid">
+      <div class="panel-info">
+        <h3>4 · Cluster</h3>
+        <p class="tagline">A group of brokers working together as one logical system.</p>
+        <ul class="bullets">
+          <li>Kafka is distributed — a <strong>cluster</strong> is several brokers cooperating.</li>
+          <li>Delivers <strong>scalability</strong>: spread load across brokers when one can't keep up.</li>
+          <li>Delivers <strong>fault tolerance</strong>: if a broker dies, another takes over its partitions.</li>
+          <li>You can grow a cluster by simply adding more brokers.</li>
+        </ul>
+      </div>
+      <div class="panel-visual">
+        <svg viewBox="0 0 300 190" width="100%" role="img" aria-label="Cluster of three brokers">
+          <rect x="20" y="20" width="260" height="150" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="5 4"/>
+          <text x="150" y="40" text-anchor="middle" class="svg-text-sm" style="fill:#475569">Kafka Cluster</text>
+          <rect x="40" y="60" width="64" height="86" rx="9" fill="#0f172a"/><text x="72" y="108" text-anchor="middle" class="svg-text-w" style="font-size:11px">Broker 1</text>
+          <rect x="118" y="60" width="64" height="86" rx="9" fill="#0f172a"/><text x="150" y="108" text-anchor="middle" class="svg-text-w" style="font-size:11px">Broker 2</text>
+          <rect x="196" y="60" width="64" height="86" rx="9" fill="#0f172a"/><text x="228" y="108" text-anchor="middle" class="svg-text-w" style="font-size:11px">Broker 3</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOPIC -->
+  <div class="tab-panel" id="t-topic">
+    <div class="panel-grid">
+      <div class="panel-info">
+        <h3>5 · Topic</h3>
+        <p class="tagline">A named category / channel that organizes messages.</p>
+        <ul class="bullets">
+          <li>Producers publish to a topic; consumers subscribe to one or more topics.</li>
+          <li>Identified by a string name — e.g. <code>orders</code>, <code>clicks</code>, <code>logs</code>.</li>
+          <li>Used to <strong>organize and categorize</strong> data within the cluster.</li>
+          <li>A topic is split into <strong>partitions</strong> for scale (next tab).</li>
+        </ul>
+      </div>
+      <div class="panel-visual">
+        <svg viewBox="0 0 300 180" width="100%" role="img" aria-label="Topic with messages">
+          <rect x="30" y="55" width="240" height="70" rx="11" fill="#fff7ed" stroke="#d97706"/>
+          <text x="150" y="48" text-anchor="middle" class="svg-text-sm" style="fill:#b45309">Topic: "orders"</text>
+          <rect x="46" y="75" width="34" height="30" rx="5" fill="#fde68a"/><text x="63" y="95" text-anchor="middle" class="svg-text-sm">m0</text>
+          <rect x="86" y="75" width="34" height="30" rx="5" fill="#fde68a"/><text x="103" y="95" text-anchor="middle" class="svg-text-sm">m1</text>
+          <rect x="126" y="75" width="34" height="30" rx="5" fill="#fde68a"/><text x="143" y="95" text-anchor="middle" class="svg-text-sm">m2</text>
+          <rect x="166" y="75" width="34" height="30" rx="5" fill="#fde68a"/><text x="183" y="95" text-anchor="middle" class="svg-text-sm">m3</text>
+          <rect x="206" y="75" width="34" height="30" rx="5" fill="#fde68a"/><text x="223" y="95" text-anchor="middle" class="svg-text-sm">m4</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- PARTITION -->
+  <div class="tab-panel" id="t-partition">
+    <div class="panel-grid">
+      <div class="panel-info">
+        <h3>6 · Partition</h3>
+        <p class="tagline">The unit of parallelism — a topic split into ordered shards.</p>
+        <ul class="bullets">
+          <li>If one topic can't handle the write volume, Kafka splits it into <strong>partitions</strong>.</li>
+          <li>Partitions are spread across brokers, so writes and reads happen <strong>in parallel</strong>.</li>
+          <li>Ordering is guaranteed <em>within</em> a partition — not across the whole topic.</li>
+          <li>You pick the partition count at topic-creation time (it can be increased later, with caveats).</li>
+        </ul>
+      </div>
+      <div class="panel-visual">
+        <svg viewBox="0 0 300 190" width="100%" role="img" aria-label="Topic split into three partitions">
+          <text x="150" y="24" text-anchor="middle" class="svg-text-sm" style="fill:#b45309">Topic "orders" → 3 partitions</text>
+          <rect x="30" y="40" width="240" height="34" rx="7" fill="#eef2ff" stroke="#4f46e5"/><text x="44" y="62" class="svg-text-sm">P0</text><text x="150" y="62" text-anchor="middle" class="svg-text-sm">m0 · m3 · m6 →</text>
+          <rect x="30" y="84" width="240" height="34" rx="7" fill="#f0fdfa" stroke="#0d9488"/><text x="44" y="106" class="svg-text-sm">P1</text><text x="150" y="106" text-anchor="middle" class="svg-text-sm">m1 · m4 · m7 →</text>
+          <rect x="30" y="128" width="240" height="34" rx="7" fill="#fff7ed" stroke="#d97706"/><text x="44" y="150" class="svg-text-sm">P2</text><text x="150" y="150" text-anchor="middle" class="svg-text-sm">m2 · m5 · m8 →</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- OFFSET -->
+  <div class="tab-panel" id="t-offset">
+    <div class="panel-grid">
+      <div class="panel-info">
+        <h3>7 · Offset</h3>
+        <p class="tagline">A unique sequence number for every message in a partition.</p>
+        <ul class="bullets">
+          <li>Each message in a partition gets a monotonically increasing <strong>offset</strong> (0, 1, 2…).</li>
+          <li>Consumers use it to track <em>what they've read</em> and where to resume.</li>
+          <li>Read messages 0–3 then crash? On restart you resume from offset <strong>4</strong>.</li>
+          <li>Because offsets persist, consumers can <strong>rewind</strong> and replay history.</li>
+        </ul>
+      </div>
+      <div class="panel-visual">
+        <svg viewBox="0 0 300 160" width="100%" role="img" aria-label="Offsets in a partition">
+          <rect x="20" y="60" width="44" height="40" rx="6" fill="#dcfce7" stroke="#16a34a"/><text x="42" y="85" text-anchor="middle" class="svg-text-sm">0</text>
+          <rect x="68" y="60" width="44" height="40" rx="6" fill="#dcfce7" stroke="#16a34a"/><text x="90" y="85" text-anchor="middle" class="svg-text-sm">1</text>
+          <rect x="116" y="60" width="44" height="40" rx="6" fill="#dcfce7" stroke="#16a34a"/><text x="138" y="85" text-anchor="middle" class="svg-text-sm">2</text>
+          <rect x="164" y="60" width="44" height="40" rx="6" fill="#dcfce7" stroke="#16a34a"/><text x="186" y="85" text-anchor="middle" class="svg-text-sm">3</text>
+          <rect x="212" y="60" width="44" height="40" rx="6" fill="#fef9c3" stroke="#d97706" stroke-width="2"/><text x="234" y="85" text-anchor="middle" class="svg-text-sm">4 ⤺</text>
+          <text x="234" y="125" text-anchor="middle" class="svg-text-sm" style="fill:#d97706">resume here</text>
+          <text x="42" y="40" text-anchor="middle" class="svg-text-sm" style="fill:#16a34a">already read</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONSUMER GROUP -->
+  <div class="tab-panel" id="t-group">
+    <div class="panel-grid">
+      <div class="panel-info">
+        <h3>8 · Consumer Group</h3>
+        <p class="tagline">Multiple consumers cooperating to share the work.</p>
+        <ul class="bullets">
+          <li>A single consumer can't keep up with many partitions, so consumers form a <strong>group</strong>.</li>
+          <li>Kafka assigns each partition to exactly <strong>one</strong> consumer in the group.</li>
+          <li>They read in <strong>parallel</strong>, boosting throughput.</li>
+          <li>Rule of thumb: <em>max useful consumers in a group = number of partitions.</em></li>
+        </ul>
+      </div>
+      <div class="panel-visual">
+        <svg viewBox="0 0 300 190" width="100%" role="img" aria-label="Consumer group reading partitions">
+          <rect x="20" y="30" width="90" height="30" rx="6" fill="#eef2ff" stroke="#4f46e5"/><text x="65" y="50" text-anchor="middle" class="svg-text-sm">P0</text>
+          <rect x="20" y="80" width="90" height="30" rx="6" fill="#f0fdfa" stroke="#0d9488"/><text x="65" y="100" text-anchor="middle" class="svg-text-sm">P1</text>
+          <rect x="20" y="130" width="90" height="30" rx="6" fill="#fff7ed" stroke="#d97706"/><text x="65" y="150" text-anchor="middle" class="svg-text-sm">P2</text>
+          <rect x="180" y="30" width="100" height="30" rx="6" fill="#f8fafc" stroke="#475569"/><text x="230" y="50" text-anchor="middle" class="svg-text-sm">Consumer 1</text>
+          <rect x="180" y="80" width="100" height="30" rx="6" fill="#f8fafc" stroke="#475569"/><text x="230" y="100" text-anchor="middle" class="svg-text-sm">Consumer 2</text>
+          <rect x="180" y="130" width="100" height="30" rx="6" fill="#f8fafc" stroke="#475569"/><text x="230" y="150" text-anchor="middle" class="svg-text-sm">Consumer 3</text>
+          <path d="M110 45 H180" class="svg-edge-active"/>
+          <path d="M110 95 H180" class="svg-edge-teal"/>
+          <path d="M110 145 H180" class="svg-edge-active"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- ZOOKEEPER -->
+  <div class="tab-panel" id="t-zk">
+    <div class="panel-grid">
+      <div class="panel-info">
+        <h3>9 · ZooKeeper → KRaft</h3>
+        <p class="tagline">The cluster's coordinator and bookkeeper.</p>
+        <ul class="bullets">
+          <li>Historically, Kafka used <strong>ZooKeeper</strong> to coordinate brokers and track cluster state.</li>
+          <li>It manages broker membership, leader election, topic/partition metadata, and configs.</li>
+          <li>Think of it as the <strong>manager</strong> of your brokers.</li>
+          <li><strong>Modern Kafka (KRaft mode)</strong> replaces ZooKeeper with a built-in Raft quorum — fewer moving parts. More in the <a href="#expert" style="color:var(--brand)">Expert</a> section.</li>
+        </ul>
+      </div>
+      <div class="panel-visual">
+        <svg viewBox="0 0 300 190" width="100%" role="img" aria-label="ZooKeeper coordinating brokers">
+          <rect x="100" y="20" width="100" height="40" rx="9" fill="#ede9fe" stroke="#7c3aed"/><text x="150" y="45" text-anchor="middle" class="svg-text" style="fill:#6d28d9">🦓 ZooKeeper</text>
+          <rect x="30" y="120" width="64" height="44" rx="8" fill="#0f172a"/><text x="62" y="147" text-anchor="middle" class="svg-text-w" style="font-size:10px">Broker 1</text>
+          <rect x="118" y="120" width="64" height="44" rx="8" fill="#0f172a"/><text x="150" y="147" text-anchor="middle" class="svg-text-w" style="font-size:10px">Broker 2</text>
+          <rect x="206" y="120" width="64" height="44" rx="8" fill="#0f172a"/><text x="238" y="147" text-anchor="middle" class="svg-text-w" style="font-size:10px">Broker 3</text>
+          <path d="M140 60 L62 120" class="svg-edge"/>
+          <path d="M150 60 V120" class="svg-edge"/>
+          <path d="M160 60 L238 120" class="svg-edge"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="usecase">
+    <div class="uc-label">Putting it together</div>
+    <div class="uc-title">Producers → Topics (split into Partitions across Brokers in a Cluster) → Consumer Groups, coordinated by ZooKeeper/KRaft, with Offsets tracking progress.</div>
+    <p>Every component exists to make one promise possible: write once, read many, never lose data, and
+    scale horizontally.</p>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 05 — PARTITIONS DEEP DIVE
+============================================================ -->
+<div class="section-divider fade-in" id="partitions">
+  <span class="level-pill lvl-inter">Intermediate</span>
+  <div class="section-number">05</div>
+  <h2>Partitions, Keys &amp; Ordering — the Deep Dive</h2>
+  <p>Partitions are where Kafka's scalability <em>and</em> its trickiest trade-offs live. Understand this
+  one concept well and most of Kafka's behavior suddenly makes sense.</p>
+</div>
+
+<section class="fade-in">
+  <div class="diagram-card">
+    <h4>How a Message Key Decides Its Partition</h4>
+    <svg viewBox="0 0 820 280" role="img" aria-label="Producer hashing keys into partitions">
+      <rect x="20" y="110" width="140" height="56" rx="10" fill="#eef2ff" stroke="#4f46e5"/>
+      <text x="90" y="134" text-anchor="middle" class="svg-text">✍️ Producer</text>
+      <text x="90" y="153" text-anchor="middle" class="svg-text-sm">key = userId</text>
+
+      <rect x="230" y="110" width="150" height="56" rx="10" fill="#ede9fe" stroke="#7c3aed"/>
+      <text x="305" y="134" text-anchor="middle" class="svg-text" style="fill:#6d28d9">hash(key)</text>
+      <text x="305" y="153" text-anchor="middle" class="svg-text-sm">% partitions</text>
+
+      <!-- partitions -->
+      <rect x="470" y="30" width="320" height="44" rx="8" fill="#eef2ff" stroke="#4f46e5"/><text x="486" y="57" class="svg-text-sm">P0</text><text x="630" y="57" text-anchor="middle" class="svg-text-sm">user 42 · user 42 · user 42 →</text>
+      <rect x="470" y="118" width="320" height="44" rx="8" fill="#f0fdfa" stroke="#0d9488"/><text x="486" y="145" class="svg-text-sm">P1</text><text x="630" y="145" text-anchor="middle" class="svg-text-sm">user 7 · user 7 →</text>
+      <rect x="470" y="206" width="320" height="44" rx="8" fill="#fff7ed" stroke="#d97706"/><text x="486" y="233" class="svg-text-sm">P2</text><text x="630" y="233" text-anchor="middle" class="svg-text-sm">user 99 · user 99 →</text>
+
+      <path d="M160 138 H230" class="svg-edge-active"/>
+      <path d="M380 130 C420 110 440 60 470 52" class="svg-edge"/>
+      <path d="M380 138 H470" class="svg-edge-active"/>
+      <path d="M380 146 C420 170 440 220 470 228" class="svg-edge"/>
+    </svg>
+    <div class="caption">Same key → same partition → guaranteed order for that key. No key → round-robin spread for max throughput.</div>
+  </div>
+
+  <div class="cmp-grid">
+    <div class="cmp-card good">
+      <h4><span class="icon">🔑</span>With a message key</h4>
+      <ul>
+        <li>All events for a key (e.g. one <code>userId</code>) go to the <strong>same partition</strong></li>
+        <li>Guarantees <strong>per-key ordering</strong> — critical for "account balance" style streams</li>
+        <li>Enables stateful stream processing &amp; joins</li>
+        <li>Risk: a "hot key" can overload one partition (skew)</li>
+      </ul>
+    </div>
+    <div class="cmp-card neutral">
+      <h4><span class="icon">🎲</span>Without a key</h4>
+      <ul>
+        <li>Messages spread <strong>round-robin</strong> across all partitions</li>
+        <li>Best raw <strong>throughput</strong> and even load</li>
+        <li>No ordering guarantee across the topic</li>
+        <li>Fine for independent events (logs, metrics, clicks)</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pitfall-grid">
+    <div class="pitfall tip"><h4>Ordering is per-partition</h4><p>Kafka guarantees order <em>within</em> a partition only. If you need global order, you need a single partition — which kills parallelism. Design around per-key ordering instead.</p></div>
+    <div class="pitfall"><h4>Partition count is sticky</h4><p>You can add partitions later, but doing so re-routes keys to new partitions and breaks existing ordering. Estimate your peak throughput up front.</p></div>
+    <div class="pitfall"><h4>Hot partitions = skew</h4><p>If one key (say a celebrity's userId) dominates, its partition becomes a bottleneck while others sit idle. Watch for key skew.</p></div>
+  </div>
+
+  <div class="analogy">
+    <div class="a-emoji">🛣️</div>
+    <div class="a-body">
+      <h4>Partitions are highway lanes</h4>
+      <p>One lane (partition) keeps cars in strict order but limits how many can pass. Add lanes and more
+      cars flow in parallel — but a car in lane 1 might overtake a car in lane 3. Within a lane, order
+      holds; across lanes, it doesn't. Choosing lanes wisely (via the key) is the whole game.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 06 — CONSUMER GROUPS & SCALING
+============================================================ -->
+<div class="section-divider fade-in" id="groups">
+  <span class="level-pill lvl-inter">Intermediate</span>
+  <div class="section-number">06</div>
+  <h2>Consumer Groups &amp; Horizontal Scaling</h2>
+  <p>Consumer groups are how Kafka turns "read this topic" into a scalable, fault-tolerant workforce. They
+  also explain Kafka's two delivery modes: <strong>queue</strong> vs <strong>broadcast</strong>.</p>
+</div>
+
+<section class="fade-in">
+  <div class="diagram-card">
+    <h4>One Topic, Two Groups — Queue + Broadcast at Once</h4>
+    <svg viewBox="0 0 820 300" role="img" aria-label="A topic feeding two independent consumer groups">
+      <!-- partitions -->
+      <rect x="30" y="60" width="180" height="36" rx="7" fill="#eef2ff" stroke="#4f46e5"/><text x="120" y="84" text-anchor="middle" class="svg-text-sm">Partition 0</text>
+      <rect x="30" y="132" width="180" height="36" rx="7" fill="#f0fdfa" stroke="#0d9488"/><text x="120" y="156" text-anchor="middle" class="svg-text-sm">Partition 1</text>
+      <rect x="30" y="204" width="180" height="36" rx="7" fill="#fff7ed" stroke="#d97706"/><text x="120" y="228" text-anchor="middle" class="svg-text-sm">Partition 2</text>
+      <text x="120" y="40" text-anchor="middle" class="svg-text" style="fill:#475569">Topic "orders"</text>
+
+      <!-- group A (billing) -->
+      <rect x="330" y="30" width="200" height="110" rx="12" fill="#f8fafc" stroke="#4f46e5" stroke-dasharray="5 4"/>
+      <text x="430" y="50" text-anchor="middle" class="svg-text-sm" style="fill:#4f46e5">Group: billing (scales work)</text>
+      <rect x="350" y="62" width="76" height="30" rx="6" fill="#eef2ff" stroke="#4f46e5"/><text x="388" y="82" text-anchor="middle" class="svg-text-sm">C1</text>
+      <rect x="434" y="62" width="76" height="30" rx="6" fill="#eef2ff" stroke="#4f46e5"/><text x="472" y="82" text-anchor="middle" class="svg-text-sm">C2</text>
+      <rect x="392" y="100" width="76" height="30" rx="6" fill="#eef2ff" stroke="#4f46e5"/><text x="430" y="120" text-anchor="middle" class="svg-text-sm">C3</text>
+
+      <!-- group B (analytics) -->
+      <rect x="330" y="170" width="200" height="90" rx="12" fill="#f8fafc" stroke="#0d9488" stroke-dasharray="5 4"/>
+      <text x="430" y="190" text-anchor="middle" class="svg-text-sm" style="fill:#0d9488">Group: analytics (own copy)</text>
+      <rect x="370" y="202" width="120" height="34" rx="6" fill="#f0fdfa" stroke="#0d9488"/><text x="430" y="224" text-anchor="middle" class="svg-text-sm">Consumer X</text>
+
+      <!-- edges: each partition to one consumer in group A -->
+      <path d="M210 78 C270 78 300 77 350 77" class="svg-edge-active"/>
+      <path d="M210 150 C270 120 300 90 434 78" class="svg-edge-active"/>
+      <path d="M210 222 C280 200 320 130 392 115" class="svg-edge-active"/>
+      <!-- edges: all partitions to group B's single consumer (gets everything) -->
+      <path d="M210 90 C280 150 320 210 370 218" class="svg-edge-teal"/>
+      <path d="M210 150 C290 180 330 215 370 220" class="svg-edge-teal"/>
+      <path d="M210 222 C290 222 330 222 370 222" class="svg-edge-teal"/>
+    </svg>
+    <div class="caption">Within a group, partitions are split among consumers (load balancing). Across groups, every group gets the full stream (fan-out).</div>
+  </div>
+
+  <div class="cmp-grid">
+    <div class="cmp-card neutral">
+      <h4><span class="icon">📦</span>Same group = Queue semantics</h4>
+      <ul>
+        <li>Consumers in one group <strong>share</strong> the partitions</li>
+        <li>Each message processed by exactly <strong>one</strong> member</li>
+        <li>Add consumers (up to #partitions) to scale out</li>
+        <li>If a consumer dies, its partitions are <strong>rebalanced</strong> to survivors</li>
+      </ul>
+    </div>
+    <div class="cmp-card good">
+      <h4><span class="icon">📡</span>Different groups = Broadcast</h4>
+      <ul>
+        <li>Each group gets its <strong>own independent copy</strong> of the stream</li>
+        <li>Billing, analytics, and search can all read the same topic</li>
+        <li>Each group tracks its <strong>own offsets</strong></li>
+        <li>This is how one event feeds many systems with zero coupling</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pitfall-grid">
+    <div class="pitfall"><h4>Idle consumers</h4><p>If a group has more consumers than partitions, the extras sit idle — they get nothing. Partitions are the cap on parallelism.</p></div>
+    <div class="pitfall"><h4>Rebalance storms</h4><p>Every time a consumer joins/leaves, the group pauses to reassign partitions. Frequent restarts cause "rebalance storms" that stall consumption.</p></div>
+    <div class="pitfall tip"><h4>Commit offsets carefully</h4><p>Commit <em>after</em> processing for at-least-once; commit before and you risk losing messages on a crash. This choice is your delivery guarantee.</p></div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 07 — REPLICATION & FAULT TOLERANCE
+============================================================ -->
+<div class="section-divider fade-in" id="replication">
+  <span class="level-pill lvl-advanced">Advanced</span>
+  <div class="section-number">07</div>
+  <h2>Replication &amp; Fault Tolerance</h2>
+  <p>Distributing data is only half the story — Kafka also <strong>copies</strong> each partition across
+  brokers so a single machine failure never loses data. This is the leader/follower model.</p>
+</div>
+
+<section class="fade-in">
+  <div class="diagram-card">
+    <h4>Leader, Followers &amp; the In-Sync Replica Set (ISR)</h4>
+    <svg viewBox="0 0 820 280" role="img" aria-label="Partition replicated across three brokers">
+      <rect x="20" y="40" width="130" height="56" rx="10" fill="#eef2ff" stroke="#4f46e5"/>
+      <text x="85" y="64" text-anchor="middle" class="svg-text">✍️ Producer</text>
+      <text x="85" y="83" text-anchor="middle" class="svg-text-sm">writes</text>
+
+      <!-- leader -->
+      <rect x="240" y="30" width="200" height="76" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2" class="svg-pulse"/>
+      <text x="340" y="60" text-anchor="middle" class="svg-text" style="fill:#15803d">👑 Leader — Broker 1</text>
+      <text x="340" y="82" text-anchor="middle" class="svg-text-sm">Partition 0 (writable)</text>
+
+      <!-- followers -->
+      <rect x="240" y="150" width="200" height="50" rx="10" fill="#f0fdfa" stroke="#0d9488"/>
+      <text x="340" y="180" text-anchor="middle" class="svg-text" style="fill:#0f766e">Follower — Broker 2</text>
+      <rect x="240" y="214" width="200" height="50" rx="10" fill="#f0fdfa" stroke="#0d9488"/>
+      <text x="340" y="244" text-anchor="middle" class="svg-text" style="fill:#0f766e">Follower — Broker 3</text>
+
+      <!-- ISR label -->
+      <rect x="500" y="120" width="290" height="120" rx="12" fill="#fff7ed" stroke="#d97706" stroke-dasharray="5 4"/>
+      <text x="645" y="148" text-anchor="middle" class="svg-text" style="fill:#b45309">In-Sync Replicas (ISR)</text>
+      <text x="645" y="172" text-anchor="middle" class="svg-text-sm">Leader + caught-up followers</text>
+      <text x="645" y="196" text-anchor="middle" class="svg-text-sm">acks=all waits for the whole ISR</text>
+      <text x="645" y="220" text-anchor="middle" class="svg-text-sm">Leader dies → a follower is promoted</text>
+
+      <path d="M150 68 H240" class="svg-edge-active"/>
+      <path d="M340 106 V150" class="svg-edge-teal"/>
+      <path d="M320 106 C300 150 290 190 290 214" class="svg-edge-teal"/>
+      <path d="M440 80 C470 100 480 150 500 160" class="svg-edge"/>
+    </svg>
+    <div class="caption">Producers and consumers only talk to the leader. Followers silently replicate. If the leader fails, an in-sync follower is promoted — no data loss.</div>
+  </div>
+
+  <div class="prim-grid">
+    <div class="prim-card c-green">
+      <div class="prim-icon">👑</div>
+      <h4>Leader</h4>
+      <div class="prim-sub">handles I/O</div>
+      <p>One broker is the leader for each partition. <strong>All</strong> reads and writes go through it.</p>
+    </div>
+    <div class="prim-card c-teal">
+      <div class="prim-icon">📑</div>
+      <h4>Followers</h4>
+      <div class="prim-sub">replicate</div>
+      <p>Other brokers hold copies and continuously pull from the leader to stay current.</p>
+    </div>
+    <div class="prim-card c-amber">
+      <div class="prim-icon">✅</div>
+      <h4>ISR</h4>
+      <div class="prim-sub">in-sync replicas</div>
+      <p>The set of replicas fully caught up with the leader. Only these are eligible for promotion.</p>
+    </div>
+    <div class="prim-card c-indigo">
+      <div class="prim-icon">🔁</div>
+      <h4>Failover</h4>
+      <div class="prim-sub">auto-heal</div>
+      <p>Leader dies → controller elects a new leader from the ISR. Clients reconnect transparently.</p>
+    </div>
+  </div>
+
+  <div class="cmp-table-wrap">
+    <table class="cmp-table">
+      <thead><tr><th>Setting</th><th>What it does</th><th>Trade-off</th></tr></thead>
+      <tbody>
+        <tr><td>replication.factor = 3</td><td>Keeps 3 copies of each partition</td><td><span class="badge green">Safe</span> · 3× storage cost</td></tr>
+        <tr><td>acks = 0</td><td>Fire-and-forget; no wait</td><td><span class="badge red">Fastest</span> · can lose data</td></tr>
+        <tr><td>acks = 1</td><td>Wait for leader only</td><td><span class="badge amber">Balanced</span> · loss if leader dies before replicating</td></tr>
+        <tr><td>acks = all</td><td>Wait for the full ISR</td><td><span class="badge green">Safest</span> · highest latency</td></tr>
+        <tr><td>min.insync.replicas = 2</td><td>Reject writes if ISR shrinks below 2</td><td><span class="badge blue">Durable</span> · may block writes during outages</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 08 — DELIVERY SEMANTICS
+============================================================ -->
+<div class="section-divider fade-in" id="delivery">
+  <span class="level-pill lvl-advanced">Advanced</span>
+  <div class="section-number">08</div>
+  <h2>Delivery Semantics — the Big Trade-off</h2>
+  <p>"Will my message be processed exactly once?" is <em>the</em> question in event streaming. Kafka offers
+  three guarantees, each trading safety for speed and complexity.</p>
+</div>
+
+<section class="fade-in">
+  <div class="prim-grid">
+    <div class="prim-card c-rose">
+      <div class="prim-num">≤1</div>
+      <div class="prim-icon">🏃</div>
+      <h4>At-most-once</h4>
+      <div class="prim-sub">commit before processing</div>
+      <p>Offset is committed before the message is processed. If you crash mid-process, the message is
+      <strong>lost</strong> — never re-read.</p>
+      <p><strong>Use when:</strong> losing the odd event is fine — metrics, telemetry, dashboards.</p>
+    </div>
+    <div class="prim-card c-sky">
+      <div class="prim-num">≥1</div>
+      <div class="prim-icon">🔂</div>
+      <h4>At-least-once</h4>
+      <div class="prim-sub">commit after processing</div>
+      <p>Offset is committed only after processing succeeds. A crash means you <strong>re-read</strong> and
+      may process a message twice — duplicates are possible.</p>
+      <p><strong>Use when:</strong> you must never lose data and can make handlers idempotent. The common default.</p>
+    </div>
+    <div class="prim-card c-green">
+      <div class="prim-num">=1</div>
+      <div class="prim-icon">🎯</div>
+      <h4>Exactly-once (EOS)</h4>
+      <div class="prim-sub">idempotent + transactions</div>
+      <p>Kafka's transactional producer + idempotence ensures each message is processed <strong>once and
+      only once</strong>, even across failures.</p>
+      <p><strong>Use when:</strong> money moves — payments, ledgers, billing. Costs throughput &amp; complexity.</p>
+    </div>
+  </div>
+
+  <div class="diagram-card">
+    <h4>Where the Offset Commit Happens Decides Everything</h4>
+    <svg viewBox="0 0 820 200" role="img" aria-label="Order of process and commit defines delivery semantics">
+      <!-- at most once -->
+      <text x="20" y="40" class="svg-text" style="fill:#e11d48">At-most-once</text>
+      <rect x="180" y="20" width="120" height="34" rx="7" fill="#fff1f3" stroke="#e11d48"/><text x="240" y="42" text-anchor="middle" class="svg-text-sm">commit offset</text>
+      <rect x="330" y="20" width="120" height="34" rx="7" fill="#f8fafc" stroke="#475569"/><text x="390" y="42" text-anchor="middle" class="svg-text-sm">process</text>
+      <path d="M300 37 H330" class="svg-edge"/>
+      <text x="520" y="42" class="svg-text-sm" style="fill:#e11d48">crash between = message lost</text>
+
+      <!-- at least once -->
+      <text x="20" y="110" class="svg-text" style="fill:#0284c7">At-least-once</text>
+      <rect x="180" y="90" width="120" height="34" rx="7" fill="#eff6ff" stroke="#0284c7"/><text x="240" y="112" text-anchor="middle" class="svg-text-sm">process</text>
+      <rect x="330" y="90" width="120" height="34" rx="7" fill="#eff6ff" stroke="#0284c7"/><text x="390" y="112" text-anchor="middle" class="svg-text-sm">commit offset</text>
+      <path d="M300 107 H330" class="svg-edge"/>
+      <text x="520" y="112" class="svg-text-sm" style="fill:#0284c7">crash between = re-read (dup)</text>
+
+      <!-- exactly once -->
+      <text x="20" y="180" class="svg-text" style="fill:#16a34a">Exactly-once</text>
+      <rect x="180" y="160" width="270" height="34" rx="7" fill="#f0fdf4" stroke="#16a34a"/><text x="315" y="182" text-anchor="middle" class="svg-text-sm">process + commit in one transaction</text>
+      <text x="520" y="182" class="svg-text-sm" style="fill:#16a34a">all-or-nothing = no loss, no dup</text>
+    </svg>
+  </div>
+
+  <div class="big-quote">
+    There is no "best" guarantee — only the right one for your data. <span>Pick at-least-once + idempotency</span>
+    for most systems; reserve exactly-once for money and inventory.
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 09 — SYSTEM DESIGN TRADE-OFFS
+============================================================ -->
+<div class="section-divider fade-in" id="design">
+  <span class="level-pill lvl-advanced">Advanced</span>
+  <div class="section-number">09</div>
+  <h2>System-Design Trade-offs That Actually Bite</h2>
+  <p>An expert isn't someone who knows the components — it's someone who knows what breaks at scale. Here
+  are the decisions you'll revisit again and again.</p>
+</div>
+
+<section class="fade-in">
+  <div class="cmp-table-wrap">
+    <table class="cmp-table">
+      <thead><tr><th>Decision</th><th>Lean this way for…</th><th>…at the cost of</th></tr></thead>
+      <tbody>
+        <tr><td>More partitions</td><td><span class="badge green">Throughput</span> &amp; parallelism</td><td>More open files, slower failover, more rebalances, end-to-end latency</td></tr>
+        <tr><td>Fewer partitions</td><td><span class="badge blue">Simplicity</span> &amp; ordering</td><td>A hard ceiling on consumer parallelism</td></tr>
+        <tr><td>Long retention</td><td><span class="badge green">Replayability</span> &amp; audit</td><td>Storage cost &amp; bigger blast radius</td></tr>
+        <tr><td>Short retention</td><td><span class="badge blue">Cheap</span> storage</td><td>Late/slow consumers miss data</td></tr>
+        <tr><td>Large batches / linger</td><td><span class="badge green">Throughput</span> (compression wins)</td><td>Higher latency per message</td></tr>
+        <tr><td>Small batches</td><td><span class="badge amber">Low latency</span></td><td>Lower throughput, less compression</td></tr>
+        <tr><td>acks=all + RF=3</td><td><span class="badge green">Durability</span></td><td>Latency &amp; 3× storage</td></tr>
+        <tr><td>Compaction</td><td><span class="badge blue">Latest-value</span> state (changelogs)</td><td>Loses full history; not for event logs</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Kafka vs. the alternatives</h3>
+  <div class="cmp-table-wrap">
+    <table class="cmp-table">
+      <thead><tr><th>Need</th><th>Reach for</th><th>Why not Kafka</th></tr></thead>
+      <tbody>
+        <tr><td>High-throughput event streaming, replay, fan-out</td><td><span class="badge green">Kafka</span></td><td>—</td></tr>
+        <tr><td>Complex routing, per-message TTL, priority queues</td><td>RabbitMQ</td><td>Kafka has no rich routing or per-message ack</td></tr>
+        <tr><td>Simple managed pub/sub, no ops</td><td>Cloud Pub/Sub / SQS+SNS</td><td>Kafka needs operational expertise (or a managed offering)</td></tr>
+        <tr><td>Request/response, low fan-out RPC</td><td>gRPC / REST</td><td>Kafka is async by nature</td></tr>
+        <tr><td>Long-term queryable storage</td><td>A database / warehouse</td><td>Kafka is a log, not a query engine</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="pitfall-grid">
+    <div class="pitfall"><h4>Treating Kafka as a database</h4><p>Kafka is a log, not a store you query by primary key. Use it to move and buffer events; project state into a real datastore for lookups.</p></div>
+    <div class="pitfall"><h4>One giant topic</h4><p>Cramming unrelated events into one topic couples consumers and complicates schemas. Model topics around bounded domains.</p></div>
+    <div class="pitfall"><h4>Ignoring consumer lag</h4><p>Lag (how far behind a group is) is your #1 health signal. Alert on it before it becomes a backlog you can't drain.</p></div>
+    <div class="pitfall tip"><h4>Schema registry from day one</h4><p>Use Avro/Protobuf + a schema registry so producers and consumers evolve independently without breaking each other.</p></div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 10 — REAL-TIME EXAMPLES
+============================================================ -->
+<div class="section-divider fade-in" id="examples">
+  <span class="level-pill lvl-inter">Applied</span>
+  <div class="section-number">10</div>
+  <h2>Kafka in the Real World</h2>
+  <p>Theory clicks when you see it shipped. Here are seven streaming systems you use every week — and the
+  Kafka pattern behind each.</p>
+</div>
+
+<section class="fade-in">
+  <div class="uc-grid">
+    <div class="uc-card">
+      <div class="uc-icon">💳</div>
+      <h4>Payments &amp; fraud detection</h4>
+      <p>Every swipe becomes a <code>transaction</code> event. Fraud, limit, and ledger services each
+      consume the stream and decide in milliseconds.</p>
+      <div class="tags"><span class="tag">at-least-once</span><span class="tag">keyed by account</span></div>
+      <span class="uc-real">Real: <strong>PayPal, Google Pay</strong> stream transactions for real-time risk scoring.</span>
+    </div>
+    <div class="uc-card">
+      <div class="uc-icon">🚗</div>
+      <h4>Ride-hailing dispatch</h4>
+      <p>Driver GPS pings flood in as events; matching, pricing (surge), and ETA services react live to
+      the moving fleet.</p>
+      <div class="tags"><span class="tag">geo-partitioned</span><span class="tag">low latency</span></div>
+      <span class="uc-real">Real: <strong>Uber</strong> runs trillions of messages/day through Kafka.</span>
+    </div>
+    <div class="uc-card">
+      <div class="uc-icon">🎬</div>
+      <h4>Streaming &amp; recommendations</h4>
+      <p>Every play, pause, and scrub is an event. Real-time pipelines power "Because you watched…" and
+      detect playback issues instantly.</p>
+      <div class="tags"><span class="tag">clickstream</span><span class="tag">high volume</span></div>
+      <span class="uc-real">Real: <strong>Netflix</strong> ingests billions of events/day via Kafka.</span>
+    </div>
+    <div class="uc-card">
+      <div class="uc-icon">📰</div>
+      <h4>Activity feeds &amp; notifications</h4>
+      <p>Likes, follows, and comments publish to topics; feed-builders and push-notification services fan
+      out from the same stream.</p>
+      <div class="tags"><span class="tag">fan-out</span><span class="tag">broadcast</span></div>
+      <span class="uc-real">Real: <strong>LinkedIn</strong> (Kafka's birthplace) powers its activity pipeline.</span>
+    </div>
+    <div class="uc-card">
+      <div class="uc-icon">🪵</div>
+      <h4>Log &amp; metrics aggregation</h4>
+      <p>Thousands of services ship logs/metrics into Kafka, which buffers and feeds Elasticsearch,
+      data lakes, and alerting — decoupled from the apps.</p>
+      <div class="tags"><span class="tag">no key</span><span class="tag">throughput</span></div>
+      <span class="uc-real">Real: classic "central pipeline" pattern across most large platforms.</span>
+    </div>
+    <div class="uc-card">
+      <div class="uc-icon">🛒</div>
+      <h4>E-commerce order pipeline</h4>
+      <p>An <code>order_placed</code> event triggers inventory, payment, shipping, and email — each an
+      independent consumer, each scalable on its own.</p>
+      <div class="tags"><span class="tag">event-driven</span><span class="tag">microservices</span></div>
+      <span class="uc-real">Real: <strong>Shopify, Walmart</strong> use Kafka for order choreography.</span>
+    </div>
+    <div class="uc-card">
+      <div class="uc-icon">🏭</div>
+      <h4>IoT &amp; sensor telemetry</h4>
+      <p>Factory and vehicle sensors emit readings continuously. Stream processors detect anomalies and
+      trigger predictive-maintenance alerts.</p>
+      <div class="tags"><span class="tag">time-series</span><span class="tag">windowed</span></div>
+      <span class="uc-real">Real: connected-car &amp; industrial-IoT platforms stream telemetry through Kafka.</span>
+    </div>
+  </div>
+
+  <h3>Worked example — a Google-Pay-style payment flow</h3>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div>
+        <h4>Produce the transaction</h4>
+        <p>The mobile app's payment service publishes a <code>transaction</code> event keyed by
+        <code>accountId</code> so all of one account's events stay ordered in one partition.</p>
+        <div class="step-detail"><span class="lbl"># producer</span><br>producer.send("payments", key=accountId, value=txn)  <span class="out"># → partition = hash(accountId) % N</span></div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div>
+        <h4>Kafka stores &amp; replicates it</h4>
+        <p>The leader broker appends the event, assigns it an offset, and replicates to followers
+        (<code>acks=all</code>, RF=3) before acknowledging — so it survives a broker crash.</p>
+        <div class="step-detail"><span class="lbl">payments-P3</span> offset 10472 ← txn  <span class="out">✓ replicated to ISR {b1,b2,b3}</span></div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div>
+        <h4>Multiple groups react in parallel</h4>
+        <p>Independent consumer groups read the same stream: <code>fraud</code> scores risk,
+        <code>limits</code> checks balances, <code>ledger</code> records the entry — each at its own pace.</p>
+        <div class="step-detail"><span class="lbl">group=fraud</span> reads 10472 → score 0.02  <span class="out">OK</span><br><span class="lbl">group=ledger</span> reads 10472 → append to book</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div>
+        <h4>Commit, and survive failure</h4>
+        <p>Each group commits its offset <em>after</em> processing (at-least-once). If <code>fraud</code>
+        crashes, it resumes from its last committed offset — no transaction is missed.</p>
+        <div class="step-detail"><span class="lbl">group=fraud</span> commit offset 10473  <span class="out"># resume here after restart</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 11 — EXPERT TOPICS
+============================================================ -->
+<div class="section-divider fade-in" id="expert">
+  <span class="level-pill lvl-expert">Expert</span>
+  <div class="section-number">11</div>
+  <h2>Expert Tier — Beyond the Core</h2>
+  <p>Once the fundamentals are second nature, the Kafka ecosystem opens up. These are the pieces that turn
+  Kafka from a message bus into a full streaming platform.</p>
+</div>
+
+<section class="fade-in">
+  <div class="prim-grid">
+    <div class="prim-card c-indigo">
+      <div class="prim-icon">🔗</div>
+      <h4>Kafka Connect</h4>
+      <div class="prim-sub">no-code integration</div>
+      <p>A framework of ready-made <em>connectors</em> that pump data in/out of Kafka — databases (CDC via
+      Debezium), S3, Elasticsearch — without writing producer/consumer code.</p>
+    </div>
+    <div class="prim-card c-teal">
+      <div class="prim-icon">🌊</div>
+      <h4>Kafka Streams &amp; ksqlDB</h4>
+      <div class="prim-sub">stream processing</div>
+      <p>A client library to transform, join, aggregate, and window streams in real time — stateful
+      processing with exactly-once, expressed in Java or even SQL (ksqlDB).</p>
+    </div>
+    <div class="prim-card c-amber">
+      <div class="prim-icon">🗳️</div>
+      <h4>KRaft (no ZooKeeper)</h4>
+      <div class="prim-sub">self-managed metadata</div>
+      <p>Modern Kafka replaces ZooKeeper with an internal <strong>Raft</strong> quorum of controllers.
+      Fewer systems to run, faster failover, and metadata that scales to millions of partitions.</p>
+    </div>
+    <div class="prim-card c-sky">
+      <div class="prim-icon">🧊</div>
+      <h4>Tiered storage</h4>
+      <div class="prim-sub">infinite retention</div>
+      <p>Offload old log segments to cheap object storage (S3/GCS) while keeping hot data on broker disks —
+      effectively unlimited retention at a fraction of the cost.</p>
+    </div>
+    <div class="prim-card c-rose">
+      <div class="prim-icon">🧬</div>
+      <h4>Schema Registry</h4>
+      <div class="prim-sub">contract enforcement</div>
+      <p>Stores and versions Avro/Protobuf/JSON schemas, enforcing compatibility so producers and consumers
+      evolve safely without breaking the wire format.</p>
+    </div>
+    <div class="prim-card c-green">
+      <div class="prim-icon">🪞</div>
+      <h4>MirrorMaker / Geo-replication</h4>
+      <div class="prim-sub">multi-region</div>
+      <p>Replicate topics across clusters and regions for disaster recovery, data locality, and global
+      active-active streaming.</p>
+    </div>
+  </div>
+
+  <div class="diagram-card">
+    <h4>The Modern Kafka Platform — End to End</h4>
+    <svg viewBox="0 0 820 300" role="img" aria-label="Full Kafka platform with connect, streams, and sinks">
+      <!-- sources -->
+      <rect x="20" y="40" width="120" height="38" rx="8" fill="#eef2ff" stroke="#4f46e5"/><text x="80" y="64" text-anchor="middle" class="svg-text-sm">DB (CDC)</text>
+      <rect x="20" y="100" width="120" height="38" rx="8" fill="#eef2ff" stroke="#4f46e5"/><text x="80" y="124" text-anchor="middle" class="svg-text-sm">Apps / Services</text>
+      <rect x="20" y="160" width="120" height="38" rx="8" fill="#eef2ff" stroke="#4f46e5"/><text x="80" y="184" text-anchor="middle" class="svg-text-sm">IoT Devices</text>
+
+      <!-- connect in -->
+      <rect x="190" y="90" width="90" height="58" rx="9" fill="#ede9fe" stroke="#7c3aed"/><text x="235" y="115" text-anchor="middle" class="svg-text-sm" style="fill:#6d28d9">Kafka</text><text x="235" y="132" text-anchor="middle" class="svg-text-sm" style="fill:#6d28d9">Connect</text>
+
+      <!-- kafka core -->
+      <rect x="330" y="60" width="150" height="120" rx="14" fill="#0f172a" class="svg-pulse"/><text x="405" y="105" text-anchor="middle" class="svg-text-w">Kafka</text><text x="405" y="126" text-anchor="middle" style="fill:#94a3b8;font-family:var(--mono);font-size:10px">topics · partitions</text><text x="405" y="146" text-anchor="middle" style="fill:#34d399;font-family:var(--mono);font-size:10px">KRaft · RF=3</text>
+
+      <!-- streams -->
+      <rect x="330" y="210" width="150" height="50" rx="10" fill="#f0fdfa" stroke="#0d9488"/><text x="405" y="235" text-anchor="middle" class="svg-text-sm" style="fill:#0f766e">Kafka Streams</text><text x="405" y="251" text-anchor="middle" class="svg-text-sm">join · window · agg</text>
+
+      <!-- connect out -->
+      <rect x="540" y="90" width="90" height="58" rx="9" fill="#ede9fe" stroke="#7c3aed"/><text x="585" y="115" text-anchor="middle" class="svg-text-sm" style="fill:#6d28d9">Kafka</text><text x="585" y="132" text-anchor="middle" class="svg-text-sm" style="fill:#6d28d9">Connect</text>
+
+      <!-- sinks -->
+      <rect x="680" y="40" width="120" height="38" rx="8" fill="#f0fdfa" stroke="#0d9488"/><text x="740" y="64" text-anchor="middle" class="svg-text-sm">Data Lake / S3</text>
+      <rect x="680" y="100" width="120" height="38" rx="8" fill="#f0fdfa" stroke="#0d9488"/><text x="740" y="124" text-anchor="middle" class="svg-text-sm">Elasticsearch</text>
+      <rect x="680" y="160" width="120" height="38" rx="8" fill="#f0fdfa" stroke="#0d9488"/><text x="740" y="184" text-anchor="middle" class="svg-text-sm">Warehouse</text>
+
+      <!-- edges -->
+      <path d="M140 59 C165 70 175 100 190 110" class="svg-edge-active"/>
+      <path d="M140 119 H190" class="svg-edge-active"/>
+      <path d="M140 179 C165 165 175 135 190 128" class="svg-edge-active"/>
+      <path d="M280 119 H330" class="svg-edge-active"/>
+      <path d="M405 180 V210" class="svg-edge-teal"/>
+      <path d="M480 120 H540" class="svg-edge-teal"/>
+      <path d="M630 110 C655 80 665 64 680 60" class="svg-edge-teal"/>
+      <path d="M630 119 H680" class="svg-edge-teal"/>
+      <path d="M630 128 C655 150 665 170 680 178" class="svg-edge-teal"/>
+    </svg>
+    <div class="caption">Connect ingests, Kafka buffers, Streams transforms, Connect delivers — all decoupled and independently scalable.</div>
+  </div>
+
+  <div class="code-block">
+    <div class="ctitle"><span class="dot" style="background:#f472b6"></span><span class="dot" style="background:#fbbf24"></span><span class="dot" style="background:#34d399"></span>&nbsp;&nbsp;kafka_streams_wordcount.java — stateful stream processing</div>
+<pre><span class="cm">// Read a stream, count words in real time, write results back to Kafka</span>
+<span class="cls">StreamsBuilder</span> builder = <span class="kw">new</span> <span class="cls">StreamsBuilder</span>();
+
+<span class="cls">KStream</span>&lt;<span class="cls">String</span>, <span class="cls">String</span>&gt; lines = builder.<span class="fn">stream</span>(<span class="str">"text-input"</span>);
+
+lines
+  .<span class="fn">flatMapValues</span>(line -&gt; <span class="cls">Arrays</span>.<span class="fn">asList</span>(line.<span class="fn">toLowerCase</span>().<span class="fn">split</span>(<span class="str">"\\W+"</span>)))
+  .<span class="fn">groupBy</span>((key, word) -&gt; word)
+  .<span class="fn">count</span>()                       <span class="cm">// stateful aggregation</span>
+  .<span class="fn">toStream</span>()
+  .<span class="fn">to</span>(<span class="str">"word-counts"</span>);          <span class="cm">// publish results to a new topic</span>
+
+<span class="kw">new</span> <span class="cls">KafkaStreams</span>(builder.<span class="fn">build</span>(), props).<span class="fn">start</span>();
+</pre>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 12 — BEST PRACTICES & PITFALLS
+============================================================ -->
+<div class="section-divider fade-in" id="pitfalls">
+  <span class="level-pill lvl-expert">Mastery</span>
+  <div class="section-number">12</div>
+  <h2>Best Practices &amp; Production Wisdom</h2>
+  <p>The difference between "it works on my laptop" and "it survives Black Friday." A condensed checklist
+  earned from real outages.</p>
+</div>
+
+<section class="fade-in">
+  <div class="pitfall-grid">
+    <div class="pitfall tip"><h4>Plan partitions for peak</h4><p>Size partition count to your highest expected throughput and consumer parallelism. Growing later breaks key ordering.</p></div>
+    <div class="pitfall tip"><h4>Replicate ≥ 3, min.insync ≥ 2</h4><p>The standard durable default. Survives a single broker loss without blocking writes.</p></div>
+    <div class="pitfall tip"><h4>Make consumers idempotent</h4><p>With at-least-once, duplicates happen. Dedupe by key/offset or design handlers that are safe to re-run.</p></div>
+    <div class="pitfall tip"><h4>Monitor consumer lag</h4><p>Lag is the heartbeat. Alert when a group falls behind so you can scale consumers before a backlog forms.</p></div>
+    <div class="pitfall tip"><h4>Use a schema registry</h4><p>Enforce compatible schema evolution so a producer change never silently breaks downstream consumers.</p></div>
+    <div class="pitfall tip"><h4>Right-size retention</h4><p>Match retention to replay needs and budget. Use log compaction for changelog/state topics.</p></div>
+    <div class="pitfall"><h4>Don't block in the consumer</h4><p>Slow processing inside <code>poll()</code> triggers rebalances and stalls. Offload heavy work or tune <code>max.poll.interval.ms</code>.</p></div>
+    <div class="pitfall"><h4>Don't ship without DR</h4><p>A single-region cluster is a single point of failure. Plan MirrorMaker/geo-replication before you need it.</p></div>
+    <div class="pitfall"><h4>Don't over-partition</h4><p>Thousands of needless partitions slow failover and recovery. More is not always better.</p></div>
+  </div>
+
+  <div class="usecase">
+    <div class="uc-label">The takeaway</div>
+    <div class="uc-title">Kafka = a distributed, durable, replayable commit log — and every design choice trades durability, latency, throughput, or ordering against the others.</div>
+    <p>Master the components, then master the trade-offs. That second step is what turns a Kafka user into
+    a Kafka architect. Producers write, partitions parallelize, replicas protect, consumer groups scale,
+    and offsets remember — all working in harmony to move data reliably at any scale.</p>
+  </div>
+
+  <div class="term-row">
+    <span class="term"><strong>Producer</strong> writes</span>
+    <span class="term"><strong>Topic</strong> organizes</span>
+    <span class="term"><strong>Partition</strong> parallelizes</span>
+    <span class="term"><strong>Offset</strong> remembers</span>
+    <span class="term"><strong>Broker</strong> stores</span>
+    <span class="term"><strong>Cluster</strong> scales</span>
+    <span class="term"><strong>Replica</strong> protects</span>
+    <span class="term"><strong>Consumer Group</strong> shares</span>
+    <span class="term"><strong>KRaft</strong> coordinates</span>
+  </div>
+</section>
+
+<!-- ============================================================
+     SENIOR-ENGINEER DEEP-DIVE BANNER
+============================================================ -->
+<section class="fade-in">
+  <div class="big-quote" style="border-left-color:var(--rose)">
+    <span>Senior Engineer Deep Dive.</span> You know the components. Now master the seven hard problems that
+    decide whether a Kafka platform survives production: rebalancing, offsets, the controller, schema
+    evolution, retention, security, and observability.
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 13 — REBALANCING & DYNAMIC PARTITION SCALING
+============================================================ -->
+<div class="section-divider fade-in" id="rebalance">
+  <span class="level-pill lvl-expert">Expert</span>
+  <div class="section-number">13</div>
+  <h2>Rebalancing &amp; the Cost of Scaling Partitions</h2>
+  <p>Partitions are the fundamental unit of <strong>parallelism</strong> — each one an ordered, immutable
+  append-only log. But changing how many you have, or who reads them, triggers a <strong>rebalance</strong>:
+  Kafka's most misunderstood (and most disruptive) operation.</p>
+</div>
+
+<section class="fade-in">
+  <div class="prim-grid">
+    <div class="prim-card c-indigo">
+      <div class="prim-icon">🔑</div>
+      <h4>Keyed → sticky partition</h4>
+      <div class="prim-sub">order preserved</div>
+      <p>A producer key is hashed to a partition, so all records for that key land together and stay ordered
+      — essential for per-entity state.</p>
+    </div>
+    <div class="prim-card c-teal">
+      <div class="prim-icon">🎲</div>
+      <h4>No key → round-robin</h4>
+      <div class="prim-sub">even load</div>
+      <p>Without a key, Kafka spreads records round-robin across partitions, balancing load for maximum
+      throughput.</p>
+    </div>
+    <div class="prim-card c-amber">
+      <div class="prim-icon">👤</div>
+      <h4>One partition → one consumer</h4>
+      <div class="prim-sub">per group</div>
+      <p>Within a consumer group, each partition is owned by exactly one consumer at a time — guaranteeing no
+      duplicate processing inside the group.</p>
+    </div>
+    <div class="prim-card c-rose">
+      <div class="prim-icon">⚖️</div>
+      <h4>Auto load-balancing</h4>
+      <div class="prim-sub">rebalance</div>
+      <p>Add or lose a consumer and Kafka reassigns partitions across the group so work stays evenly
+      distributed.</p>
+    </div>
+  </div>
+
+  <div class="diagram-card">
+    <h4>Adding a Partition Triggers a Rebalance</h4>
+    <div class="diagram-scroll">
+      <svg viewBox="0 0 860 300" role="img" aria-label="Before and after adding a partition and rebalancing consumers">
+        <!-- BEFORE -->
+        <text x="160" y="30" text-anchor="middle" class="svg-text" style="fill:#475569">BEFORE · 2 partitions</text>
+        <rect x="30" y="55" width="110" height="34" rx="7" fill="#eef2ff" stroke="#4f46e5"/><text x="85" y="77" text-anchor="middle" class="svg-text-sm">P0</text>
+        <rect x="30" y="105" width="110" height="34" rx="7" fill="#f0fdfa" stroke="#0d9488"/><text x="85" y="127" text-anchor="middle" class="svg-text-sm">P1</text>
+        <rect x="180" y="55" width="110" height="34" rx="7" fill="#f8fafc" stroke="#475569"/><text x="235" y="77" text-anchor="middle" class="svg-text-sm">Consumer 1</text>
+        <rect x="180" y="105" width="110" height="34" rx="7" fill="#f8fafc" stroke="#475569"/><text x="235" y="127" text-anchor="middle" class="svg-text-sm">Consumer 2</text>
+        <path d="M140 72 H180" class="svg-edge-active"/>
+        <path d="M140 122 H180" class="svg-edge-teal"/>
+
+        <!-- REBALANCE burst -->
+        <rect x="330" y="70" width="180" height="120" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2" class="svg-pulse"/>
+        <text x="420" y="105" text-anchor="middle" class="svg-text" style="fill:#b45309">⚖️ REBALANCE</text>
+        <text x="420" y="128" text-anchor="middle" class="svg-text-sm">brief stop-the-world</text>
+        <text x="420" y="148" text-anchor="middle" class="svg-text-sm">partitions revoked</text>
+        <text x="420" y="168" text-anchor="middle" class="svg-text-sm">+ reassigned</text>
+        <path d="M290 100 C310 110 315 120 330 125" class="svg-edge"/>
+
+        <!-- AFTER -->
+        <text x="700" y="30" text-anchor="middle" class="svg-text" style="fill:#475569">AFTER · 3 partitions</text>
+        <rect x="560" y="45" width="100" height="30" rx="7" fill="#eef2ff" stroke="#4f46e5"/><text x="610" y="65" text-anchor="middle" class="svg-text-sm">P0</text>
+        <rect x="560" y="92" width="100" height="30" rx="7" fill="#f0fdfa" stroke="#0d9488"/><text x="610" y="112" text-anchor="middle" class="svg-text-sm">P1</text>
+        <rect x="560" y="139" width="100" height="30" rx="7" fill="#fef9c3" stroke="#d97706"/><text x="610" y="159" text-anchor="middle" class="svg-text-sm">P2 (new)</text>
+        <rect x="710" y="45" width="120" height="30" rx="7" fill="#f8fafc" stroke="#475569"/><text x="770" y="65" text-anchor="middle" class="svg-text-sm">Consumer 1</text>
+        <rect x="710" y="92" width="120" height="30" rx="7" fill="#f8fafc" stroke="#475569"/><text x="770" y="112" text-anchor="middle" class="svg-text-sm">Consumer 2</text>
+        <rect x="710" y="139" width="120" height="30" rx="7" fill="#f8fafc" stroke="#475569"/><text x="770" y="159" text-anchor="middle" class="svg-text-sm">Consumer 3</text>
+        <path d="M660 60 H710" class="svg-edge-active"/>
+        <path d="M660 107 H710" class="svg-edge-teal"/>
+        <path d="M660 154 H710" class="svg-edge-active"/>
+        <path d="M510 130 C535 140 545 150 560 154" class="svg-edge"/>
+        <text x="430" y="230" text-anchor="middle" class="svg-text-sm" style="fill:#e11d48">⚠ During the rebalance, consumption pauses — and the new P2 starts empty until fresh data arrives.</text>
+      </svg>
+    </div>
+    <div class="scroll-hint">swipe to explore</div>
+    <div class="caption">Cooperative rebalancing gives every consumer a fair share — but the reassignment costs a brief stall.</div>
+  </div>
+
+  <div class="cmp-grid">
+    <div class="cmp-card neutral">
+      <h4><span class="icon">🌀</span>What a rebalance costs</h4>
+      <ul>
+        <li><strong>Brief unavailability:</strong> assignments are shuffled, so processing pauses momentarily</li>
+        <li><strong>Data redistribution:</strong> new partitions start empty, so their consumer is idle until data flows</li>
+        <li><strong>Latency:</strong> every group member must learn the new assignment before resuming</li>
+        <li>Frequent restarts cause <strong>rebalance storms</strong> that compound the stall</li>
+      </ul>
+    </div>
+    <div class="cmp-card good">
+      <h4><span class="icon">🤝</span>Why Kafka does it anyway</h4>
+      <ul>
+        <li>The <strong>cooperative rebalancing</strong> protocol gives each consumer a fair share of load</li>
+        <li>It only revokes the partitions that actually need to move — minimizing disruption</li>
+        <li>It keeps the group correct: every partition owned by exactly one consumer</li>
+        <li>Net result: efficient, elastic scaling — at a small, predictable cost</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pitfall-grid">
+    <div class="pitfall"><h4>Adding partitions breaks key order</h4><p>New partitions re-route existing keys, so the per-key ordering guarantee no longer holds for old data. Size partitions for peak up front.</p></div>
+    <div class="pitfall tip"><h4>Use static membership</h4><p><code>group.instance.id</code> lets a restarting consumer reclaim its partitions without a full rebalance — ideal for rolling deploys.</p></div>
+    <div class="pitfall tip"><h4>Prefer cooperative-sticky</h4><p>The <code>CooperativeStickyAssignor</code> moves only what's necessary instead of revoking everything, shrinking the stall window.</p></div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 14 — OFFSET MANAGEMENT
+============================================================ -->
+<div class="section-divider fade-in" id="offsets">
+  <span class="level-pill lvl-expert">Expert</span>
+  <div class="section-number">14</div>
+  <h2>Offset Management &amp; Delivery Guarantees, Configured</h2>
+  <p>An offset is just a position — but <em>when</em> and <em>how</em> you commit it is what turns Kafka
+  into at-most-once, at-least-once, or exactly-once. This is the most consequential config choice you'll
+  make.</p>
+</div>
+
+<section class="fade-in">
+  <div class="diagram-card">
+    <h4>Where Offsets Live &amp; How They're Committed</h4>
+    <div class="diagram-scroll">
+      <svg viewBox="0 0 820 250" role="img" aria-label="Consumer committing offsets to the internal consumer offsets topic">
+        <rect x="20" y="90" width="150" height="60" rx="10" fill="#f0fdfa" stroke="#0d9488"/>
+        <text x="95" y="116" text-anchor="middle" class="svg-text">📥 Consumer</text>
+        <text x="95" y="135" text-anchor="middle" class="svg-text-sm">process → commit</text>
+
+        <rect x="250" y="60" width="180" height="120" rx="14" fill="#0f172a" class="svg-pulse"/>
+        <text x="340" y="100" text-anchor="middle" class="svg-text-w">Partition log</text>
+        <g>
+          <rect x="268" y="120" width="28" height="28" rx="4" fill="#334155"/><text x="282" y="139" text-anchor="middle" style="fill:#94a3b8;font-family:var(--mono);font-size:10px">0</text>
+          <rect x="300" y="120" width="28" height="28" rx="4" fill="#334155"/><text x="314" y="139" text-anchor="middle" style="fill:#94a3b8;font-family:var(--mono);font-size:10px">1</text>
+          <rect x="332" y="120" width="28" height="28" rx="4" fill="#1e293b" stroke="#34d399"/><text x="346" y="139" text-anchor="middle" style="fill:#34d399;font-family:var(--mono);font-size:10px">2</text>
+          <rect x="364" y="120" width="28" height="28" rx="4" fill="#334155"/><text x="378" y="139" text-anchor="middle" style="fill:#94a3b8;font-family:var(--mono);font-size:10px">3</text>
+        </g>
+
+        <rect x="520" y="80" width="280" height="90" rx="12" fill="#fff7ed" stroke="#d97706" stroke-dasharray="5 4"/>
+        <text x="660" y="108" text-anchor="middle" class="svg-text" style="fill:#b45309">__consumer_offsets</text>
+        <text x="660" y="130" text-anchor="middle" class="svg-text-sm">internal compacted topic</text>
+        <text x="660" y="150" text-anchor="middle" class="svg-text-sm">group → topic → partition → offset</text>
+
+        <path d="M170 120 H250" class="svg-edge-teal"/>
+        <path d="M430 120 C470 110 490 115 520 120" class="svg-edge-active"/>
+      </svg>
+    </div>
+    <div class="scroll-hint">swipe to explore</div>
+    <div class="caption">Committed offsets are stored in Kafka's own <code>__consumer_offsets</code> topic, so a restarted consumer resumes exactly where it left off.</div>
+  </div>
+
+  <div class="cmp-grid">
+    <div class="cmp-card neutral">
+      <h4><span class="icon">🤖</span>Automatic commit</h4>
+      <ul>
+        <li><code>enable.auto.commit=true</code> commits on a timer</li>
+        <li>Simple — zero offset code</li>
+        <li>Risk: commits an offset for a message you haven't finished processing → <strong>data loss</strong> on crash</li>
+        <li>Fine for tolerant, idempotent workloads</li>
+      </ul>
+    </div>
+    <div class="cmp-card good">
+      <h4><span class="icon">🎚️</span>Manual commit</h4>
+      <ul>
+        <li><code>enable.auto.commit=false</code> + <code>commitSync()</code> / <code>commitAsync()</code></li>
+        <li>Commit <strong>after</strong> processing → at-least-once safety</li>
+        <li>Full control over consistency &amp; duplicate handling</li>
+        <li>Required for exactly-once pipelines</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="cmp-table-wrap">
+    <table class="cmp-table">
+      <thead><tr><th>Guarantee</th><th>Producer config</th><th>Consumer config</th><th>Outcome</th></tr></thead>
+      <tbody>
+        <tr><td>At-most-once</td><td><code>acks=0</code></td><td>commit before processing</td><td><span class="badge red">May lose</span> messages</td></tr>
+        <tr><td>At-least-once</td><td><code>acks=1</code> / <code>acks=all</code></td><td>commit after processing</td><td><span class="badge amber">May duplicate</span> — make handlers idempotent</td></tr>
+        <tr><td>Exactly-once</td><td><code>acks=all</code> + <code>enable.idempotence=true</code> + transactions</td><td><code>isolation.level=read_committed</code>, manual commit</td><td><span class="badge green">Once</span> &amp; only once</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="code-block">
+    <div class="ctitle"><span class="dot" style="background:#f472b6"></span><span class="dot" style="background:#fbbf24"></span><span class="dot" style="background:#34d399"></span>&nbsp;&nbsp;exactly_once_consumer.java — read-committed + manual commit</div>
+<pre><span class="cm">// Exactly-once consumer: control offsets explicitly, read only committed data</span>
+props.<span class="fn">put</span>(<span class="str">"enable.auto.commit"</span>,  <span class="str">"false"</span>);          <span class="cm">// we commit, not Kafka</span>
+props.<span class="fn">put</span>(<span class="str">"isolation.level"</span>,    <span class="str">"read_committed"</span>);  <span class="cm">// skip aborted txns</span>
+
+<span class="kw">while</span> (running) {
+    <span class="cls">ConsumerRecords</span>&lt;<span class="cls">String</span>,<span class="cls">String</span>&gt; recs = consumer.<span class="fn">poll</span>(<span class="cls">Duration</span>.<span class="fn">ofMillis</span>(<span class="num">100</span>));
+    <span class="kw">for</span> (<span class="cls">ConsumerRecord</span>&lt;<span class="cls">String</span>,<span class="cls">String</span>&gt; r : recs) {
+        <span class="fn">process</span>(r);                         <span class="cm">// idempotent business logic</span>
+    }
+    consumer.<span class="fn">commitSync</span>();                    <span class="cm">// commit ONLY after success</span>
+}
+</pre>
+  </div>
+
+  <div class="usecase">
+    <div class="uc-label">Why it matters</div>
+    <div class="uc-title">Consistency and fault tolerance both hinge on committing the offset only after processing succeeds.</div>
+    <p>Commit too early and a crash silently drops messages. Commit too late without idempotency and you
+    double-process. The exactly-once recipe — idempotent producer, transactions, <code>read_committed</code>,
+    manual commit — closes both gaps.</p>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 15 — THE KAFKA CONTROLLER
+============================================================ -->
+<div class="section-divider fade-in" id="controller">
+  <span class="level-pill lvl-expert">Expert</span>
+  <div class="section-number">15</div>
+  <h2>The Controller — ZooKeeper vs. KRaft</h2>
+  <p>Someone has to decide who leads each partition and keep every broker's view of the cluster identical.
+  That someone is the <strong>controller</strong>. How it's elected and where metadata lives is the biggest
+  architectural shift in modern Kafka.</p>
+</div>
+
+<section class="fade-in">
+  <div class="diagram-card">
+    <h4>Two Eras of Cluster Coordination</h4>
+    <div class="diagram-scroll">
+      <svg viewBox="0 0 860 300" role="img" aria-label="ZooKeeper-based controller versus KRaft controller quorum">
+        <!-- ZK era -->
+        <text x="210" y="28" text-anchor="middle" class="svg-text" style="fill:#6d28d9">Legacy · ZooKeeper</text>
+        <rect x="120" y="44" width="180" height="40" rx="9" fill="#ede9fe" stroke="#7c3aed"/><text x="210" y="69" text-anchor="middle" class="svg-text" style="fill:#6d28d9">🦓 ZooKeeper ensemble</text>
+        <rect x="120" y="110" width="180" height="40" rx="9" fill="#dcfce7" stroke="#16a34a"/><text x="210" y="135" text-anchor="middle" class="svg-text" style="fill:#15803d">👑 Controller (a broker)</text>
+        <rect x="40" y="190" width="80" height="44" rx="8" fill="#0f172a"/><text x="80" y="217" text-anchor="middle" class="svg-text-w" style="font-size:10px">Broker 1</text>
+        <rect x="170" y="190" width="80" height="44" rx="8" fill="#0f172a"/><text x="210" y="217" text-anchor="middle" class="svg-text-w" style="font-size:10px">Broker 2</text>
+        <rect x="300" y="190" width="80" height="44" rx="8" fill="#0f172a"/><text x="340" y="217" text-anchor="middle" class="svg-text-w" style="font-size:10px">Broker 3</text>
+        <path d="M210 84 V110" class="svg-edge"/>
+        <path d="M190 150 L80 190" class="svg-edge-active"/>
+        <path d="M210 150 V190" class="svg-edge-active"/>
+        <path d="M230 150 L340 190" class="svg-edge-active"/>
+        <text x="210" y="262" text-anchor="middle" class="svg-text-sm" style="fill:#475569">metadata in ZK · controller elected via ZK</text>
+
+        <!-- divider -->
+        <line x1="430" y1="40" x2="430" y2="270" stroke="#cbd5e1" stroke-dasharray="4 4"/>
+
+        <!-- KRaft era -->
+        <text x="650" y="28" text-anchor="middle" class="svg-text" style="fill:#b45309">Modern · KRaft</text>
+        <rect x="540" y="44" width="220" height="56" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2" class="svg-pulse"/>
+        <text x="650" y="68" text-anchor="middle" class="svg-text" style="fill:#b45309">🗳️ Controller quorum</text>
+        <text x="650" y="88" text-anchor="middle" class="svg-text-sm">Raft consensus · metadata log</text>
+        <rect x="490" y="190" width="80" height="44" rx="8" fill="#0f172a"/><text x="530" y="217" text-anchor="middle" class="svg-text-w" style="font-size:10px">Broker 1</text>
+        <rect x="610" y="190" width="80" height="44" rx="8" fill="#0f172a"/><text x="650" y="217" text-anchor="middle" class="svg-text-w" style="font-size:10px">Broker 2</text>
+        <rect x="730" y="190" width="80" height="44" rx="8" fill="#0f172a"/><text x="770" y="217" text-anchor="middle" class="svg-text-w" style="font-size:10px">Broker 3</text>
+        <path d="M580 100 L530 190" class="svg-edge-teal"/>
+        <path d="M650 100 V190" class="svg-edge-teal"/>
+        <path d="M720 100 L770 190" class="svg-edge-teal"/>
+        <text x="650" y="262" text-anchor="middle" class="svg-text-sm" style="fill:#475569">no external system · metadata as a Kafka log</text>
+      </svg>
+    </div>
+    <div class="scroll-hint">swipe to explore</div>
+    <div class="caption">KRaft folds coordination into Kafka itself — fewer moving parts, faster failover, and metadata that scales to millions of partitions.</div>
+  </div>
+
+  <div class="prim-grid">
+    <div class="prim-card c-green">
+      <div class="prim-icon">👑</div>
+      <h4>What the controller does</h4>
+      <div class="prim-sub">cluster brain</div>
+      <p>Manages partition leadership and replica assignments, drives leader elections on failure, and keeps
+      every broker's metadata consistent.</p>
+    </div>
+    <div class="prim-card c-indigo">
+      <div class="prim-icon">🦓</div>
+      <h4>ZooKeeper's old job</h4>
+      <div class="prim-sub">external coordination</div>
+      <p>A separate, fault-tolerant store for broker membership, topic/partition metadata, and controller
+      election — reliable, but one more system to run.</p>
+    </div>
+    <div class="prim-card c-amber">
+      <div class="prim-icon">🗳️</div>
+      <h4>Why KRaft wins</h4>
+      <div class="prim-sub">self-managed</div>
+      <p>A built-in Raft quorum replaces ZooKeeper, simplifying architecture, improving scalability, and
+      cutting operational complexity.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 16 — SCHEMA EVOLUTION
+============================================================ -->
+<div class="section-divider fade-in" id="schema">
+  <span class="level-pill lvl-expert">Expert</span>
+  <div class="section-number">16</div>
+  <h2>Schema Management &amp; Evolution</h2>
+  <p>Producers and consumers deploy on different schedules — so the data contract <em>must</em> evolve
+  without breaking either side. The <strong>Schema Registry</strong> (Avro, Protobuf, JSON Schema) enforces
+  exactly that.</p>
+</div>
+
+<section class="fade-in">
+  <div class="diagram-card">
+    <h4>Three Flavors of Compatibility</h4>
+    <div class="diagram-scroll">
+      <svg viewBox="0 0 820 280" role="img" aria-label="Backward, forward and full schema compatibility">
+        <!-- backward -->
+        <text x="30" y="40" class="svg-text" style="fill:#16a34a">Backward</text>
+        <rect x="150" y="20" width="150" height="36" rx="8" fill="#eef2ff" stroke="#4f46e5"/><text x="225" y="43" text-anchor="middle" class="svg-text-sm">NEW schema (producer)</text>
+        <rect x="380" y="20" width="150" height="36" rx="8" fill="#f0fdfa" stroke="#0d9488"/><text x="455" y="43" text-anchor="middle" class="svg-text-sm">OLD consumer reads ✓</text>
+        <path d="M300 38 H380" class="svg-edge-active"/>
+        <text x="560" y="43" class="svg-text-sm" style="fill:#16a34a">new data readable by old code</text>
+
+        <!-- forward -->
+        <text x="30" y="120" class="svg-text" style="fill:#0284c7">Forward</text>
+        <rect x="150" y="100" width="150" height="36" rx="8" fill="#eff6ff" stroke="#0284c7"/><text x="225" y="123" text-anchor="middle" class="svg-text-sm">OLD schema (producer)</text>
+        <rect x="380" y="100" width="150" height="36" rx="8" fill="#f0fdfa" stroke="#0d9488"/><text x="455" y="123" text-anchor="middle" class="svg-text-sm">NEW consumer reads ✓</text>
+        <path d="M300 118 H380" class="svg-edge-teal"/>
+        <text x="560" y="123" class="svg-text-sm" style="fill:#0284c7">consumers can upgrade first</text>
+
+        <!-- full -->
+        <text x="30" y="200" class="svg-text" style="fill:#b45309">Full</text>
+        <rect x="150" y="180" width="150" height="36" rx="8" fill="#fff7ed" stroke="#d97706"/><text x="225" y="203" text-anchor="middle" class="svg-text-sm">EITHER side new</text>
+        <rect x="380" y="180" width="150" height="36" rx="8" fill="#fff7ed" stroke="#d97706"/><text x="455" y="203" text-anchor="middle" class="svg-text-sm">EITHER side reads ✓</text>
+        <path d="M300 198 H380" class="svg-edge-active"/>
+        <text x="560" y="203" class="svg-text-sm" style="fill:#b45309">both evolve independently</text>
+
+        <rect x="150" y="240" width="520" height="30" rx="7" fill="#f8fafc" stroke="#cbd5e1"/>
+        <text x="410" y="260" text-anchor="middle" class="svg-text-sm">Schema Registry rejects any change that violates the configured rule — before it ever ships</text>
+      </svg>
+    </div>
+    <div class="scroll-hint">swipe to explore</div>
+    <div class="caption">Pick a compatibility mode per topic; the registry enforces it on every new schema version.</div>
+  </div>
+
+  <div class="cmp-table-wrap">
+    <table class="cmp-table">
+      <thead><tr><th>Change</th><th>Backward compatible?</th><th>What to do</th></tr></thead>
+      <tbody>
+        <tr><td>Add field <em>with</em> default</td><td><span class="badge green">Yes</span></td><td>Old consumers ignore it; default fills the gap. Safe.</td></tr>
+        <tr><td>Add field <em>without</em> default</td><td><span class="badge red">No</span></td><td>Update consumers <strong>first</strong>, then producers.</td></tr>
+        <tr><td>Remove an <em>optional</em> field</td><td><span class="badge green">Yes</span></td><td>Consumers that don't rely on it keep working.</td></tr>
+        <tr><td>Remove a <em>mandatory</em> field</td><td><span class="badge red">No</span></td><td>Stop all consumers using it before removing.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="prim-grid">
+    <div class="prim-card c-indigo">
+      <div class="prim-icon">🅰️</div>
+      <h4>Avro</h4>
+      <div class="prim-sub">compact binary</div>
+      <p>Strong schema support and tight binary encoding — the registry's first-class citizen for validation
+      and evolution.</p>
+    </div>
+    <div class="prim-card c-teal">
+      <div class="prim-icon">🅿️</div>
+      <h4>Protobuf</h4>
+      <div class="prim-sub">cross-platform</div>
+      <p>Efficient and language-neutral; gets the same backward/forward compatibility guarantees via the
+      registry.</p>
+    </div>
+    <div class="prim-card c-amber">
+      <div class="prim-icon">{ }</div>
+      <h4>JSON Schema</h4>
+      <div class="prim-sub">human-readable</div>
+      <p>Readable and ubiquitous; the registry still enforces structure and compatibility on every change.</p>
+    </div>
+  </div>
+
+  <div class="code-block">
+    <div class="ctitle"><span class="dot" style="background:#f472b6"></span><span class="dot" style="background:#fbbf24"></span><span class="dot" style="background:#34d399"></span>&nbsp;&nbsp;user.avsc — adding a field the safe way (with a default)</div>
+<pre>{
+  <span class="str">"type"</span>: <span class="str">"record"</span>,
+  <span class="str">"name"</span>: <span class="str">"User"</span>,
+  <span class="str">"fields"</span>: [
+    { <span class="str">"name"</span>: <span class="str">"id"</span>,    <span class="str">"type"</span>: <span class="str">"long"</span> },
+    { <span class="str">"name"</span>: <span class="str">"name"</span>,  <span class="str">"type"</span>: <span class="str">"string"</span> },
+    { <span class="str">"name"</span>: <span class="str">"country"</span>, <span class="str">"type"</span>: <span class="str">"string"</span>, <span class="str">"default"</span>: <span class="str">"USA"</span> }  <span class="cm">// ← backward compatible</span>
+  ]
+}
+</pre>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 17 — RETENTION & COMPACTION
+============================================================ -->
+<div class="section-divider fade-in" id="retention">
+  <span class="level-pill lvl-expert">Expert</span>
+  <div class="section-number">17</div>
+  <h2>Retention Policies &amp; Log Compaction</h2>
+  <p>Kafka stores data on disk — so it needs rules for what to keep. Two mechanisms manage storage:
+  <strong>retention</strong> (delete by age or size) and <strong>compaction</strong> (keep only the latest
+  value per key).</p>
+</div>
+
+<section class="fade-in">
+  <div class="cmp-grid">
+    <div class="cmp-card neutral">
+      <h4><span class="icon">⏱️</span>Time-based retention</h4>
+      <ul>
+        <li>Keep messages for a window (e.g. <code>retention.ms=7d</code>)</li>
+        <li>After that, segments are deleted</li>
+        <li>Bounds storage while keeping recent data replayable</li>
+      </ul>
+    </div>
+    <div class="cmp-card neutral">
+      <h4><span class="icon">📦</span>Size-based retention</h4>
+      <ul>
+        <li>Cap a topic by total bytes (<code>retention.bytes</code>)</li>
+        <li>Oldest messages drop once the cap is hit</li>
+        <li>Predictable disk footprint regardless of rate</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="diagram-card">
+    <h4>Log Compaction — Keep Only the Latest Value Per Key</h4>
+    <div class="diagram-scroll">
+      <svg viewBox="0 0 820 230" role="img" aria-label="Before and after log compaction">
+        <text x="210" y="34" text-anchor="middle" class="svg-text" style="fill:#475569">BEFORE — every update kept</text>
+        <g>
+          <rect x="30" y="55" width="70" height="44" rx="6" fill="#eef2ff" stroke="#4f46e5"/><text x="65" y="76" text-anchor="middle" class="svg-text-sm">k1</text><text x="65" y="91" text-anchor="middle" class="svg-text-sm">v1</text>
+          <rect x="106" y="55" width="70" height="44" rx="6" fill="#f0fdfa" stroke="#0d9488"/><text x="141" y="76" text-anchor="middle" class="svg-text-sm">k2</text><text x="141" y="91" text-anchor="middle" class="svg-text-sm">v1</text>
+          <rect x="182" y="55" width="70" height="44" rx="6" fill="#eef2ff" stroke="#4f46e5"/><text x="217" y="76" text-anchor="middle" class="svg-text-sm">k1</text><text x="217" y="91" text-anchor="middle" class="svg-text-sm">v2</text>
+          <rect x="258" y="55" width="70" height="44" rx="6" fill="#fff7ed" stroke="#d97706"/><text x="293" y="76" text-anchor="middle" class="svg-text-sm">k3</text><text x="293" y="91" text-anchor="middle" class="svg-text-sm">v1</text>
+          <rect x="334" y="55" width="70" height="44" rx="6" fill="#eef2ff" stroke="#4f46e5"/><text x="369" y="76" text-anchor="middle" class="svg-text-sm">k1</text><text x="369" y="91" text-anchor="middle" class="svg-text-sm">v3</text>
+        </g>
+
+        <text x="455" y="80" text-anchor="middle" class="svg-text" style="fill:#b45309">compact →</text>
+
+        <text x="640" y="34" text-anchor="middle" class="svg-text" style="fill:#475569">AFTER — newest per key</text>
+        <g>
+          <rect x="520" y="55" width="80" height="44" rx="6" fill="#f0fdfa" stroke="#0d9488"/><text x="560" y="76" text-anchor="middle" class="svg-text-sm">k2</text><text x="560" y="91" text-anchor="middle" class="svg-text-sm">v1</text>
+          <rect x="606" y="55" width="80" height="44" rx="6" fill="#fff7ed" stroke="#d97706"/><text x="646" y="76" text-anchor="middle" class="svg-text-sm">k3</text><text x="646" y="91" text-anchor="middle" class="svg-text-sm">v1</text>
+          <rect x="692" y="55" width="80" height="44" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text x="732" y="76" text-anchor="middle" class="svg-text-sm">k1</text><text x="732" y="91" text-anchor="middle" class="svg-text-sm">v3 ✓</text>
+        </g>
+        <path d="M404 80 H440" class="svg-edge-active"/>
+        <path d="M470 80 H510" class="svg-edge-teal"/>
+        <text x="410" y="150" text-anchor="middle" class="svg-text-sm" style="fill:#475569">k1's older v1 &amp; v2 are discarded; the latest v3 survives — perfect for changelogs &amp; current-state topics</text>
+      </svg>
+    </div>
+    <div class="scroll-hint">swipe to explore</div>
+    <div class="caption">Compaction trades full history for a lean, always-current dataset keyed by entity.</div>
+  </div>
+
+  <div class="pitfall-grid">
+    <div class="pitfall tip"><h4>Compaction for state, retention for events</h4><p>Use compaction for "latest value" topics (user profiles, configs, changelogs). Use time/size retention for event streams you replay.</p></div>
+    <div class="pitfall"><h4>Compaction ≠ history</h4><p>If you need every event (audit, event sourcing), don't compact — you'll lose intermediate values forever.</p></div>
+    <div class="pitfall tip"><h4>Tombstones delete keys</h4><p>Publishing a record with a key and a <code>null</code> value tells compaction to drop that key entirely — the GDPR "right to be forgotten" trick.</p></div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 18 — SECURITY & COMPLIANCE
+============================================================ -->
+<div class="section-divider fade-in" id="security">
+  <span class="level-pill lvl-expert">Expert</span>
+  <div class="section-number">18</div>
+  <h2>Security &amp; Compliance</h2>
+  <p>A real Kafka cluster carries sensitive data across many teams. Three layers — <strong>encryption</strong>,
+  <strong>authentication</strong>, and <strong>authorization</strong> — plus audit and retention controls
+  keep it safe and compliant.</p>
+</div>
+
+<section class="fade-in">
+  <div class="diagram-card">
+    <h4>Defense in Depth — Three Security Layers</h4>
+    <div class="diagram-scroll">
+      <svg viewBox="0 0 820 230" role="img" aria-label="Encryption, authentication and authorization protecting Kafka">
+        <rect x="20" y="80" width="130" height="60" rx="10" fill="#eef2ff" stroke="#4f46e5"/>
+        <text x="85" y="106" text-anchor="middle" class="svg-text">Client</text>
+        <text x="85" y="125" text-anchor="middle" class="svg-text-sm">producer / consumer</text>
+
+        <!-- layer 1 -->
+        <rect x="200" y="60" width="120" height="100" rx="12" fill="#f0fdfa" stroke="#0d9488"/>
+        <text x="260" y="92" text-anchor="middle" class="svg-text" style="fill:#0f766e">🔒 TLS</text>
+        <text x="260" y="112" text-anchor="middle" class="svg-text-sm">encrypt</text>
+        <text x="260" y="128" text-anchor="middle" class="svg-text-sm">in transit</text>
+        <!-- layer 2 -->
+        <rect x="340" y="60" width="120" height="100" rx="12" fill="#ede9fe" stroke="#7c3aed"/>
+        <text x="400" y="92" text-anchor="middle" class="svg-text" style="fill:#6d28d9">🪪 SASL/SSL</text>
+        <text x="400" y="112" text-anchor="middle" class="svg-text-sm">authenticate</text>
+        <text x="400" y="128" text-anchor="middle" class="svg-text-sm">who are you?</text>
+        <!-- layer 3 -->
+        <rect x="480" y="60" width="120" height="100" rx="12" fill="#fff7ed" stroke="#d97706"/>
+        <text x="540" y="92" text-anchor="middle" class="svg-text" style="fill:#b45309">📋 ACLs</text>
+        <text x="540" y="112" text-anchor="middle" class="svg-text-sm">authorize</text>
+        <text x="540" y="128" text-anchor="middle" class="svg-text-sm">may you?</text>
+
+        <rect x="650" y="80" width="150" height="60" rx="12" fill="#0f172a"/>
+        <text x="725" y="106" text-anchor="middle" class="svg-text-w">Kafka topics</text>
+        <text x="725" y="125" text-anchor="middle" style="fill:#34d399;font-family:var(--mono);font-size:10px">protected</text>
+
+        <path d="M150 110 H200" class="svg-edge-active"/>
+        <path d="M320 110 H340" class="svg-edge-active"/>
+        <path d="M460 110 H480" class="svg-edge-active"/>
+        <path d="M600 110 H650" class="svg-edge-teal"/>
+      </svg>
+    </div>
+    <div class="scroll-hint">swipe to explore</div>
+    <div class="caption">Every request must pass all three gates: encrypted, identified, then permission-checked.</div>
+  </div>
+
+  <div class="prim-grid">
+    <div class="prim-card c-teal">
+      <div class="prim-icon">🔒</div>
+      <h4>Encryption</h4>
+      <div class="prim-sub">SSL / TLS</div>
+      <p>Secures data in transit between producers, brokers, and consumers so traffic can't be intercepted
+      or tampered with.</p>
+    </div>
+    <div class="prim-card c-indigo">
+      <div class="prim-icon">🪪</div>
+      <h4>Authentication</h4>
+      <div class="prim-sub">SASL / SSL</div>
+      <p>Verifies identity — only known users and applications can connect to the cluster at all.</p>
+    </div>
+    <div class="prim-card c-amber">
+      <div class="prim-icon">📋</div>
+      <h4>Authorization (ACLs)</h4>
+      <div class="prim-sub">fine-grained</div>
+      <p>Access Control Lists decide who can read, write, or administer each topic — least-privilege by
+      resource.</p>
+    </div>
+    <div class="prim-card c-rose">
+      <div class="prim-icon">⚖️</div>
+      <h4>Compliance</h4>
+      <div class="prim-sub">GDPR · CCPA</div>
+      <p>Encryption + access control + audit logging + retention/deletion policies satisfy data-protection
+      regulations.</p>
+    </div>
+  </div>
+
+  <div class="pitfall-grid">
+    <div class="pitfall tip"><h4>Audit logging</h4><p>Log who accessed which data and when — essential for accountability and compliance reporting.</p></div>
+    <div class="pitfall tip"><h4>Retention = deletion policy</h4><p>Regulations often require deleting data after a period. Kafka's retention settings can encode "keep only as long as necessary."</p></div>
+    <div class="pitfall"><h4>Don't run plaintext in prod</h4><p>An unencrypted, unauthenticated listener is an open door. Lock down listeners and disable anonymous access.</p></div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 19 — MONITORING & OBSERVABILITY
+============================================================ -->
+<div class="section-divider fade-in" id="monitoring">
+  <span class="level-pill lvl-expert">Expert</span>
+  <div class="section-number">19</div>
+  <h2>Monitoring &amp; Observability</h2>
+  <p>A Kafka cluster you can't see is a cluster you can't trust. Lagging consumers, overloaded brokers, and
+  under-replicated partitions all silently erode reliability — until you're watching the right metrics.</p>
+</div>
+
+<section class="fade-in">
+  <div class="diagram-card">
+    <h4>From JMX Metrics to a Dashboard</h4>
+    <div class="diagram-scroll">
+      <svg viewBox="0 0 820 220" role="img" aria-label="Kafka brokers expose JMX, scraped by Prometheus, visualized in Grafana">
+        <rect x="20" y="70" width="150" height="80" rx="12" fill="#0f172a"/>
+        <text x="95" y="104" text-anchor="middle" class="svg-text-w">Kafka brokers</text>
+        <text x="95" y="124" text-anchor="middle" style="fill:#34d399;font-family:var(--mono);font-size:10px">expose JMX</text>
+
+        <rect x="230" y="80" width="140" height="60" rx="10" fill="#eef2ff" stroke="#4f46e5"/>
+        <text x="300" y="106" text-anchor="middle" class="svg-text">JMX Exporter</text>
+        <text x="300" y="125" text-anchor="middle" class="svg-text-sm">metrics endpoint</text>
+
+        <rect x="430" y="80" width="140" height="60" rx="10" fill="#fff7ed" stroke="#d97706"/>
+        <text x="500" y="106" text-anchor="middle" class="svg-text" style="fill:#b45309">Prometheus</text>
+        <text x="500" y="125" text-anchor="middle" class="svg-text-sm">scrape + store</text>
+
+        <rect x="630" y="80" width="160" height="60" rx="10" fill="#f0fdfa" stroke="#0d9488"/>
+        <text x="710" y="106" text-anchor="middle" class="svg-text" style="fill:#0f766e">Grafana</text>
+        <text x="710" y="125" text-anchor="middle" class="svg-text-sm">dashboards + alerts</text>
+
+        <path d="M170 110 H230" class="svg-edge-active"/>
+        <path d="M370 110 H430" class="svg-edge-active"/>
+        <path d="M570 110 H630" class="svg-edge-teal"/>
+        <text x="410" y="185" text-anchor="middle" class="svg-text-sm" style="fill:#475569">Kafka Manager &amp; Control Center add UI views of topics, brokers, and consumer groups</text>
+      </svg>
+    </div>
+    <div class="scroll-hint">swipe to explore</div>
+    <div class="caption">Kafka exposes everything via JMX; Prometheus + Grafana turn it into health you can alert on.</div>
+  </div>
+
+  <div class="prim-grid">
+    <div class="prim-card c-rose">
+      <div class="prim-icon">📉</div>
+      <h4>Consumer lag</h4>
+      <div class="prim-sub">#1 signal</div>
+      <p>How far behind the latest offset a group is. Rising lag means consumers can't keep up — alert
+      before it becomes an undrainable backlog.</p>
+    </div>
+    <div class="prim-card c-amber">
+      <div class="prim-icon">🧱</div>
+      <h4>Under-replicated partitions</h4>
+      <div class="prim-sub">durability risk</div>
+      <p>Partitions whose ISR has shrunk. A non-zero count warns that replication — and your fault tolerance
+      — is degraded.</p>
+    </div>
+    <div class="prim-card c-indigo">
+      <div class="prim-icon">💓</div>
+      <h4>Broker health</h4>
+      <div class="prim-sub">CPU · mem · disk I/O</div>
+      <p>Watch resource saturation so a hot broker doesn't quietly throttle the whole cluster.</p>
+    </div>
+    <div class="prim-card c-teal">
+      <div class="prim-icon">⚖️</div>
+      <h4>Partition distribution</h4>
+      <div class="prim-sub">balance</div>
+      <p>Ensure partitions (and leadership) spread evenly across brokers — skew creates hotspots and uneven
+      load.</p>
+    </div>
+  </div>
+
+  <div class="usecase">
+    <div class="uc-label">The mastery checklist</div>
+    <div class="uc-title">Partitioning · replication · delivery guarantees · offset management · the controller · schema evolution · retention · security · observability.</div>
+    <p>Master these nine and you can design Kafka platforms that stay performant, resilient, and compliant
+    at any scale — the difference between using Kafka and engineering with it.</p>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <p>Apache Kafka — Zero to Hero · a visual, system-design educational guide. Diagrams are conceptual and
+  code samples are illustrative, meant to teach the patterns rather than serve as production configuration.
+  Kafka concepts referenced from the Apache Kafka documentation and community best practices.</p>
+</footer>
+
+<!-- ============================================================ SCRIPTS ============================================================ -->
+<script>
+// Scroll progress bar
+const progressBar = document.getElementById('progressBar');
+window.addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+  progressBar.style.width = pct + '%';
+});
+
+// Fade-in on scroll
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.08 });
+document.querySelectorAll('.fade-in').forEach(el => io.observe(el));
+
+// Generic tab handler (shared button row → panels in the same section)
+document.querySelectorAll('section[data-tab-group]').forEach(section => {
+  const btns = section.querySelectorAll('.tab-btn');
+  const panels = section.querySelectorAll('.tab-panel');
+  btns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      btns.forEach(b => b.classList.remove('active'));
+      panels.forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      const panel = section.querySelector('#' + btn.dataset.tab);
+      if (panel) panel.classList.add('active');
+    });
+  });
+});
+
+// Nav active link as you scroll
+const navLinks = document.querySelectorAll('nav .nav-links a');
+const dividers = document.querySelectorAll('.section-divider');
+window.addEventListener('scroll', () => {
+  const y = window.scrollY + 120;
+  let activeIdx = 0;
+  dividers.forEach((d, i) => { if (d.offsetTop <= y) activeIdx = i; });
+  navLinks.forEach((a, i) => a.classList.toggle('active', i === activeIdx));
+});
+</script>
+</body>
+</html>

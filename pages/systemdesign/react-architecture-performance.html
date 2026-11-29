@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>React — Architecture, Browser Behaviour &amp; Performance | Visual Guide</title>
+<meta name="description" content="A visual guide to React for senior and staff interviews: render vs commit, state snapshots, identity and keys, effects, race conditions, state placement, SSR and hydration, SEO, i18n, accessibility, Core Web Vitals, and a profile-fix-measure exercise.">
+<meta name="theme-color" content="#4f46e5">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+  .dc { background: var(--bg-card); border: 1px solid var(--border); border-left: 3px solid var(--brand); border-radius: 12px; margin: .8rem 0; box-shadow: var(--shadow-sm); }
+  .dc summary { cursor: pointer; padding: 1rem 1.2rem; font-family: var(--display); font-weight: 600; color: var(--ink); list-style: none; }
+  .dc summary::-webkit-details-marker { display: none; }
+  .dc summary::after { content: '+'; float: right; color: var(--brand); font-weight: 700; }
+  .dc[open] summary::after { content: '−'; }
+  .dn { font-family: var(--mono); color: var(--brand); margin-right: .7rem; font-size: .8rem; }
+  .chain { display: grid; grid-template-columns: 140px 1fr; gap: .6rem 1rem; padding: 0 1.2rem 1.2rem; margin: 0; }
+  .chain dt { font-family: var(--mono); font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: var(--teal); padding-top: .2rem; }
+  .chain dt.bug { color: var(--rose); }
+  .chain dd { margin: 0; font-size: .9rem; color: var(--ink-muted); line-height: 1.55; min-width: 0; }
+  .mini { background: #0f172a; color: #e2e8f0; font-family: var(--mono); font-size: .78rem; line-height: 1.6; padding: .7rem .9rem; border-radius: 8px; overflow-x: auto; margin: 0; }
+  .qa { padding: 0 1.2rem 1.2rem 2.6rem; color: var(--ink-muted); font-size: .9rem; line-height: 1.65; }
+  .ladder { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem; margin: 2rem 0; }
+  .rung { background: var(--bg-card); border: 1px solid var(--border); border-left: 3px solid var(--brand); border-radius: 12px; padding: 1rem 1.1rem; box-shadow: var(--shadow-sm); }
+  .rung .lvl { font-family: var(--mono); font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; color: var(--brand); font-weight: 600; }
+  .rung h4 { font-size: 1rem; margin: .3rem 0; } .rung p { font-size: .85rem; color: var(--ink-muted); line-height: 1.5; }
+  @media (max-width: 600px) { .chain { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="brand"><span>⚛️ React in the Browser</span></div>
+  <ul class="nav-links">
+    <li><a href="#pipeline">0 · Pipeline</a></li>
+    <li><a href="#core">1 · Core Concepts</a></li>
+    <li><a href="#state">2 · Where State Lives</a></li>
+    <li><a href="#web">3 · Public Website</a></li>
+    <li><a href="#drills">4 · Drills</a></li>
+    <li><a href="#lab">5 · Profile Lab</a></li>
+  </ul>
+</nav>
+<div class="progress-bar" id="progressBar"></div>
+
+<header class="hero">
+  <div class="eyebrow">Frontend Architecture · Browser · Performance</div>
+  <h1>React, Explained from the Browser Up<span class="h1-sub">Mental models instead of memorised hook definitions</span></h1>
+  <p class="subtitle">Most React bugs come from three wrong assumptions: that <strong>rendering</strong> updates the DOM,
+  that state <strong>changes</strong> while a render is running, and that <strong>effects</strong> are lifecycle methods.
+  This guide replaces each with the model React itself documents. It then applies those models to the browser:
+  hydration, SEO, Core Web Vitals, and a profile → fix → measure exercise.</p>
+  <div class="cta-row">
+    <a class="cta primary" href="#pipeline">▶ Start with the pipeline</a>
+    <a class="cta ghost" href="#drills">7 interview drills</a>
+    <a class="cta ghost" href="#lab">Profile lab</a>
+    <a class="cta ghost" href="micro-frontends-zero-to-hero.html">↗ Micro-Frontends</a>
+  </div>
+  <div class="session-info">
+    <div class="session-stat"><div class="number">3</div><div class="label">Steps: trigger · render · commit</div></div>
+    <div class="session-stat"><div class="number">10</div><div class="label">Core concepts</div></div>
+    <div class="session-stat"><div class="number">9</div><div class="label">Public-web topics</div></div>
+    <div class="session-stat"><div class="number">2.5s</div><div class="label">LCP target</div></div>
+    <div class="session-stat"><div class="number">200ms</div><div class="label">INP target</div></div>
+  </div>
+</header>
+
+<!-- ============ 0 · PIPELINE ============ -->
+<div class="section-divider fade-in" id="pipeline">
+  <span class="level-pill lvl-beginner">Foundation</span>
+  <div class="section-number">00</div>
+  <h2>Render Is Not Commit</h2>
+  <p>React separates <em>working out</em> what the UI should look like from <em>changing</em> the DOM.
+  Effects run after the commit. They synchronise React with systems outside it.
+  <a href="https://react.dev/learn/render-and-commit">react.dev ↗</a></p>
+</div>
+<section class="fade-in">
+  <div class="diagram-card">
+    <h4>One state update, end to end</h4>
+    <svg viewBox="0 0 820 210" role="img" aria-label="Trigger, render, commit, browser paint, then effects">
+      <rect x="10" y="40" width="140" height="70" rx="10" fill="#eef2ff" stroke="#4f46e5"/><text x="80" y="70" text-anchor="middle" class="svg-text">⚡ Trigger</text><text x="80" y="92" text-anchor="middle" class="svg-text-sm" style="font-size:10px">first load · setState</text>
+      <rect x="175" y="40" width="150" height="70" rx="10" fill="#4f46e5"/><text x="250" y="70" text-anchor="middle" class="svg-text-w">🧮 Render</text><text x="250" y="92" text-anchor="middle" class="svg-text-w" style="font-size:10px">call components · diff</text>
+      <rect x="350" y="40" width="140" height="70" rx="10" fill="#0d9488"/><text x="420" y="70" text-anchor="middle" class="svg-text-w">🧱 Commit</text><text x="420" y="92" text-anchor="middle" class="svg-text-w" style="font-size:10px">apply DOM changes</text>
+      <rect x="515" y="40" width="130" height="70" rx="10" fill="#fff7ed" stroke="#d97706"/><text x="580" y="70" text-anchor="middle" class="svg-text">🎨 Paint</text><text x="580" y="92" text-anchor="middle" class="svg-text-sm" style="font-size:10px">browser · pixels</text>
+      <rect x="670" y="40" width="140" height="70" rx="10" fill="#f5f3ff" stroke="#7c3aed"/><text x="740" y="70" text-anchor="middle" class="svg-text">🔌 Effects</text><text x="740" y="92" text-anchor="middle" class="svg-text-sm" style="font-size:10px">sync external systems</text>
+      <path d="M150 75 H175 M325 75 H350 M490 75 H515 M645 75 H670" class="svg-edge-active"/>
+      <text x="250" y="135" text-anchor="middle" class="svg-text-sm" style="font-size:10px">pure · interruptible</text>
+      <text x="250" y="152" text-anchor="middle" class="svg-text-sm" style="font-size:10px">runs twice in StrictMode (dev)</text>
+      <text x="420" y="135" text-anchor="middle" class="svg-text-sm" style="font-size:10px">synchronous</text>
+      <text x="420" y="152" text-anchor="middle" class="svg-text-sm" style="font-size:10px">same output → no DOM change</text>
+      <text x="580" y="135" text-anchor="middle" class="svg-text-sm" style="font-size:10px">useLayoutEffect runs</text>
+      <text x="580" y="152" text-anchor="middle" class="svg-text-sm" style="font-size:10px">before this step</text>
+      <text x="740" y="135" text-anchor="middle" class="svg-text-sm" style="font-size:10px">cleanup old → setup new</text>
+      <text x="740" y="152" text-anchor="middle" class="svg-text-sm" style="font-size:10px">when deps change</text>
+      <text x="410" y="195" text-anchor="middle" class="svg-text-sm">A re-render is cheap if it commits nothing. Re-renders that produce DOM changes, and long JS tasks, are what users feel.</text>
+    </svg>
+    <div class="scroll-hint">swipe to explore</div>
+    <div class="caption">Render is working out the change, commit is applying it, and an effect is a follow-up action in a separate system.</div>
+  </div>
+  <div class="analogy"><div class="a-emoji">🏗️</div><div class="a-body"><h4>The architect, the builder and the electrician</h4>
+    <p><strong>Render</strong> is the architect redrawing the plan. It's cheap, it can be thrown away, and it must not touch the building.
+    <strong>Commit</strong> is the builder changing only the walls that differ from the plan. <strong>Effects</strong> are the electrician
+    connecting the building to the city grid. When the address changes, the old connection is <em>disconnected</em> (cleanup)
+    before the new one is made.</p></div></div>
+</section>
+
+<!-- ============ 1 · CORE ============ -->
+<div class="section-divider fade-in" id="core">
+  <span class="level-pill lvl-inter">Core</span>
+  <div class="section-number">01</div>
+  <h2>10 Core Concepts</h2>
+  <p>Each card has four parts: the mental model, the bug it prevents, the smallest code that shows it, and one line to say in an interview.</p>
+</div>
+<section class="fade-in"><div id="core-list"></div></section>
+
+<!-- ============ 2 · STATE ============ -->
+<div class="section-divider fade-in" id="state">
+  <span class="level-pill lvl-advanced">Decide</span>
+  <div class="section-number">02</div>
+  <h2>Where Should This State Live?</h2>
+  <p>Start at the bottom of the ladder. Move a piece of state up a rung only when you have a real reason.
+  Most performance and consistency bugs come from state that is stored too high, or stored twice.</p>
+</div>
+<section class="fade-in">
+  <div class="ladder">
+    <div class="rung"><div class="lvl">1 · Local</div><h4>useState</h4><p>Open/closed, input draft, hover. One component owns it.</p></div>
+    <div class="rung"><div class="lvl">2 · Lifted</div><h4>Common parent</h4><p>Two siblings need it. Pass it down with props.</p></div>
+    <div class="rung"><div class="lvl">3 · URL</div><h4>Query string</h4><p>Filters, sort, page, tab. Shareable and crawlable, and the back button works.</p></div>
+    <div class="rung"><div class="lvl">4 · Context</div><h4>Rarely changes</h4><p>Theme, locale, current user. Used to inject dependencies, not as a fast-changing store.</p></div>
+    <div class="rung"><div class="lvl">5 · Store</div><h4>External store</h4><p>Client state shared across many components, read through selectors.</p></div>
+    <div class="rung"><div class="lvl">6 · Server cache</div><h4>Query library</h4><p>Remote data, with caching, deduplication, revalidation and invalidation.</p></div>
+  </div>
+  <div class="cmp-grid">
+    <div class="cmp-card bad"><h4><span class="icon">🧨</span>Smells</h4><ul>
+      <li>Copying props into state, then "syncing" it in an effect</li>
+      <li>Storing <code>selectedItem</code> when <code>selectedId</code> is enough</li>
+      <li>API data copied into a global store by hand</li>
+      <li>One giant context whose value is a new object on every render</li></ul></div>
+    <div class="cmp-card good"><h4><span class="icon">✅</span>Rules</h4><ul>
+      <li>Keep the minimal state; derive everything else during render</li>
+      <li>Give each fact exactly one owner</li>
+      <li>Treat server state as a cache, not as the app's own state</li>
+      <li>Split contexts by how often they change; memoise context values</li></ul></div>
+  </div>
+</section>
+
+<!-- ============ 3 · PUBLIC WEB ============ -->
+<div class="section-divider fade-in" id="web">
+  <span class="level-pill lvl-advanced">Browser</span>
+  <div class="section-number">03</div>
+  <h2>React on a Public Website</h2>
+  <p>On a marketing or product site, crawlers and mid-range phones matter more than how clean the component tree is.
+  For each topic: why it matters, what to do, and how to measure it.</p>
+</div>
+<section class="fade-in">
+  <div class="cmp-table-wrap"><table class="cmp-table">
+    <thead><tr><th>Metric</th><th>Good (p75)</th><th>Measures</th><th>Common React causes</th></tr></thead>
+    <tbody>
+      <tr><td><b>LCP</b></td><td><span class="badge green">≤ 2.5 s</span></td><td>When the main content appears</td><td>Hero rendered client-side only, lazy-loaded hero image, slow TTFB, render-blocking JS</td></tr>
+      <tr><td><b>INP</b></td><td><span class="badge green">≤ 200 ms</span></td><td>How fast the page responds to a click or keypress</td><td>Hydrating too much JS, re-rendering whole lists on each keypress, heavy event handlers</td></tr>
+      <tr><td><b>CLS</b></td><td><span class="badge green">≤ 0.1</span></td><td>How much the layout jumps</td><td>Images without size attributes, late banners, font swaps, skeletons that don't match the real size</td></tr>
+    </tbody></table></div>
+  <div id="web-list"></div>
+</section>
+
+<!-- ============ 4 · DRILLS ============ -->
+<div class="section-divider fade-in" id="drills">
+  <span class="level-pill lvl-expert">Practise</span>
+  <div class="section-number">04</div>
+  <h2>7 Interview Drills</h2>
+  <p>Strong answers begin with "what's the metric?" or "what's the cause?", not with the name of a hook.</p>
+</div>
+<section class="fade-in"><div id="drill-list"></div></section>
+
+<!-- ============ 5 · LAB ============ -->
+<div class="section-divider fade-in" id="lab">
+  <span class="level-pill lvl-expert">Hands-on</span>
+  <div class="section-number">05</div>
+  <h2>Profile Lab: Find the Real Bottleneck</h2>
+  <p>A worked example on a product listing page. The loop is always the same: <strong>measure → find the cause → change one thing → measure again</strong>.</p>
+</div>
+<section class="fade-in">
+  <div class="steps">
+    <div class="step"><div class="step-num">1</div><div><h4>Baseline the metric, not a feeling</h4>
+      <p>Check field data (RUM or CrUX) for this page template. Then reproduce it locally: production build, Performance panel with
+      4× CPU slowdown, and a React DevTools Profiler recording of the slow interaction.</p></div></div>
+    <div class="step"><div class="step-num">2</div><div><h4>Read the evidence</h4>
+      <p>The Profiler shows that typing in the filter box re-renders <b>all 2,000 <code>ProductCard</code>s</b> on every keystroke,
+      a long task of about 180 ms. The Performance panel shows the LCP hero image starts loading late because it is marked <code>loading="lazy"</code>.</p></div></div>
+    <div class="step"><div class="step-num">3</div><div><h4>Fix the biggest slice only</h4>
+      <p>Defer the expensive list update, give the list stable props so cards can skip re-rendering, and load the hero image early.</p>
+      <div class="step-detail"><span class="lbl">// ProductList.tsx</span><br>
+      const deferredQuery = useDeferredValue(query);<br>
+      const visible = useMemo(() =&gt; filterProducts(products, deferredQuery), [products, deferredQuery]);<br>
+      const ProductCard = memo(Card); <span class="lbl">// props: primitives / stable ids only</span><br>
+      <span class="lbl">// Hero.tsx</span><br>
+      &lt;img src={hero.src} width={1200} height={600} fetchPriority="high" alt={hero.alt} /&gt;</div></div></div>
+    <div class="step"><div class="step-num">4</div><div><h4>Re-measure, then lock it in</h4>
+      <p>Repeat the same recording under the same throttling. Add a bundle size budget and a Lighthouse budget to CI.
+      Wait 28 days of field data before calling it fixed.</p></div></div>
+  </div>
+  <div class="cmp-table-wrap"><table class="cmp-table">
+    <thead><tr><th>Measurement (illustrative)</th><th>Before</th><th>After</th><th>What changed</th></tr></thead>
+    <tbody>
+      <tr><td>INP: typing in the filter</td><td><span class="badge red">480 ms</span></td><td><span class="badge green">120 ms</span></td><td><code>useDeferredValue</code> + memoised cards</td></tr>
+      <tr><td>Profiler commit per keypress</td><td><span class="badge red">180 ms</span></td><td><span class="badge green">14 ms</span></td><td>Cards skip re-render (stable props)</td></tr>
+      <tr><td>LCP (mobile, lab)</td><td><span class="badge red">4.1 s</span></td><td><span class="badge green">2.2 s</span></td><td>Hero not lazy-loaded, <code>fetchpriority=high</code></td></tr>
+      <tr><td>CLS</td><td><span class="badge amber">0.18</span></td><td><span class="badge green">0.02</span></td><td>Explicit image width and height</td></tr>
+    </tbody></table></div>
+  <div class="big-quote"><span>The rule:</span> do not optimise what you have not measured. A <code>memo</code> without a Profiler
+  recording is a guess. A "fix" without a before/after number under the same conditions is an opinion.</div>
+</section>
+
+<footer>
+  <p>React — architecture, browser behaviour and performance. An educational guide; numbers are illustrative.
+  Primary sources: <a href="https://react.dev/learn/render-and-commit">Render and Commit</a> ·
+  <a href="https://react.dev/learn/lifecycle-of-reactive-effects">Lifecycle of Reactive Effects</a> ·
+  <a href="https://react.dev/learn/you-might-not-need-an-effect">You Might Not Need an Effect</a> ·
+  <a href="https://web.dev/articles/vitals">Web Vitals</a><br>
+  Related: <a href="micro-frontends-zero-to-hero.html">Micro-Frontends</a> · <a href="global-cms-website-design.html">Global CMS Website Design</a></p>
+</footer>
+
+<script>
+const CORE = [
+ {k:'🧮 Render vs commit',
+  m:'Rendering means React calls your components to work out the next UI tree. It must be pure and may be repeated or thrown away. Committing applies only the DOM differences. Then the browser paints, and then effects run.',
+  b:'Side effects during render (fetching, mutation, analytics) run twice in StrictMode, or run for renders that never commit.',
+  c:`const total = items.reduce((s, i) => s + i.price, 0); // pure: OK in render
+useEffect(() => { document.title = 'Total ' + total; }, [total]); // external: effect`,
+  s:'"A re-render isn\'t a DOM update. If the output is the same, the commit does nothing."'},
+ {k:'📸 State snapshots, batching and functional updates',
+  m:'Each render sees a fixed snapshot of state. <code>setState</code> schedules the next render; it does not change the current variable. React 18 batches updates from events, timeouts and promises into one render.',
+  b:'Calling <code>setCount(count + 1)</code> three times adds 1, not 3. Reading state right after setting it gives the old value.',
+  c:`setCount(c => c + 1);
+setCount(c => c + 1); // +2: each updater gets the latest queued value`,
+  s:'"State is a snapshot per render. If the next value depends on the previous one, use an updater function."'},
+ {k:'🪪 Component identity and keys',
+  m:'React ties state to a <b>position in the tree + component type + key</b>, not to your variable names. A different key means a different component.',
+  b:'Index keys on a list that reorders attach state to the wrong row. Switching user while the same component stays at the same position keeps the previous user\'s form state.',
+  c:`{items.map(item => <Row key={item.id} item={item} />)}
+<ProfileForm key={userId} /> // new key = fresh state`,
+  s:'"Keys are identity. Change the key when you want to reset state on purpose."'},
+ {k:'🧭 State ownership and avoiding duplicated state',
+  m:'Each fact has one source of truth. Store the minimal state, derive the rest during render, and lift state to the closest common parent.',
+  b:'<code>fullName</code> stored next to <code>first</code>/<code>last</code>, or props copied into state, drift apart over time.',
+  c:`const fullName = first + ' ' + last; // derived, not state
+const [selectedId, setSelectedId] = useState(null); // id, not a copied object`,
+  s:'"If a value can be calculated, it isn\'t state."'},
+ {k:'🔌 Effect dependencies, cleanup and stale closures',
+  m:'An effect <b>synchronises</b> with an external system. It starts, and stops through its cleanup, whenever its dependencies change. Each render has its own closure over its own props and state.',
+  b:'Missing dependencies leave an interval reading a stale value. An object dependency rebuilt on every render causes an endless resubscribe loop.',
+  c:`useEffect(() => {
+  const conn = connect(roomId);
+  return () => conn.disconnect(); // stop syncing the old room
+}, [roomId]);`,
+  s:'"Effects aren\'t lifecycle methods. They start and stop synchronisation, keyed by their dependencies."'},
+ {k:'🏁 Race conditions in asynchronous requests',
+  m:'Responses can arrive in a different order from the requests. Only the response for the <em>current</em> input should update state.',
+  b:'The user types "trac" then "tractor". The "trac" response arrives last and replaces the correct results.',
+  c:`useEffect(() => {
+  const ctrl = new AbortController();
+  fetch('/api/search?q=' + q, { signal: ctrl.signal })
+    .then(r => r.json()).then(setResults).catch(() => {});
+  return () => ctrl.abort(); // a newer q cancels the older request
+}, [q]);`,
+  s:'"Every async effect needs to cancel or ignore stale responses. Better still, use a query library that keys requests by input."'},
+ {k:'🌐 Context vs local state vs external stores',
+  m:'Use local state first. Use context for values many components read and that rarely change (theme, locale, user). Use an external store with selectors for client state that is shared and changes often.',
+  b:'Putting fast-changing state in one big context re-renders every consumer on every change.',
+  c:`const user = useStore(s => s.user); // re-renders only when user changes
+const value = useMemo(() => ({ locale, setLocale }), [locale]);`,
+  s:'"Context is for dependency injection. It isn\'t a state manager."'},
+ {k:'☁️ Server state vs client/UI state',
+  m:'Server state is a <b>cache</b> of data the server owns, so it needs deduplication, revalidation and invalidation. UI state (open, active tab, unsaved draft) is owned by the browser.',
+  b:'Copying API data into <code>useState</code> with a <code>useEffect</code> fetch leaves stale copies, duplicate requests and request waterfalls.',
+  c:`const { data, isPending } = useQuery({
+  queryKey: ['product', id], queryFn: () => getProduct(id) });`,
+  s:'"Use a query library or framework loaders for server state, and useState for UI state."'},
+ {k:'🛡️ Error boundaries',
+  m:'A boundary catches errors thrown while rendering its subtree and shows a fallback. It does not catch errors from event handlers or async code; handle those yourself.',
+  b:'Without boundaries, one broken widget (such as Reviews) unmounts the whole page and leaves it blank.',
+  c:`<ErrorBoundary fallback={<ReviewsUnavailable />}>
+  <Reviews productId={id} />
+</ErrorBoundary>`,
+  s:'"Boundaries limit the blast radius. Put them around independent widgets, not only at the root."'},
+ {k:'🧩 TypeScript contracts and reusable component APIs',
+  m:'Props are a public API. Use discriminated unions so invalid combinations don\'t compile, extend native element props, and keep the API small and composable.',
+  b:'<code>{ href?: string; onClick?: ... }</code> lets callers pass both, or neither. Every consuming team then guesses differently.',
+  c:`type ButtonProps = React.ComponentPropsWithoutRef<'button'> &
+  ({ variant: 'link'; href: string } | { variant?: 'primary' | 'ghost'; href?: never });`,
+  s:'"Types are the contract that lets other teams upgrade safely."'}
+];
+const WEB = [
+ {k:'🖥️ SSR, CSR, static generation and hydration',
+  w:'Hydration attaches React to HTML rendered on the server. If the server and client renders differ (for example <code>Date.now()</code>, <code>window</code>, or locale formatting), you get mismatch errors and visible flicker.',
+  d:'SSG for stable pages, SSR for pages that differ per request, CSR for the signed-in app. Stream with Suspense, hydrate selectively, and use Server Components to ship less JavaScript.',
+  x:'TTFB, LCP, hydration time and Total Blocking Time per route.'},
+ {k:'🔍 SEO, canonical URLs, redirects and structured data',
+  w:'Crawlers rank the HTML you send. Client-only content, duplicate URLs and JavaScript redirects all lose ranking.',
+  d:'One <code>rel="canonical"</code> per page, server-side 301 redirects, <code>hreflang</code> alternates, JSON-LD for <code>Product</code> and <code>BreadcrumbList</code>, and sitemaps.',
+  x:'Search Console coverage, the Rich Results test, and a crawl that compares status codes and canonicals.'},
+ {k:'🌍 Internationalization and locale routing',
+  w:'A locale stored only in a cookie can\'t be crawled, and a forced redirect based on <code>Accept-Language</code> traps travellers in the wrong language.',
+  d:'Put the locale in the path (<code>/en-us/</code>). Treat browser language as a suggestion, not a redirect. Use ICU messages with <code>Intl</code> for plurals, dates and currency, logical CSS properties for RTL, and load only the active locale\'s messages.',
+  x:'Translation completeness, message bundle size per locale, and hreflang validation.'},
+ {k:'♿ Accessibility and keyboard navigation',
+  w:'A <code>div</code> with an <code>onClick</code> handler can\'t be reached by keyboard or announced by a screen reader. Single-page navigation also leaves focus where it was.',
+  d:'Use semantic HTML first. Move focus to the new heading on route change, trap and restore focus in modals, keep focus visible, add skip links, use ARIA only when HTML can\'t express it, and meet contrast requirements.',
+  x:'axe in CI, a keyboard-only walkthrough, and screen-reader passes on key journeys.'},
+ {k:'📏 Core Web Vitals: LCP, INP and CLS',
+  w:'These are Google\'s field metrics for user experience, measured at the 75th percentile of real visits (see the table above).',
+  d:'<b>LCP:</b> render the hero on the server, preload it, use <code>fetchpriority="high"</code>, never lazy-load it. <b>INP:</b> break up long tasks, use <code>useTransition</code>/<code>useDeferredValue</code>, hydrate less. <b>CLS:</b> set image dimensions, reserve space for late content, tune font loading.',
+  x:'The <code>web-vitals</code> library sending RUM data, split by template, device and locale.'},
+ {k:'📦 Code splitting, bundle analysis and image optimization',
+  w:'JavaScript costs download time, parse time, execution time and hydration time, and it costs most on mid-range phones.',
+  d:'Split by route by default. Use <code>React.lazy</code> for heavy widgets below the fold and dynamic import when the user interacts. Use a bundle analyser to find duplicate libraries. Serve AVIF/WebP with <code>srcset</code>/<code>sizes</code> and CDN image transforms.',
+  x:'A JS kB budget per route in CI, and image bytes per page.'},
+ {k:'🌊 Browser caching and request waterfalls',
+  w:'Fetching inside components (fetch-on-render) chains requests: the parent loads, then the child fetches, then the grandchild fetches.',
+  d:'Hashed assets get <code>immutable</code>; HTML gets a short cache. Move fetches into the route loader, run them in parallel with <code>Promise.all</code>, use preconnect/preload, and render while fetching.',
+  x:'Count of sequential round trips in the network waterfall, and cache hit ratio.'},
+ {k:'🎨 Design systems and component governance',
+  w:'Without governance, 12 teams build 12 date pickers, and one breaking change stalls everyone.',
+  d:'Layer it: tokens → primitives → components → patterns. Use semver with changesets, deprecation windows, codemods, Storybook with visual regression, CODEOWNERS, and a federated contribution model.',
+  x:'Adoption %, version drift across apps, and time to roll out a major version.'},
+ {k:'🧩 Micro-frontends: benefits, boundaries and operational costs',
+  w:'They buy deployment independence when many teams are blocked by release coordination. You pay in runtime cost and UX consistency.',
+  d:'Draw boundaries by business domain or route, never by component. Share React as a singleton, communicate through events, and use server-side composition when SEO matters. <a href="micro-frontends-zero-to-hero.html">Full guide ↗</a>',
+  x:'Deploy frequency per team compared with the extra kB and LCP each slice adds.'}
+];
+const DRILLS = [
+ ['How would you diagnose a slow product page?',[
+  'Define "slow" first: is it LCP, INP, or TTFB? On which template, device and locale? Use field data (RUM/CrUX), not one Lighthouse run.',
+  'For LCP, break it into <b>TTFB → resource load delay → load duration → render delay</b> and attack the biggest part.',
+  'Reproduce with a production build and 4× CPU slowdown. Read the network waterfall for chained requests and the main thread for long tasks.',
+  'Use the React Profiler for render costs. Check the bundle analyser for JS weight. Check server timing for TTFB.',
+  'Fix one cause, re-measure under identical conditions, and confirm the change in field data.']],
+ ['Why does a component render repeatedly?',[
+  'Its own state changed, its <b>parent re-rendered</b>, a <b>context</b> it reads changed (often a new object each render), or a store it subscribes to changed.',
+  'A changing <code>key</code> remounts it. StrictMode renders twice in development only.',
+  'Confirm with React DevTools "Highlight updates" and the Profiler\'s "Why did this render?".',
+  'Fix structure first: move state down, pass expensive children as <code>children</code>, split or memoise context values. Use <code>memo</code> after that.']],
+ ['When would you avoid useEffect?',[
+  'To <b>derive</b> data from props or state: calculate it during render, with <code>useMemo</code> if it\'s expensive.',
+  'To respond to a <b>user event</b>: put the logic in the event handler.',
+  'To <b>reset</b> state when a prop changes: use a <code>key</code>.',
+  'To <b>fetch</b> data: use a framework loader or a query library, which handle races and caching.',
+  'To notify a parent or chain state updates: do it in the handler. Keep effects for syncing with external systems (subscriptions, DOM APIs, non-React widgets).']],
+ ['When does memoization help, and when is it unnecessary?',[
+  '<b>Helps:</b> the Profiler shows an expensive calculation (more than about 1 ms), a <code>memo</code> child is receiving new object or function props, or a value is an effect dependency.',
+  '<b>Unnecessary:</b> cheap calculations, primitive props, or components that render cheaply. Memoisation has its own cost and makes code harder to read.',
+  '<b>Breaks:</b> if any single prop is a new object or inline callback, <code>memo</code> does nothing.',
+  'Prefer structural fixes first. The React Compiler can auto-memoise. Always measure before and after.']],
+ ['Would you use micro-frontends for this platform? Why?',[
+  'Not by default. A public CMS site with a handful of teams fits a modular monorepo with route-level ownership.',
+  'Consider them when <b>release coordination across many teams</b> is the measured bottleneck, or to strangle a legacy app route by route.',
+  'If you do adopt them, split by route at the edge or compose on the server (for SEO), and share React as a singleton.',
+  'Name the cost: extra JS and LCP, UX drift, and operational overhead. Then say what metric would change your mind.']],
+ ['How would you preserve CMS preview while using a decoupled frontend?',[
+  'The editor clicks Preview, the CMS calls <code>/api/preview?secret=…&amp;slug=…</code>, and that sets a signed <b>draft-mode cookie</b>.',
+  'In draft mode, the page renders on demand (bypassing SSG and the CDN) with <code>Cache-Control: private, no-store</code>, and fetches <b>draft</b> content using a server-only preview token.',
+  'Published and preview pages use the <b>same components</b>, so the preview matches what will go live. Live visual editing can use the CMS SDK or postMessage with content source maps.',
+  'Protect preview with auth plus <code>noindex</code>, and provide an exit route that clears the cookie.']],
+ ['How do you keep shared UI components compatible across teams?',[
+  'The <b>public API is the TypeScript types</b>. Prefer additive changes: new optional props and compound components. Never expose internal DOM structure or class names.',
+  'Use semver with changesets. Deprecate first: show a dev-only warning, provide a codemod, and allow a migration window before removal.',
+  'Declare React as a <code>peerDependency</code> and version design tokens. Isolate CSS with modules, cascade layers or prefixed classes.',
+  'Use Storybook with visual regression, canary releases to a pilot app, and Renovate. Track version drift as a metric.']]
+];
+const card = (n, title, body, open) => `<details class="dc"${open ? ' open' : ''}><summary><span class="dn">${n}</span>${title}</summary>${body}</details>`;
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const dl = rows => `<dl class="chain">${rows.map(([l, v, cls]) => `<dt${cls ? ` class="${cls}"` : ''}>${l}</dt><dd>${v}</dd>`).join('')}</dl>`;
+const num = i => String(i + 1).padStart(2, '0');
+document.getElementById('core-list').innerHTML = CORE.map((d, i) => card(num(i), d.k, dl([
+  ['Mental model', d.m], ['Bug it prevents', d.b, 'bug'], ['Code', `<pre class="mini">${esc(d.c)}</pre>`], ['Say it', d.s]]), !i)).join('');
+document.getElementById('web-list').innerHTML = WEB.map((d, i) => card(num(i), d.k, dl([
+  ['Why it matters', d.w, 'bug'], ['Do', d.d], ['Measure', d.x]]), !i)).join('');
+document.getElementById('drill-list').innerHTML = DRILLS.map(([q, a], i) => card('Q' + (i + 1), q,
+  `<ul class="qa">${a.map(x => `<li>${x}</li>`).join('')}</ul>`, !i)).join('');
+
+const progressBar = document.getElementById('progressBar');
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); }), { threshold: 0.05 });
+document.querySelectorAll('.fade-in').forEach(el => io.observe(el));
+const navLinks = document.querySelectorAll('nav .nav-links a'), dividers = document.querySelectorAll('.section-divider');
+window.addEventListener('scroll', () => {
+  const h = document.documentElement, y = window.scrollY + 120; let idx = 0;
+  progressBar.style.width = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100 + '%';
+  dividers.forEach((d, i) => { if (d.offsetTop <= y) idx = i; });
+  navLinks.forEach((a, i) => a.classList.toggle('active', i === idx));
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Micro-Frontends  | Visual System Design Guide</title>
+<meta name="description" content="A visual system-design guide to micro-frontends: what they are, why they exist, build-time vs run-time integration and which to choose when, how to compose them (iframes, web components, Module Federation, server-side composition), what problems they solve, and where they break down.">
+<meta name="theme-color" content="#4f46e5">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23ffffff'/%3E%3Crect x='14' y='16' width='72' height='18' rx='4' fill='%230f172a'/%3E%3Crect x='14' y='42' width='20' height='42' rx='4' fill='%234f46e5'/%3E%3Crect x='40' y='42' width='20' height='42' rx='4' fill='%230d9488'/%3E%3Crect x='66' y='42' width='20' height='42' rx='4' fill='%23f59e0b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+  .ladder { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; margin: 2rem 0; }
+  .rung { background: var(--bg-card); border: 1px solid var(--border); border-left: 3px solid var(--brand); border-radius: 12px; padding: 1.1rem 1.2rem; box-shadow: var(--shadow-sm); }
+  .rung .lvl { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--brand); font-weight: 600; }
+  .rung h4 { font-size: 1rem; margin: 0.3rem 0; }
+  .rung p { font-size: 0.86rem; color: var(--ink-muted); line-height: 1.5; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="brand">
+    <svg viewBox="0 0 100 100" fill="none" aria-hidden="true">
+      <rect x="14" y="16" width="72" height="18" rx="4" fill="#0f172a"/>
+      <rect x="14" y="42" width="20" height="42" rx="4" fill="#4f46e5"/>
+      <rect x="40" y="42" width="20" height="42" rx="4" fill="#0d9488"/>
+      <rect x="66" y="42" width="20" height="42" rx="4" fill="#f59e0b"/>
+    </svg>
+    <span>Micro-Frontends</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#what">0 · What</a></li>
+    <li><a href="#why">1 · Why</a></li>
+    <li><a href="#problems">2 · Problems Solved</a></li>
+    <li><a href="#how">3 · How</a></li>
+    <li><a href="#timing">4 · Build vs Run</a></li>
+    <li><a href="#mf">5 · Module Federation</a></li>
+    <li><a href="#deploy">6 · Deploy &amp; Talk</a></li>
+    <li><a href="#limits">7 · Limits</a></li>
+    <li><a href="#decide">8 · Decide</a></li>
+  </ul>
+</nav>
+<div class="progress-bar" id="progressBar"></div>
+
+<header class="hero">
+  <div class="eyebrow">Frontend Architecture · System Design</div>
+  <h1>Micro-Frontends<span class="h1-sub">Microservices principles, applied to the UI</span></h1>
+  <p class="subtitle">
+    One giant frontend that every team commits to becomes the same bottleneck a monolithic backend was:
+    slow builds, merge wars, and a release train nobody can get off. <strong>Micro-frontends</strong> cut the
+    app into <strong>vertical, domain-owned slices</strong> that build, test, and deploy on their own — then
+    stitch back together in a container shell at runtime.
+  </p>
+  <div class="cta-row">
+    <a class="cta primary" href="#what">▶ Start here</a>
+    <a class="cta ghost" href="#timing">Build-time vs run-time</a>
+    <a class="cta ghost" href="#mf">Module Federation in 5 steps</a>
+    <a class="cta ghost" href="micro-frontend-communication.html">↗ Cross-MFE Communication</a>
+  </div>
+  <div class="session-info">
+    <div class="session-stat"><div class="number">2016</div><div class="label">ThoughtWorks Radar</div></div>
+    <div class="session-stat"><div class="number">6</div><div class="label">Composition Patterns</div></div>
+    <div class="session-stat"><div class="number">2</div><div class="label">Integration Modes</div></div>
+    <div class="session-stat"><div class="number">100+</div><div class="label">MFEs at Capital One</div></div>
+    <div class="session-stat"><div class="number">Shell</div><div class="label">The Container</div></div>
+  </div>
+</header>
+
+<!-- ============ 0 · WHAT ============ -->
+<div class="section-divider fade-in" id="what">
+  <span class="level-pill lvl-beginner">Beginner</span>
+  <div class="section-number">00</div>
+  <h2>What Is a Micro-Frontend?</h2>
+  <p>An architectural pattern where a frontend application is split into smaller, semi-independent
+  “micro applications”. Each one is a <strong>vertical slice</strong> of the product — UI, business logic and
+  its own backend — owned end-to-end by one team and composed by a <strong>container / app shell</strong>.</p>
+</div>
+
+<section class="fade-in">
+  <div class="big-quote">
+    <span>The mental model:</span> a library is a <strong>horizontal</strong> utility pulled in at build time.
+    A micro-frontend is a <strong>vertical</strong> slice pulled in at run time — and it ships on its own pipeline.
+  </div>
+
+  <div class="diagram-card">
+    <h4>Three Architectures · Monolith → Decoupled → Micro-Frontend</h4>
+    <svg viewBox="0 0 820 250" role="img" aria-label="Monolith, decoupled frontend and backend, and vertically sliced micro-frontends">
+      <rect x="20" y="40" width="230" height="180" rx="12" fill="#fff1f3" stroke="#e11d48"/>
+      <text x="135" y="30" text-anchor="middle" class="svg-text" style="fill:#e11d48">🏛️ Monolith</text>
+      <rect x="45" y="60" width="180" height="60" rx="8" fill="#e11d48"/>
+      <text x="135" y="95" text-anchor="middle" class="svg-text-w">UI + Logic</text>
+      <rect x="45" y="135" width="180" height="65" rx="8" fill="#9f1239"/>
+      <text x="135" y="173" text-anchor="middle" class="svg-text-w">Server + DB</text>
+      <text x="135" y="238" text-anchor="middle" class="svg-text-sm">1 repo · 1 deploy · N teams</text>
+
+      <rect x="295" y="40" width="230" height="180" rx="12" fill="#eff6ff" stroke="#0284c7"/>
+      <text x="410" y="30" text-anchor="middle" class="svg-text" style="fill:#0284c7">🔀 Decoupled FE / BE</text>
+      <rect x="320" y="60" width="180" height="55" rx="8" fill="#0284c7"/>
+      <text x="410" y="93" text-anchor="middle" class="svg-text-w">SPA Frontend</text>
+      <rect x="320" y="135" width="85" height="65" rx="8" fill="#0369a1"/>
+      <text x="362" y="173" text-anchor="middle" class="svg-text-w" style="font-size:11px">svc A</text>
+      <rect x="415" y="135" width="85" height="65" rx="8" fill="#0369a1"/>
+      <text x="457" y="173" text-anchor="middle" class="svg-text-w" style="font-size:11px">svc B</text>
+      <text x="410" y="238" text-anchor="middle" class="svg-text-sm">backend split · frontend still monolithic</text>
+
+      <rect x="570" y="40" width="230" height="180" rx="12" fill="#f0fdf4" stroke="#16a34a"/>
+      <text x="685" y="30" text-anchor="middle" class="svg-text" style="fill:#16a34a">🧩 Micro-Frontends</text>
+      <rect x="590" y="58" width="60" height="145" rx="8" fill="#4f46e5"/>
+      <text x="620" y="120" text-anchor="middle" class="svg-text-w" style="font-size:11px">Catalog</text>
+      <text x="620" y="140" text-anchor="middle" style="fill:#c7d2fe;font-family:var(--mono);font-size:9px">UI+API</text>
+      <rect x="656" y="58" width="60" height="145" rx="8" fill="#0d9488"/>
+      <text x="686" y="120" text-anchor="middle" class="svg-text-w" style="font-size:11px">Cart</text>
+      <text x="686" y="140" text-anchor="middle" style="fill:#99f6e4;font-family:var(--mono);font-size:9px">UI+API</text>
+      <rect x="722" y="58" width="60" height="145" rx="8" fill="#d97706"/>
+      <text x="752" y="120" text-anchor="middle" class="svg-text-w" style="font-size:11px">Profile</text>
+      <text x="752" y="140" text-anchor="middle" style="fill:#fed7aa;font-family:var(--mono);font-size:9px">UI+API</text>
+      <text x="685" y="238" text-anchor="middle" class="svg-text-sm">vertical slices · own repo · own deploy</text>
+    </svg>
+    <div class="scroll-hint">swipe to explore</div>
+    <div class="caption">Micro-frontends slice <em>vertically by business domain</em>, not horizontally by technical layer.</div>
+  </div>
+
+  <div class="diagram-card">
+    <h4>The Container (App Shell) Stitches Slices Into One UI</h4>
+    <svg viewBox="0 0 820 265" role="img" aria-label="App shell renders header, catalog, cart and profile micro-frontends as one page">
+      <rect x="40" y="20" width="740" height="215" rx="14" fill="#f8fafc" stroke="#4f46e5" stroke-dasharray="6 5"/>
+      <text x="410" y="44" text-anchor="middle" class="svg-text" style="fill:#4f46e5">📦 Container App / App Shell — layout · routing · auth · design system</text>
+
+      <rect x="70" y="58" width="680" height="36" rx="8" fill="#0f172a" class="svg-pulse"/>
+      <text x="410" y="81" text-anchor="middle" class="svg-text-w" style="font-size:12px">🔔 Header MFE — Team Platform</text>
+
+      <rect x="70" y="110" width="215" height="105" rx="10" fill="#eef2ff" stroke="#4f46e5"/>
+      <text x="177" y="150" text-anchor="middle" class="svg-text">🛍️ Catalog MFE</text>
+      <text x="177" y="172" text-anchor="middle" class="svg-text-sm">React · Team Discovery</text>
+      <text x="177" y="194" text-anchor="middle" class="svg-text-sm">catalog.cdn.com</text>
+
+      <rect x="302" y="110" width="215" height="105" rx="10" fill="#f0fdfa" stroke="#0d9488"/>
+      <text x="410" y="150" text-anchor="middle" class="svg-text">🛒 Checkout MFE</text>
+      <text x="410" y="172" text-anchor="middle" class="svg-text-sm">Angular · Team Payments</text>
+      <text x="410" y="194" text-anchor="middle" class="svg-text-sm">checkout.cdn.com</text>
+
+      <rect x="534" y="110" width="216" height="105" rx="10" fill="#fff7ed" stroke="#d97706"/>
+      <text x="642" y="150" text-anchor="middle" class="svg-text">👤 Profile MFE</text>
+      <text x="642" y="172" text-anchor="middle" class="svg-text-sm">Vue · Team Accounts</text>
+      <text x="642" y="194" text-anchor="middle" class="svg-text-sm">profile.cdn.com</text>
+
+      <path d="M410 94 V110" class="svg-edge-active"/>
+      <path d="M177 100 V110" class="svg-edge-active"/>
+      <path d="M642 100 V110" class="svg-edge-active"/>
+      <text x="410" y="255" text-anchor="middle" class="svg-text-sm">One seamless user experience · three release trains</text>
+    </svg>
+    <div class="scroll-hint">swipe to explore</div>
+    <div class="caption">Like an API contract: as long as the shell honours the interface a team exposes, both sides evolve independently.</div>
+  </div>
+
+  <div class="cmp-grid">
+    <div class="cmp-card neutral">
+      <h4><span class="icon">📚</span>A shared library is…</h4>
+      <ul>
+        <li>A <strong>horizontal</strong> utility (date utils, buttons).</li>
+        <li>Resolved at <strong>build time</strong>, inside your bundle.</li>
+        <li>Shares your dependency tree and versions.</li>
+        <li>An upgrade requires <strong>redeploying the consumer</strong>.</li>
+      </ul>
+    </div>
+    <div class="cmp-card good">
+      <h4><span class="icon">🧩</span>A micro-frontend is…</h4>
+      <ul>
+        <li>A <strong>vertical</strong> product slice (checkout, search).</li>
+        <li>Fetched at <strong>run time</strong> over the network.</li>
+        <li>Usually <strong>sandboxed</strong> from the container's deps.</li>
+        <li>Deployed on <strong>its own pipeline</strong>, any time.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 1 · WHY ============ -->
+<div class="section-divider fade-in" id="why">
+  <span class="level-pill lvl-beginner">Beginner → Mid</span>
+  <div class="section-number">01</div>
+  <h2>Why Micro-Frontends Exist</h2>
+  <p>Backends escaped the monolith with microservices. Frontends didn't — so the same organisational
+  physics caught up with them. Micro-frontends are an answer to a <em>people and delivery</em> problem
+  first, and a technical problem second.</p>
+</div>
+
+<section class="fade-in">
+  <div class="diagram-card">
+    <h4>Conway's Law in Action · Coupling Cost vs Team Count</h4>
+    <svg viewBox="0 0 820 230" role="img" aria-label="As team count grows, monolith coordination cost rises steeply while micro-frontend cost stays flat after setup">
+      <line x1="70" y1="190" x2="770" y2="190" class="svg-edge"/>
+      <line x1="70" y1="190" x2="70" y2="30" class="svg-edge"/>
+      <text x="420" y="218" text-anchor="middle" class="svg-text-sm">teams working on the same frontend →</text>
+      <text x="26" y="110" text-anchor="middle" class="svg-text-sm" transform="rotate(-90 26 110)">coordination cost →</text>
+      <path d="M70 178 C260 174 420 150 560 92 C650 56 710 42 770 36" stroke="#e11d48" stroke-width="2.5" fill="none"/>
+      <text x="700" y="26" text-anchor="middle" class="svg-text-sm" style="fill:#e11d48">🏛️ monolith</text>
+      <path d="M70 118 C160 112 240 112 340 110 C480 108 620 106 770 104" stroke="#16a34a" stroke-width="2.5" fill="none" stroke-dasharray="6 4"/>
+      <text x="700" y="94" text-anchor="middle" class="svg-text-sm" style="fill:#16a34a">🧩 micro-frontends</text>
+      <line x1="345" y1="40" x2="345" y2="190" stroke="#94a3b8" stroke-dasharray="4 4"/>
+      <text x="345" y="34" text-anchor="middle" class="svg-text-sm">break-even</text>
+      <text x="200" y="64" text-anchor="middle" class="svg-text-sm">MFE setup tax dominates ←</text>
+      <text x="560" y="180" text-anchor="middle" class="svg-text-sm">→ autonomy pays for itself</text>
+    </svg>
+    <div class="scroll-hint">swipe to explore</div>
+    <div class="caption">Left of the break-even line a well-structured monolith wins. Micro-frontends only pay off past it.</div>
+  </div>
+
+  <div class="prim-grid">
+    <div class="prim-card c-indigo"><div class="prim-icon">🧱</div><h4>Decoupled codebases</h4><div class="prim-sub">own repo · own version</div><p>Teams stop stepping on each other. Shared concerns move into deliberate libraries instead of accidental coupling.</p></div>
+    <div class="prim-card c-teal"><div class="prim-icon">🚀</div><h4>Independent deployment</h4><div class="prim-sub">no release train</div><p>Ship a checkout fix without coordinating a whole-app release. Smaller blast radius, faster time-to-market.</p></div>
+    <div class="prim-card c-amber"><div class="prim-icon">🧭</div><h4>Team autonomy</h4><div class="prim-sub">domain ownership</div><p>One team owns search or checkout end-to-end — frontend to backend — with its own standards and cadence.</p></div>
+    <div class="prim-card c-sky"><div class="prim-icon">📈</div><h4>Scalability of delivery</h4><div class="prim-sub">org-level throughput</div><p>Add teams without adding merge conflicts. Suited to enterprise apps with many product lines.</p></div>
+    <div class="prim-card c-rose"><div class="prim-icon">🎛️</div><h4>Tech-stack flexibility</h4><div class="prim-sub">React · Angular · Vue</div><p>Mix frameworks where it's genuinely justified — and pay for it in bundle size and support surface.</p></div>
+    <div class="prim-card c-green"><div class="prim-icon">🪓</div><h4>Legacy strangling</h4><div class="prim-sub">strangler fig</div><p>Replace the legacy UI slice by slice inside the running app, instead of betting on a big-bang rewrite.</p></div>
+    <div class="prim-card c-rose"><div class="prim-icon">🛡️</div><h4>Fault isolation</h4><div class="prim-sub">blast radius = 1 slice</div><p>If the Product Reviews MFE throws, the Buy Now button beside it keeps working — provided the shell wraps each slice in an error boundary.</p></div>
+    <div class="prim-card c-teal"><div class="prim-icon">⬆️</div><h4>Incremental upgrades</h4><div class="prim-sub">React 16 → 18, one slice at a time</div><p>A major framework bump stops being a company-wide, high-risk programme and becomes a per-slice chore.</p></div>
+  </div>
+
+  <div class="usecase">
+    <div class="uc-label">Proven at scale</div>
+    <div class="uc-title">Capital One (100+ MFEs on an app-shell model) · IKEA (monolithic e-commerce → MFEs) · Netflix (Lattice, for internal tooling).</div>
+    <p>The term entered the ThoughtWorks Tech Radar in 2016 — but the <code>&lt;iframe&gt;</code>, shipped in 1997, was the first implementation.</p>
+  </div>
+</section>
+
+<!-- ============ 2 · PROBLEMS SOLVED ============ -->
+<div class="section-divider fade-in" id="problems">
+  <span class="level-pill lvl-inter">Intermediate</span>
+  <div class="section-number">02</div>
+  <h2>What Problem Does It Actually Solve?</h2>
+  <p>Name the pain before you buy the cure. Each monolith symptom maps to a specific micro-frontend
+  mechanism — if your pain isn't on this list, you're buying complexity you won't use.</p>
+</div>
+
+<section class="fade-in">
+  <div class="cmp-table-wrap">
+    <table class="cmp-table">
+      <thead><tr><th>Monolith symptom</th><th>Root cause</th><th>MFE mechanism</th><th>Outcome</th></tr></thead>
+      <tbody>
+        <tr><td>Merge conflicts &amp; review queues</td><td>N teams, 1 codebase</td><td>Repo-per-domain</td><td><span class="badge green">Parallel work</span></td></tr>
+        <tr><td>Slow builds &amp; test suites</td><td>Bundle grows without bound</td><td>Smaller, scoped builds</td><td><span class="badge green">Fast feedback</span></td></tr>
+        <tr><td>Release train blocks everyone</td><td>One deploy artifact</td><td>Independent CI/CD per MFE</td><td><span class="badge green">Ship on demand</span></td></tr>
+        <tr><td>One bug takes the whole app down</td><td>Shared runtime, no isolation</td><td>Sandboxing + error boundaries</td><td><span class="badge green">Contained blast radius</span></td></tr>
+        <tr><td>Stuck on an old framework</td><td>Stack lock-in</td><td>Per-slice stack choice</td><td><span class="badge amber">Flexibility, at a cost</span></td></tr>
+        <tr><td>Rewrite is the only way forward</td><td>No incremental seam</td><td>Strangler pattern per route</td><td><span class="badge green">Migrate slice by slice</span></td></tr>
+        <tr><td>Nobody owns the login page</td><td>Layer-based teams</td><td>Domain ownership</td><td><span class="badge green">Clear accountability</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="diagram-card">
+    <h4>Strangler Pattern · Modernising Without a Rewrite</h4>
+    <svg viewBox="0 0 820 195" role="img" aria-label="Legacy app progressively replaced route by route with micro-frontends">
+      <rect x="30" y="50" width="210" height="100" rx="10" fill="#fff1f3" stroke="#e11d48"/>
+      <text x="135" y="40" text-anchor="middle" class="svg-text-sm">phase 1</text>
+      <text x="135" y="95" text-anchor="middle" class="svg-text" style="fill:#e11d48">🏛️ Legacy App</text>
+      <text x="135" y="118" text-anchor="middle" class="svg-text-sm">100% legacy</text>
+
+      <rect x="305" y="50" width="210" height="100" rx="10" fill="#fff7ed" stroke="#d97706"/>
+      <text x="410" y="40" text-anchor="middle" class="svg-text-sm">phase 2</text>
+      <rect x="320" y="66" width="180" height="42" rx="7" fill="#fde68a"/>
+      <text x="410" y="92" text-anchor="middle" class="svg-text" style="font-size:12px">legacy routes</text>
+      <rect x="320" y="114" width="85" height="26" rx="6" fill="#4f46e5"/>
+      <text x="362" y="132" text-anchor="middle" class="svg-text-w" style="font-size:10px">/cart MFE</text>
+      <rect x="415" y="114" width="85" height="26" rx="6" fill="#0d9488"/>
+      <text x="457" y="132" text-anchor="middle" class="svg-text-w" style="font-size:10px">/search MFE</text>
+
+      <rect x="580" y="50" width="210" height="100" rx="10" fill="#f0fdf4" stroke="#16a34a"/>
+      <text x="685" y="40" text-anchor="middle" class="svg-text-sm">phase 3</text>
+      <rect x="595" y="66" width="180" height="26" rx="6" fill="#0f172a"/>
+      <text x="685" y="84" text-anchor="middle" class="svg-text-w" style="font-size:10px">new container shell</text>
+      <rect x="595" y="100" width="56" height="40" rx="6" fill="#4f46e5"/>
+      <rect x="657" y="100" width="56" height="40" rx="6" fill="#0d9488"/>
+      <rect x="719" y="100" width="56" height="40" rx="6" fill="#d97706"/>
+      <text x="685" y="175" text-anchor="middle" class="svg-text-sm">legacy fully strangled</text>
+
+      <path d="M240 100 H305" class="svg-edge-active"/>
+      <path d="M515 100 H580" class="svg-edge-teal"/>
+    </svg>
+    <div class="scroll-hint">swipe to explore</div>
+    <div class="caption">Route-level seams let the legacy app keep earning revenue while it is replaced underneath.</div>
+  </div>
+</section>
+
+<!-- ============ 3 · HOW ============ -->
+<div class="section-divider fade-in" id="how">
+  <span class="level-pill lvl-advanced">Advanced</span>
+  <div class="section-number">03</div>
+  <h2>How Do You Compose Them?</h2>
+  <p>Six mechanisms, one shared job: take independently built slices and render them as one product. Pick the
+  mechanism by the <strong>isolation and SEO</strong> you need — then, in the next section, by <em>when</em>
+  composition happens.</p>
+</div>
+
+<section class="fade-in">
+  <h3>The Six Composition Patterns</h3>
+  <div class="prim-grid">
+    <div class="prim-card c-rose"><div class="prim-icon">🖼️</div><h4>iFrames</h4><div class="prim-sub">run-time · since 1997</div><p><strong>Total isolation</strong> — own JS scope, own CSS, a crash stays contained. Talks via <code>postMessage</code>.</p><p>Best for legacy embedding and third-party widgets. Costs: SEO, accessibility, slow init, CORS pain.</p></div>
+    <div class="prim-card c-indigo"><div class="prim-icon">🧬</div><h4>Web Components</h4><div class="prim-sub">framework-agnostic</div><p>Custom elements + Shadow DOM work in every framework — ideal for <strong>design systems</strong>, widgets and browser extensions.</p><p>Costs: learning curve, SSR hydration, theming across style isolation, a11y leakage.</p></div>
+    <div class="prim-card c-green"><div class="prim-icon">🔗</div><h4>Module Federation</h4><div class="prim-sub">webpack 5 · rspack · vite</div><p>Apps <strong>expose</strong> and <strong>consume</strong> modules over the network at run time, with shared singleton deps.</p><p>Costs: host/remote setup coordination, runtime errors on version drift.</p></div>
+    <div class="prim-card c-teal"><div class="prim-icon">🧭</div><h4>Client-Side Composition</h4><div class="prim-sub">single-spa</div><p>A shell app owns routing and mounts each MFE's bundle at run time — React, Angular and Vue on one page.</p><p>Costs: initial load, dependency duplication, CSS/global-state clashes, weak SEO.</p></div>
+    <div class="prim-card c-amber"><div class="prim-icon">🖨️</div><h4>Server-Side Composition</h4><div class="prim-sub">SSI · Next.js · Nuxt</div><p>The server assembles fragments into one HTML response — <strong>best SEO and first paint</strong>.</p><p>Costs: complex composition logic, server becomes the bottleneck as fragment count grows.</p></div>
+    <div class="prim-card c-sky"><div class="prim-icon">🗂️</div><h4>Monorepo (build-time)</h4><div class="prim-sub">nx · lerna · turborepo</div><p>The honest starting point: domain boundaries and clear ownership, without the runtime machinery.</p><p>Costs: still one deploy artifact — you get the discipline, not the autonomy.</p></div>
+  </div>
+
+  <div class="usecase">
+    <div class="uc-label">Staff-level heuristic</div>
+    <div class="uc-title">Decompose at the <strong>page or feature</strong> level, never the component level.</div>
+    <p>If a “micro-frontend” is a button, you've built a distributed component library and bought network latency for nothing.</p>
+  </div>
+</section>
+
+<!-- ============ 4 · BUILD vs RUN ============ -->
+<div class="section-divider fade-in" id="timing">
+  <span class="level-pill lvl-advanced">Advanced · The Core Trade-off</span>
+  <div class="section-number">04</div>
+  <h2>Build-Time vs Run-Time Integration</h2>
+  <p>Every micro-frontend decision collapses into one question: <strong>when do the slices meet?</strong>
+  If they meet in CI, you have build-time integration. If they meet in the user's browser (or on the edge),
+  you have run-time integration — and only then do you truly get independent deployment.</p>
+</div>
+
+<section class="fade-in">
+  <div class="big-quote">
+    <span>The test:</span> can Team Checkout ship to production <strong>without rebuilding the shell</strong>?
+    If no → build-time. If yes → run-time. Everything else is detail.
+  </div>
+
+  <h3>Three Places Composition Can Happen</h3>
+  <div class="prim-grid">
+    <div class="prim-card c-sky"><div class="prim-icon">🔨</div><h4>Build-time</h4><div class="prim-sub">npm packages · nx · turborepo</div><p>Slices are published as packages and compiled into one bundle. Simple and fast — but you must rebuild the host to update a slice, which <strong>defeats independent deployment</strong>.</p></div>
+    <div class="prim-card c-amber"><div class="prim-icon">🖨️</div><h4>Server-side</h4><div class="prim-sub">SSI · edge workers · Next/Nuxt</div><p>The server or edge worker stitches HTML fragments together before the response leaves. <strong>Best SEO and first paint</strong>; the composition tier becomes something you must operate.</p></div>
+    <div class="prim-card c-green"><div class="prim-icon">🌐</div><h4>Run-time (client)</h4><div class="prim-sub">Module Federation · single-spa · iframes</div><p>The container loads remote bundles dynamically in the browser. The only model that gives <strong>true independent deployment</strong> — and the one that moves integration risk into production.</p></div>
+  </div>
+
+  <div class="diagram-card">
+    <h4>Where the Seam Closes</h4>
+    <svg viewBox="0 0 820 215" role="img" aria-label="Build time composition bundles everything together into one artifact; run time composition loads remotes from their own origins in the browser">
+      <rect x="25" y="30" width="370" height="160" rx="12" fill="#eff6ff" stroke="#0284c7"/>
+      <text x="210" y="55" text-anchor="middle" class="svg-text" style="fill:#0284c7">🔨 Build-Time · Nx · Turborepo · npm</text>
+      <rect x="45" y="72" width="70" height="38" rx="6" fill="#bae6fd"/><text x="80" y="96" text-anchor="middle" class="svg-text" style="font-size:10px">mfe A</text>
+      <rect x="45" y="118" width="70" height="38" rx="6" fill="#bae6fd"/><text x="80" y="142" text-anchor="middle" class="svg-text" style="font-size:10px">mfe B</text>
+      <rect x="165" y="90" width="90" height="48" rx="8" fill="#0284c7"/><text x="210" y="119" text-anchor="middle" class="svg-text-w" style="font-size:11px">bundler</text>
+      <rect x="290" y="88" width="85" height="52" rx="8" fill="#0f172a"/><text x="332" y="112" text-anchor="middle" class="svg-text-w" style="font-size:10px">1 artifact</text>
+      <text x="332" y="130" text-anchor="middle" style="fill:#f87171;font-family:var(--mono);font-size:9px">1 deploy</text>
+      <path d="M115 91 H165" class="svg-edge"/><path d="M115 137 H165" class="svg-edge"/><path d="M255 114 H290" class="svg-edge"/>
+      <text x="210" y="180" text-anchor="middle" class="svg-text-sm">seam closes in CI · versions pinned</text>
+
+      <rect x="425" y="30" width="370" height="160" rx="12" fill="#f0fdf4" stroke="#16a34a"/>
+      <text x="610" y="55" text-anchor="middle" class="svg-text" style="fill:#16a34a">🌐 Run-Time · Module Federation · iframes</text>
+      <rect x="445" y="88" width="95" height="52" rx="8" fill="#0f172a" class="svg-pulse"/>
+      <text x="492" y="112" text-anchor="middle" class="svg-text-w" style="font-size:11px">browser</text>
+      <text x="492" y="130" text-anchor="middle" style="fill:#34d399;font-family:var(--mono);font-size:9px">shell</text>
+      <rect x="600" y="62" width="180" height="34" rx="7" fill="#dcfce7" stroke="#16a34a"/>
+      <text x="690" y="84" text-anchor="middle" class="svg-text" style="font-size:11px">a.cdn.com/remoteEntry.js</text>
+      <rect x="600" y="106" width="180" height="34" rx="7" fill="#dcfce7" stroke="#16a34a"/>
+      <text x="690" y="128" text-anchor="middle" class="svg-text" style="font-size:11px">b.cdn.com/remoteEntry.js</text>
+      <path d="M540 105 C570 95 575 85 600 79" class="svg-edge-active"/>
+      <path d="M540 122 C570 124 575 124 600 123" class="svg-edge-teal"/>
+      <text x="610" y="180" text-anchor="middle" class="svg-text-sm">seam closes in the browser · versions negotiated</text>
+    </svg>
+    <div class="scroll-hint">swipe to explore</div>
+    <div class="caption">Build-time gives you one dependency tree and one blast radius. Run-time gives you N release trains and N failure modes.</div>
+  </div>
+
+  <div class="diagram-card">
+    <h4>The Same Change, Two Timelines</h4>
+    <svg viewBox="0 0 820 230" role="img" aria-label="Build time requires rebuilding the shell and a coordinated deploy, run time publishes the remote and the shell picks it up on next load">
+      <text x="30" y="34" class="svg-text" style="fill:#0284c7">🔨 Build-time — Team Checkout fixes a bug</text>
+      <line x1="30" y1="52" x2="790" y2="52" class="svg-edge"/>
+      <circle cx="80" cy="52" r="7" fill="#0284c7"/><text x="80" y="80" text-anchor="middle" class="svg-text-sm">commit</text>
+      <circle cx="250" cy="52" r="7" fill="#0284c7"/><text x="250" y="80" text-anchor="middle" class="svg-text-sm">bump version</text>
+      <circle cx="430" cy="52" r="7" fill="#d97706"/><text x="430" y="80" text-anchor="middle" class="svg-text-sm">shell rebuilds</text>
+      <circle cx="620" cy="52" r="7" fill="#e11d48"/><text x="620" y="80" text-anchor="middle" class="svg-text-sm">whole-app deploy</text>
+      <circle cx="770" cy="52" r="7" fill="#16a34a"/><text x="770" y="80" text-anchor="middle" class="svg-text-sm">live</text>
+      <text x="430" y="102" text-anchor="middle" class="svg-text-sm" style="fill:#e11d48">✗ every other team ships with you</text>
+
+      <text x="30" y="146" class="svg-text" style="fill:#16a34a">🌐 Run-time — same bug, federated remote</text>
+      <line x1="30" y1="164" x2="790" y2="164" class="svg-edge"/>
+      <circle cx="80" cy="164" r="7" fill="#16a34a"/><text x="80" y="192" text-anchor="middle" class="svg-text-sm">commit</text>
+      <circle cx="300" cy="164" r="7" fill="#16a34a"/><text x="300" y="192" text-anchor="middle" class="svg-text-sm">publish remoteEntry</text>
+      <circle cx="560" cy="164" r="7" fill="#16a34a"/><text x="560" y="192" text-anchor="middle" class="svg-text-sm">shell picks it up</text>
+      <circle cx="770" cy="164" r="7" fill="#16a34a"/><text x="770" y="192" text-anchor="middle" class="svg-text-sm">live</text>
+      <text x="420" y="214" text-anchor="middle" class="svg-text-sm" style="fill:#16a34a">✓ nobody else was involved — and nobody else was tested either</text>
+    </svg>
+    <div class="scroll-hint">swipe to explore</div>
+    <div class="caption">Run-time removes the coordination — and moves integration testing from CI to production. That shift is the real cost.</div>
+  </div>
+
+  <div class="cmp-table-wrap">
+    <table class="cmp-table">
+      <thead><tr><th>Dimension</th><th>🔨 Build-time</th><th>🌐 Run-time</th></tr></thead>
+      <tbody>
+        <tr><td>Composition happens</td><td>In CI, by the bundler</td><td>In the browser / on the server, on request</td></tr>
+        <tr><td>Deploy unit</td><td><span class="badge red">One artifact</span></td><td><span class="badge green">One per MFE</span></td></tr>
+        <tr><td>Release coupling</td><td>Shared release train</td><td>Fully independent</td></tr>
+        <tr><td>Dependency management</td><td><span class="badge green">One resolved tree</span></td><td><span class="badge amber">Negotiated at runtime</span></td></tr>
+        <tr><td>Version drift risk</td><td><span class="badge green">Caught at build</span></td><td><span class="badge red">Surfaces in production</span></td></tr>
+        <tr><td>Bundle size</td><td><span class="badge green">Tree-shaken, deduped</span></td><td><span class="badge amber">Duplication unless shared</span></td></tr>
+        <tr><td>First load</td><td><span class="badge green">Fastest</span></td><td><span class="badge amber">Extra network hops</span></td></tr>
+        <tr><td>Framework mixing</td><td><span class="badge red">Painful</span></td><td><span class="badge green">Supported</span></td></tr>
+        <tr><td>Failure mode</td><td>Build breaks — nothing ships</td><td>Remote 404s — shell must degrade</td></tr>
+        <tr><td>Integration testing</td><td><span class="badge green">In the pipeline</span></td><td><span class="badge red">Contract tests + synthetics</span></td></tr>
+        <tr><td>Ops burden</td><td><span class="badge green">Low</span></td><td><span class="badge amber">Versioned entries, health checks, CDN</span></td></tr>
+        <tr><td>Typical tooling</td><td>Nx, Turborepo, Lerna, npm packages</td><td>Module Federation, single-spa, iframes, SSI</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Which Do You Choose, and When?</h3>
+  <div class="diagram-card">
+    <h4>Decision Flow</h4>
+    <svg viewBox="0 0 820 300" role="img" aria-label="Decision tree: independent deploy required, framework mixing, SEO critical, leading to monorepo, module federation, server composition or iframes">
+      <rect x="300" y="12" width="220" height="42" rx="10" fill="#0f172a" class="svg-pulse"/>
+      <text x="410" y="38" text-anchor="middle" class="svg-text-w" style="font-size:12px">Start: do slices exist?</text>
+
+      <rect x="280" y="78" width="260" height="40" rx="10" fill="#eef2ff" stroke="#4f46e5"/>
+      <text x="410" y="103" text-anchor="middle" class="svg-text" style="font-size:12px">Must teams deploy independently?</text>
+      <path d="M410 54 V78" class="svg-edge-active"/>
+
+      <rect x="35" y="150" width="200" height="40" rx="10" fill="#eff6ff" stroke="#0284c7"/>
+      <text x="135" y="175" text-anchor="middle" class="svg-text" style="font-size:12px">🔨 Build-time</text>
+      <path d="M280 98 C200 98 180 120 160 150" class="svg-edge"/>
+      <text x="205" y="128" text-anchor="middle" class="svg-text-sm" style="fill:#0284c7">no</text>
+
+      <rect x="300" y="150" width="240" height="40" rx="10" fill="#f0fdf4" stroke="#16a34a"/>
+      <text x="420" y="175" text-anchor="middle" class="svg-text" style="font-size:12px">Is SEO / first paint critical?</text>
+      <path d="M470 118 C480 128 485 138 480 150" class="svg-edge-teal"/>
+      <text x="505" y="136" text-anchor="middle" class="svg-text-sm" style="fill:#16a34a">yes</text>
+
+      <rect x="35" y="228" width="200" height="52" rx="10" fill="#e0f2fe"/>
+      <text x="135" y="250" text-anchor="middle" class="svg-text" style="font-size:11px">Monorepo · Nx / Turborepo</text>
+      <text x="135" y="268" text-anchor="middle" class="svg-text-sm">boundaries without the tax</text>
+      <path d="M135 190 V228" class="svg-edge"/>
+
+      <rect x="265" y="228" width="200" height="52" rx="10" fill="#fef3c7"/>
+      <text x="365" y="250" text-anchor="middle" class="svg-text" style="font-size:11px">Server composition · SSI</text>
+      <text x="365" y="268" text-anchor="middle" class="svg-text-sm">fragments assembled server-side</text>
+      <path d="M380 190 C372 204 368 214 366 228" class="svg-edge-teal"/>
+      <text x="345" y="210" text-anchor="middle" class="svg-text-sm">yes</text>
+
+      <rect x="495" y="228" width="290" height="52" rx="10" fill="#dcfce7"/>
+      <text x="640" y="250" text-anchor="middle" class="svg-text" style="font-size:11px">Module Federation · single-spa</text>
+      <text x="640" y="268" text-anchor="middle" class="svg-text-sm">iframes only if hard isolation / 3rd-party</text>
+      <path d="M500 190 C560 202 600 214 630 228" class="svg-edge-active"/>
+      <text x="580" y="208" text-anchor="middle" class="svg-text-sm">no</text>
+    </svg>
+    <div class="scroll-hint">swipe to explore</div>
+    <div class="caption">Independent deployment is the gate. If you don't need it, run-time integration is pure cost.</div>
+  </div>
+
+  <div class="cmp-grid">
+    <div class="cmp-card neutral">
+      <h4><span class="icon">🔨</span>Choose build-time when…</h4>
+      <ul>
+        <li><strong>2–4 teams</strong> who can live with a shared release cadence.</li>
+        <li>You're on <strong>one framework</strong> and one major version.</li>
+        <li><strong>Bundle size and first paint</strong> are the KPIs you're judged on.</li>
+        <li>Your CI/CD and observability are <strong>not yet mature</strong>.</li>
+        <li>You want <strong>domain boundaries today</strong> and optionality later — a monorepo is a legitimate destination, not just a waypoint.</li>
+        <li>The shared code is genuinely a <strong>library</strong>, not a product slice.</li>
+      </ul>
+    </div>
+    <div class="cmp-card good">
+      <h4><span class="icon">🌐</span>Choose run-time when…</h4>
+      <ul>
+        <li>Teams are <strong>blocked by each other's releases</strong> — the actual bottleneck.</li>
+        <li>You need <strong>hotfix-on-demand</strong> per domain, without a full regression cycle.</li>
+        <li>You're <strong>strangling a legacy app</strong> route by route.</li>
+        <li>Slices must run on <strong>different frameworks or versions</strong> (e.g. Angular 14 and React 18 coexisting during migration).</li>
+        <li>You're embedding <strong>third-party or untrusted</strong> UI (→ iframes).</li>
+        <li>You have the platform muscle: versioned entries, health checks, error boundaries, contract tests.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="usecase">
+    <div class="uc-label">The pragmatic answer</div>
+    <div class="uc-title">Most mature setups are <strong>hybrid</strong>: run-time composition for product slices, build-time for the design system.</div>
+    <p>The shell federates <code>checkout</code>, <code>catalog</code> and <code>profile</code> at run time, while every slice
+    consumes the same <strong>versioned design-system package at build time</strong>. Autonomy where releases
+    hurt; shared dependency resolution where consistency hurts.</p>
+  </div>
+
+  <div class="big-quote">
+    <span>The migration path:</span> monorepo → extract <strong>one</strong> federated remote → prove the pipeline,
+    the fallback UI and the contract → then expand. Going straight to N run-time remotes buys every cost
+    before you've validated a single benefit.
+  </div>
+</section>
+
+<!-- ============ 5 · MODULE FEDERATION ============ -->
+<div class="section-divider fade-in" id="mf">
+  <span class="level-pill lvl-advanced">Advanced · Hands-On</span>
+  <div class="section-number">05</div>
+  <h2>Module Federation, Step by Step</h2>
+  <p>Introduced in Webpack 5, it lets a bundle dynamically load code from another <em>independently
+  deployed</em> app at run time. Before it, cross-app sharing meant publishing npm packages — a painfully
+  slow feedback loop.</p>
+</div>
+
+<section class="fade-in">
+  <div class="cmp-grid">
+    <div class="cmp-card neutral">
+      <h4><span class="icon">📤</span>The Remote — the provider</h4>
+      <ul>
+        <li><strong>Exposes</strong> a component, route or module for others to use.</li>
+        <li>Publishes a manifest, conventionally <code>remoteEntry.js</code>.</li>
+        <li>Deploys to its own origin on its own schedule.</li>
+        <li>Knows nothing about who consumes it.</li>
+      </ul>
+    </div>
+    <div class="cmp-card good">
+      <h4><span class="icon">🏠</span>The Host — the consumer</h4>
+      <ul>
+        <li><strong>Remotes</strong> (imports) modules by <code>name@url</code>.</li>
+        <li>Owns layout, routing, auth and the design system.</li>
+        <li>Resolves the shared scope so React loads once.</li>
+        <li>A host can also be a remote — the roles are per-relationship, not per-app.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="cmp-table-wrap">
+    <table class="cmp-table">
+      <thead><tr><th>Config key</th><th>Set on</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>name</code></td><td>Both</td><td>Globally unique id for the container — the left half of <code>name@url</code>.</td></tr>
+        <tr><td><code>filename</code></td><td>Remote</td><td>The manifest the host downloads, usually <code>remoteEntry.js</code>.</td></tr>
+        <tr><td><code>exposes</code></td><td>Remote</td><td>Maps a public alias (<code>./Navbar</code>) to a local path.</td></tr>
+        <tr><td><code>remotes</code></td><td>Host</td><td>Maps an import prefix to <code>name@url/remoteEntry.js</code>.</td></tr>
+        <tr><td><code>shared</code></td><td>Both</td><td>Declares deps for the shared scope so they load once.</td></tr>
+        <tr><td><code>singleton: true</code></td><td>Both</td><td>Forces exactly one instance — mandatory for React, routers and context.</td></tr>
+        <tr><td><code>requiredVersion</code></td><td>Both</td><td>The semver range the container will accept before falling back to its own copy.</td></tr>
+        <tr><td><code>eager: true</code></td><td>Both</td><td>Bundles the shared dep into the initial chunk instead of loading it async — removes the need for a bootstrap file, at the cost of a bigger first load.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="diagram-card">
+    <h4>The Runtime Handshake · host → remoteEntry.js → module</h4>
+    <svg viewBox="0 0 820 235" role="img" aria-label="Browser loads host, host fetches remoteEntry manifest, then downloads the exposed module and negotiates shared dependencies">
+      <rect x="25" y="85" width="140" height="66" rx="10" fill="#eef2ff" stroke="#4f46e5"/>
+      <text x="95" y="112" text-anchor="middle" class="svg-text">🌐 Browser</text>
+      <text x="95" y="132" text-anchor="middle" class="svg-text-sm">loads shell</text>
+
+      <rect x="235" y="72" width="170" height="92" rx="12" fill="#0f172a" class="svg-pulse"/>
+      <text x="320" y="104" text-anchor="middle" class="svg-text-w">🏠 Host (shell)</text>
+      <text x="320" y="124" text-anchor="middle" style="fill:#34d399;font-family:var(--mono);font-size:10px">remotes: { productApp }</text>
+      <text x="320" y="142" text-anchor="middle" style="fill:#a5b4fc;font-family:var(--mono);font-size:10px">shared: react@singleton</text>
+
+      <rect x="480" y="30" width="180" height="58" rx="10" fill="#fff7ed" stroke="#d97706"/>
+      <text x="570" y="54" text-anchor="middle" class="svg-text">📜 remoteEntry.js</text>
+      <text x="570" y="74" text-anchor="middle" class="svg-text-sm">manifest of exposes</text>
+
+      <rect x="480" y="110" width="180" height="58" rx="10" fill="#f0fdfa" stroke="#0d9488"/>
+      <text x="570" y="134" text-anchor="middle" class="svg-text">📦 ./ProductList</text>
+      <text x="570" y="154" text-anchor="middle" class="svg-text-sm">chunk fetched on demand</text>
+
+      <rect x="480" y="182" width="180" height="42" rx="10" fill="#eff6ff" stroke="#0284c7"/>
+      <text x="570" y="208" text-anchor="middle" class="svg-text" style="font-size:12px">🤝 shared scope negotiated</text>
+
+      <rect x="700" y="72" width="95" height="92" rx="10" fill="#4f46e5"/>
+      <text x="747" y="112" text-anchor="middle" class="svg-text-w" style="font-size:11px">Remote</text>
+      <text x="747" y="132" text-anchor="middle" style="fill:#c7d2fe;font-family:var(--mono);font-size:9px">:3001</text>
+
+      <path d="M165 118 H235" class="svg-edge-active"/><text x="200" y="108" text-anchor="middle" class="svg-text-sm">1 · load</text>
+      <path d="M405 100 C440 90 450 70 480 62" class="svg-edge-active"/><text x="440" y="52" text-anchor="middle" class="svg-text-sm">2 · fetch manifest</text>
+      <path d="M405 130 C440 134 450 138 480 139" class="svg-edge-teal"/><text x="440" y="160" text-anchor="middle" class="svg-text-sm">3 · import()</text>
+      <path d="M660 60 H700" class="svg-edge"/><path d="M660 139 H700" class="svg-edge"/>
+      <path d="M320 164 C360 190 420 200 480 202" class="svg-edge-teal"/><text x="370" y="218" text-anchor="middle" class="svg-text-sm">4 · reuse or download react</text>
+    </svg>
+    <div class="scroll-hint">swipe to explore</div>
+    <div class="caption">If the host already has a compatible <code>react</code>, the remote reuses it instead of downloading a second copy.</div>
+  </div>
+
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div>
+        <h4>Expose modules from the remote</h4>
+        <p><code>name</code> identifies the remote, <code>filename</code> is the manifest the host fetches,
+        <code>exposes</code> maps public aliases to local paths, and <code>shared</code> stops React loading twice.</p>
+        <div class="step-detail"><span class="lbl">// product-app/webpack.config.js</span><br>
+new ModuleFederationPlugin({ name: <span class="out">'productApp'</span>, filename: <span class="out">'remoteEntry.js'</span>,<br>
+&nbsp;&nbsp;exposes: { <span class="out">'./ProductList'</span>: <span class="out">'./src/components/ProductList'</span> },<br>
+&nbsp;&nbsp;shared: { react: { singleton: true, requiredVersion: <span class="out">'^18.0.0'</span> } } })</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div>
+        <h4>Consume them from the host shell</h4>
+        <p>The remote reference always follows <code>name@url/remoteEntry.js</code>. Mixing frameworks? Declare each
+        framework as a singleton in its own remote.</p>
+        <div class="step-detail"><span class="lbl">// shell/webpack.config.js</span><br>
+new ModuleFederationPlugin({ name: <span class="out">'shell'</span>, remotes: {<br>
+&nbsp;&nbsp;reactApp: <span class="out">'reactApp@http://localhost:3001/remoteEntry.js'</span>,<br>
+&nbsp;&nbsp;angularApp: <span class="out">'angularApp@http://localhost:3002/remoteEntry.js'</span>,<br>
+&nbsp;&nbsp;vueApp: <span class="out">'vueApp@http://localhost:3003/remoteEntry.js'</span> } })</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div>
+        <h4>Render it lazily, behind a boundary</h4>
+        <p>Federated modules resolve asynchronously, so a dynamic import is mandatory — and an error boundary
+        means one dead remote degrades a panel instead of the page.</p>
+        <div class="step-detail"><span class="lbl">// shell/src/App.tsx</span><br>
+const ProductList = lazy(() =&gt; import(<span class="out">'productApp/ProductList'</span>));<br>
+&lt;ErrorBoundary fallback={&lt;CatalogUnavailable/&gt;}&gt;<br>
+&nbsp;&nbsp;&lt;Suspense fallback={&lt;Spinner/&gt;}&gt;&lt;ProductList/&gt;&lt;/Suspense&gt;<br>
+&lt;/ErrorBoundary&gt;</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div>
+        <h4>Make remote URLs environment-driven</h4>
+        <p>Hard-coded localhost URLs don't survive contact with production. Inject per-environment origins and
+        version the entry path so caches can't serve you a stale contract.</p>
+        <div class="step-detail">remotes: { productApp: <span class="out">`productApp@${process.env.PRODUCT_APP_URL}/v2/remoteEntry.js`</span> }</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">5</div>
+      <div>
+        <h4>Share state without re-coupling</h4>
+        <p>Prefer the <strong>URL as state</strong> (framework-agnostic and shareable), then custom events, and only
+        then a federated store. If remotes depend on host-defined props, you've rebuilt the monolith.</p>
+        <div class="step-detail">window.dispatchEvent(new CustomEvent(<span class="out">'product:selected'</span>, { detail: { id: <span class="lbl">42</span> } }));</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 6 · DEPLOY & COMMUNICATE ============ -->
+<div class="section-divider fade-in" id="deploy">
+  <span class="level-pill lvl-advanced">Senior</span>
+  <div class="section-number">06</div>
+  <h2>Deployment &amp; Communication</h2>
+  <p>Independent deployment is the whole point — so the pipeline topology <em>is</em> the architecture. Each
+  MFE gets its own repo, its own pipeline, and its own origin.</p>
+</div>
+
+<section class="fade-in">
+  <div class="diagram-card">
+    <h4>One Pipeline Per Slice · One Shell in Front</h4>
+    <svg viewBox="0 0 820 245" role="img" aria-label="Three repos with their own pipelines deploy to their own CDN origins, consumed by a shared shell">
+      <text x="88" y="30" text-anchor="middle" class="svg-text-sm">repo</text>
+      <text x="265" y="30" text-anchor="middle" class="svg-text-sm">CI/CD</text>
+      <text x="450" y="30" text-anchor="middle" class="svg-text-sm">origin</text>
+      <text x="680" y="30" text-anchor="middle" class="svg-text-sm">runtime</text>
+
+      <rect x="25" y="45" width="125" height="42" rx="8" fill="#eef2ff" stroke="#4f46e5"/><text x="88" y="71" text-anchor="middle" class="svg-text" style="font-size:11px">catalog-mfe</text>
+      <rect x="25" y="103" width="125" height="42" rx="8" fill="#f0fdfa" stroke="#0d9488"/><text x="88" y="129" text-anchor="middle" class="svg-text" style="font-size:11px">checkout-mfe</text>
+      <rect x="25" y="161" width="125" height="42" rx="8" fill="#fff7ed" stroke="#d97706"/><text x="88" y="187" text-anchor="middle" class="svg-text" style="font-size:11px">profile-mfe</text>
+
+      <rect x="200" y="45" width="130" height="42" rx="8" fill="#0f172a"/><text x="265" y="71" text-anchor="middle" class="svg-text-w" style="font-size:10px">build·test·scan</text>
+      <rect x="200" y="103" width="130" height="42" rx="8" fill="#0f172a"/><text x="265" y="129" text-anchor="middle" class="svg-text-w" style="font-size:10px">build·test·scan</text>
+      <rect x="200" y="161" width="130" height="42" rx="8" fill="#0f172a"/><text x="265" y="187" text-anchor="middle" class="svg-text-w" style="font-size:10px">build·test·scan</text>
+
+      <rect x="380" y="45" width="140" height="42" rx="8" fill="#e0e7ff"/><text x="450" y="71" text-anchor="middle" class="svg-text" style="font-size:10px">catalog.cdn.com</text>
+      <rect x="380" y="103" width="140" height="42" rx="8" fill="#ccfbf1"/><text x="450" y="129" text-anchor="middle" class="svg-text" style="font-size:10px">checkout.cdn.com</text>
+      <rect x="380" y="161" width="140" height="42" rx="8" fill="#fed7aa"/><text x="450" y="187" text-anchor="middle" class="svg-text" style="font-size:10px">profile.cdn.com</text>
+
+      <rect x="600" y="85" width="170" height="80" rx="12" fill="#4f46e5" class="svg-pulse"/>
+      <text x="685" y="118" text-anchor="middle" class="svg-text-w">📦 Container Shell</text>
+      <text x="685" y="140" text-anchor="middle" style="fill:#c7d2fe;font-family:var(--mono);font-size:10px">composes at run time</text>
+
+      <path d="M150 66 H200" class="svg-edge"/><path d="M150 124 H200" class="svg-edge"/><path d="M150 182 H200" class="svg-edge"/>
+      <path d="M330 66 H380" class="svg-edge-active"/><path d="M330 124 H380" class="svg-edge-active"/><path d="M330 182 H380" class="svg-edge-active"/>
+      <path d="M520 66 C560 80 570 95 600 105" class="svg-edge-teal"/>
+      <path d="M520 124 H600" class="svg-edge-teal"/>
+      <path d="M520 182 C560 168 570 155 600 145" class="svg-edge-teal"/>
+      <text x="410" y="232" text-anchor="middle" class="svg-text-sm">no shared release train · no cross-team deploy approval</text>
+    </svg>
+    <div class="scroll-hint">swipe to explore</div>
+    <div class="caption">Content-hash or version the <code>remoteEntry.js</code> path, health-check its availability, and always ship a fallback UI.</div>
+  </div>
+
+  <div class="cmp-grid">
+    <div class="cmp-card good">
+      <h4>Deployment practices that hold up</h4>
+      <ul>
+        <li><strong>Version remote entries</strong> — hashed filenames or <code>/v2/</code> paths beat stale caches.</li>
+        <li><strong>Health-check remotes</strong> — a dead <code>remoteEntry.js</code> must not crash the shell.</li>
+        <li><strong>Fallback UI</strong> everywhere — <code>Suspense</code> plus error boundaries.</li>
+        <li><strong>Pipeline independence</strong> — no remote waits on the host's release.</li>
+      </ul>
+    </div>
+    <div class="cmp-card neutral">
+      <h4>Communication, in order of preference</h4>
+      <ul>
+        <li><strong>URL / routing</strong> — framework-agnostic, shareable, bookmarkable.</li>
+        <li><strong>Custom events</strong> — native pub/sub, zero dependencies, web only.</li>
+        <li><strong>Message bus</strong> — one shared instance; scales, works on mobile.</li>
+        <li><strong>Shared store</strong> (Redux/RxJS/Zustand) — deepest integration, tightest coupling.</li>
+        <li><strong>postMessage</strong> — the only option across an iframe; always validate origin.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="usecase">
+    <div class="uc-label">Go deeper</div>
+    <div class="uc-title"><a href="micro-frontend-communication.html">Cross Micro-Frontend Communication — 5 techniques, visualized ↗</a></div>
+    <p>Props, platform storage, custom events, a message bus, and postMessage — with diagrams, pros and cons.</p>
+  </div>
+</section>
+
+<!-- ============ 7 · LIMITS ============ -->
+<div class="section-divider fade-in" id="limits">
+  <span class="level-pill lvl-expert">Staff</span>
+  <div class="section-number">07</div>
+  <h2>Limitations &amp; Failure Modes</h2>
+  <p>Micro-frontends are not a silver bullet — they trade <strong>local simplicity for organisational
+  autonomy</strong>. If you can't pay the organisational bill, you get the costs without the benefits.</p>
+</div>
+
+<section class="fade-in">
+  <div class="diagram-card">
+    <h4>Where the Costs Land</h4>
+    <svg viewBox="0 0 820 205" role="img" aria-label="Five cost centres of micro-frontends: performance, dependencies, UI consistency, operations, and organisation">
+      <rect x="20" y="40" width="148" height="120" rx="12" fill="#fff1f3" stroke="#e11d48"/>
+      <text x="94" y="70" text-anchor="middle" style="font-size:22px">🐢</text>
+      <text x="94" y="98" text-anchor="middle" class="svg-text" style="font-size:12px">Performance</text>
+      <text x="94" y="120" text-anchor="middle" class="svg-text-sm">N bundles</text>
+      <text x="94" y="138" text-anchor="middle" class="svg-text-sm">slower first paint</text>
+
+      <rect x="180" y="40" width="148" height="120" rx="12" fill="#fff7ed" stroke="#d97706"/>
+      <text x="254" y="70" text-anchor="middle" style="font-size:22px">📦</text>
+      <text x="254" y="98" text-anchor="middle" class="svg-text" style="font-size:12px">Dependencies</text>
+      <text x="254" y="120" text-anchor="middle" class="svg-text-sm">version drift</text>
+      <text x="254" y="138" text-anchor="middle" class="svg-text-sm">duplicate runtimes</text>
+
+      <rect x="340" y="40" width="148" height="120" rx="12" fill="#eff6ff" stroke="#0284c7"/>
+      <text x="414" y="70" text-anchor="middle" style="font-size:22px">🎨</text>
+      <text x="414" y="98" text-anchor="middle" class="svg-text" style="font-size:12px">UX Consistency</text>
+      <text x="414" y="120" text-anchor="middle" class="svg-text-sm">5 shades of blue</text>
+      <text x="414" y="138" text-anchor="middle" class="svg-text-sm">needs design system</text>
+
+      <rect x="500" y="40" width="148" height="120" rx="12" fill="#f5f3ff" stroke="#7c3aed"/>
+      <text x="574" y="70" text-anchor="middle" style="font-size:22px">🛠️</text>
+      <text x="574" y="98" text-anchor="middle" class="svg-text" style="font-size:12px">Operations</text>
+      <text x="574" y="120" text-anchor="middle" class="svg-text-sm">distributed debugging</text>
+      <text x="574" y="138" text-anchor="middle" class="svg-text-sm">E2E across origins</text>
+
+      <rect x="660" y="40" width="148" height="120" rx="12" fill="#f0fdf4" stroke="#16a34a"/>
+      <text x="734" y="70" text-anchor="middle" style="font-size:22px">🏢</text>
+      <text x="734" y="98" text-anchor="middle" class="svg-text" style="font-size:12px">Organisation</text>
+      <text x="734" y="120" text-anchor="middle" class="svg-text-sm">governance needed</text>
+      <text x="734" y="138" text-anchor="middle" class="svg-text-sm">CI/CD maturity</text>
+
+      <text x="414" y="192" text-anchor="middle" class="svg-text-sm">every box is a standing tax — pay it deliberately, not by accident</text>
+    </svg>
+    <div class="scroll-hint">swipe to explore</div>
+    <div class="caption">The architecture moves complexity out of the codebase and into the platform and the org chart.</div>
+  </div>
+
+  <div class="cmp-grid">
+    <div class="cmp-card bad">
+      <h4>Classic pitfalls</h4>
+      <ul>
+        <li><strong>Duplicate React</strong> — forgetting <code>singleton</code> breaks hooks and context silently.</li>
+        <li><strong>Tight contracts</strong> — remotes depending on host props re-create the monolith.</li>
+        <li><strong>The E2E blind spot</strong> — a remote can break the host at run time with no failing build anywhere; you need contract tests and synthetics to catch it.</li>
+        <li><strong>Over-decomposition</strong> — component-level MFEs buy latency, not autonomy.</li>
+        <li><strong>Tech-stack sprawl</strong> — four frameworks means four security-patch treadmills.</li>
+        <li><strong>Shipping MFEs into a 6-person startup</strong> — pure overhead.</li>
+      </ul>
+    </div>
+    <div class="cmp-card good">
+      <h4>Organisational prerequisites</h4>
+      <ul>
+        <li><strong>Clear domain ownership</strong> — one team owns search, checkout or dashboard outright.</li>
+        <li><strong>DevOps maturity</strong> — independent build, test, deploy and observability per slice.</li>
+        <li><strong>Governance</strong> — shared conventions so tech sprawl doesn't creep in.</li>
+        <li><strong>A real design system</strong> — the only defence against a fragmented UI.</li>
+        <li><strong>Backwards-compatible interfaces</strong> — contract changes must not break the shell.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 8 · DECIDE ============ -->
+<div class="section-divider fade-in" id="decide">
+  <span class="level-pill lvl-expert">Decision Guide</span>
+  <div class="section-number">08</div>
+  <h2>Should You Do This?</h2>
+  <p>Match the mechanism to the problem, and the problem to your stage. The best micro-frontend strategy for
+  most teams is <em>not yet</em>.</p>
+</div>
+
+<section class="fade-in">
+  <div class="cmp-table-wrap">
+    <table class="cmp-table">
+      <thead><tr><th>Pattern</th><th>Integration</th><th>Isolation</th><th>SEO</th><th>Perf cost</th><th>Best for</th></tr></thead>
+      <tbody>
+        <tr><td>Monorepo</td><td>Build-time</td><td><span class="badge red">None</span></td><td><span class="badge green">Good</span></td><td><span class="badge green">Low</span></td><td>Pre-break-even teams</td></tr>
+        <tr><td>iFrames</td><td>Run-time</td><td><span class="badge green">Total</span></td><td><span class="badge red">Poor</span></td><td><span class="badge red">High</span></td><td>Legacy &amp; 3rd-party embeds</td></tr>
+        <tr><td>Web Components</td><td>Both</td><td><span class="badge green">Shadow DOM</span></td><td><span class="badge amber">Hydration risk</span></td><td><span class="badge amber">Medium</span></td><td>Design systems, widgets</td></tr>
+        <tr><td>Module Federation</td><td>Run-time</td><td><span class="badge amber">Shared scope</span></td><td><span class="badge amber">CSR-limited</span></td><td><span class="badge green">Low-Med</span></td><td>Multi-team product apps</td></tr>
+        <tr><td>Client Composition</td><td>Run-time</td><td><span class="badge amber">Partial</span></td><td><span class="badge red">Weak</span></td><td><span class="badge amber">Medium</span></td><td>Mixed-framework shells</td></tr>
+        <tr><td>Server Composition</td><td>Run-time</td><td><span class="badge amber">Partial</span></td><td><span class="badge green">Best</span></td><td><span class="badge amber">Server load</span></td><td>Content &amp; commerce pages</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>The Maturity Ladder</h3>
+  <div class="ladder">
+    <div class="rung"><div class="lvl">Beginner</div><h4>Know the shape</h4><p>Shell + remotes. Vertical slices, not layers. A library ≠ a micro-frontend.</p></div>
+    <div class="rung"><div class="lvl">Mid</div><h4>Build one remote</h4><p>Expose a component, consume it lazily, get <code>shared: singleton</code> right.</p></div>
+    <div class="rung"><div class="lvl">Senior</div><h4>Own the seams</h4><p>Contracts, versioned entries, error boundaries, events over shared state.</p></div>
+    <div class="rung"><div class="lvl">Staff</div><h4>Own the trade-off</h4><p>Decide <em>whether</em> to adopt, define governance and the design system, and say no when a monolith wins.</p></div>
+  </div>
+
+  <div class="big-quote">
+    <span>The rule:</span> adopt micro-frontends when <strong>coordination</strong> is your bottleneck — not when
+    your code is messy. Messy code in many repos is still messy code, now with network calls between the mess.
+  </div>
+
+  <div class="usecase">
+    <div class="uc-label">Start here</div>
+    <div class="uc-title">Extract <strong>one</strong> remote from the monolith, validate the full workflow end to end, then expand.</div>
+    <p>Large teams · independent release cycles · legacy modernisation → yes. Small team, simple app, early product → a well-structured monolith still wins.</p>
+  </div>
+</section>
+
+<footer>
+  <p>Micro-Frontends — a visual, system-design educational guide. Diagrams are conceptual and code snippets
+  are illustrative, meant to teach the patterns rather than serve as production code.<br>
+  Related: <a href="micro-frontend-communication.html">Cross-MFE Communication</a> ·
+  <a href="microservices-patterns.html">Microservices Patterns</a></p>
+</footer>
+
+<script>
+const progressBar = document.getElementById('progressBar');
+window.addEventListener('scroll', () => {
+  const h = document.documentElement;
+  progressBar.style.width = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100 + '%';
+});
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); }), { threshold: 0.08 });
+document.querySelectorAll('.fade-in').forEach(el => io.observe(el));
+const navLinks = document.querySelectorAll('nav .nav-links a');
+const dividers = document.querySelectorAll('.section-divider');
+window.addEventListener('scroll', () => {
+  const y = window.scrollY + 120; let idx = 0;
+  dividers.forEach((d, i) => { if (d.offsetTop <= y) idx = i; });
+  navLinks.forEach((a, i) => a.classList.toggle('active', i === idx));
+});
+</script>
+</body>
+</html>

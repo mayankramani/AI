@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Microservices Design Patterns — A Visual Trade-off Guide</title>
+
+<!-- SEO -->
+<meta name="description" content="A visual, easy-to-learn guide to 19 essential microservices design patterns — API Gateway, BFF, Service Discovery, Circuit Breaker, Bulkhead, Retry, Saga, Event Sourcing, CQRS, Database per Service, Sharding, Polyglot Persistence, Sidecar, Async Messaging, Consumer-Driven Contracts, Strangler Fig, Shadow Deployment, and Stateless Services — with diagrams, flows, trade-offs, and real-world examples.">
+<meta name="theme-color" content="#4f46e5">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Microservices Design Patterns — A Visual Trade-off Guide">
+<meta property="og:description" content="19 essential microservices patterns explained with diagrams, flows, trade-offs, and real-world case studies from Netflix, Amazon, and Uber.">
+
+<!-- Inline SVG favicon -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23ffffff'/%3E%3Ccircle cx='50' cy='26' r='10' fill='%234f46e5'/%3E%3Ccircle cx='26' cy='70' r='10' fill='%230d9488'/%3E%3Ccircle cx='74' cy='70' r='10' fill='%23f59e0b'/%3E%3Cpath d='M50 36 L28 62 M50 36 L72 62' stroke='%230f172a' stroke-width='4'/%3E%3C/svg%3E">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+
+<!-- ===== NAV ===== -->
+<nav>
+  <div class="brand">
+    <svg viewBox="0 0 100 100" fill="none" aria-hidden="true">
+      <circle cx="50" cy="26" r="10" fill="#4f46e5"/>
+      <circle cx="26" cy="70" r="10" fill="#0d9488"/>
+      <circle cx="74" cy="70" r="10" fill="#f59e0b"/>
+      <path d="M50 36 L28 62 M50 36 L72 62" stroke="#0f172a" stroke-width="4"/>
+    </svg>
+    <span>Microservices Patterns</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#what">Why Micro</a></li>
+    <li><a href="#client">Client Comms</a></li>
+    <li><a href="#resilience">Resilience</a></li>
+    <li><a href="#data">Data</a></li>
+    <li><a href="#communication">Communication</a></li>
+    <li><a href="#evolution">Deploy &amp; Evolve</a></li>
+    <li><a href="#cheatsheet">Cheat Sheet</a></li>
+  </ul>
+</nav>
+<div class="progress-bar" id="progressBar"></div>
+
+<!-- ===== HERO ===== -->
+<header class="hero">
+  <div class="eyebrow">Distributed Systems · System Design</div>
+  <h1>Microservices Design Patterns<span class="h1-sub">19 proven patterns — visualized, from beginner to interview-ready.</span></h1>
+  <p class="subtitle">
+    Microservices split an app into <strong>small, independently deployable services</strong>, each owning
+    a business capability. But distributing a system creates new problems — routing, discovery, failure,
+    consistency, and evolution. These <strong>19 patterns</strong> are the proven answers, the same ones
+    <strong>Netflix, Amazon, and Uber</strong> use. This guide explains each one with a diagram, a flow,
+    the trade-offs, and a real-world example.
+  </p>
+  <div class="cta-row">
+    <a class="cta primary" href="#what">▶ Start from the basics</a>
+    <a class="cta ghost" href="#cheatsheet">Jump to the cheat sheet</a>
+    <a class="cta ghost" href="kafka-zero-to-hero.html">↗ Kafka — Zero to Hero</a>
+  </div>
+  <div class="session-info">
+    <div class="session-stat"><div class="number">19</div><div class="label">Patterns</div></div>
+    <div class="session-stat"><div class="number">13</div><div class="label">Visual Diagrams</div></div>
+    <div class="session-stat"><div class="number">5</div><div class="label">Categories</div></div>
+    <div class="session-stat"><div class="number">10+</div><div class="label">Real-World Cases</div></div>
+  </div>
+</header>
+
+<!-- ============================================================
+     SECTION 01 — WHY MICROSERVICES
+============================================================ -->
+<div class="section-divider fade-in" id="what">
+  <span class="level-pill lvl-core">Foundations</span>
+  <div class="section-number">01</div>
+  <h2>Why Microservices?</h2>
+  <p>Instead of one monolithic codebase, you build a suite of small services that each run in their own
+  process and talk over lightweight mechanisms (HTTP or messaging).</p>
+</div>
+
+<section class="fade-in">
+  <p class="lead">
+    Each microservice focuses on <strong>a specific business capability</strong>. Teams can develop, deploy,
+    and scale services independently — and a failure in one component is far less likely to bring down the
+    whole system. That modularity is why microservices became the go-to architecture for
+    <strong>scalable, resilient</strong> applications, and why they show up constantly in system-design
+    interviews.
+  </p>
+
+  <div class="prim-grid">
+    <div class="prim-card c-indigo">
+      <div class="prim-icon">🚀</div>
+      <h4>Independent deploys</h4>
+      <div class="prim-sub">ship without a big bang</div>
+      <p>Each service deploys on its own cadence — small, safe, frequent releases instead of coordinated monolith rollouts.</p>
+    </div>
+    <div class="prim-card c-teal">
+      <div class="prim-icon">📈</div>
+      <h4>Independent scaling</h4>
+      <div class="prim-sub">scale the hot path only</div>
+      <p>Scale just the services under load (e.g. checkout) instead of duplicating the entire application.</p>
+    </div>
+    <div class="prim-card c-rose">
+      <div class="prim-icon">🛡️</div>
+      <h4>Fault isolation</h4>
+      <div class="prim-sub">contain the blast radius</div>
+      <p>One service failing shouldn't sink the ship — resilience patterns keep the rest running.</p>
+    </div>
+    <div class="prim-card c-amber">
+      <div class="prim-icon">🧰</div>
+      <h4>Tech freedom</h4>
+      <div class="prim-sub">right tool per job</div>
+      <p>Each team picks the language, framework, and database that fits their service's needs.</p>
+    </div>
+  </div>
+
+  <div class="diagram-card wide">
+    <h4>Monolith vs Microservices</h4>
+    <div class="diagram-scroll">
+      <svg viewBox="0 0 900 320" role="img" aria-label="A single monolith block versus several independently deployable services each with its own database">
+        <defs>
+          <marker id="m0" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#94a3b8"/></marker>
+        </defs>
+        <text x="200" y="34" text-anchor="middle" class="svg-title" fill="#e11d48">MONOLITH</text>
+        <rect x="70" y="55" width="260" height="210" rx="14" fill="#fff1f3" stroke="#e11d48" stroke-width="1.8"/>
+        <rect x="100" y="80" width="200" height="34" rx="7" fill="#fff" stroke="#e11d48"/>
+        <text x="200" y="102" text-anchor="middle" class="svg-text-sm" fill="#be123c">UI layer</text>
+        <rect x="100" y="122" width="200" height="60" rx="7" fill="#fff" stroke="#e11d48"/>
+        <text x="200" y="148" text-anchor="middle" class="svg-text-sm" fill="#be123c">Users · Orders · Cart · Payment</text>
+        <text x="200" y="166" text-anchor="middle" class="svg-text-sm" fill="#be123c">(all logic in one process)</text>
+        <rect x="100" y="192" width="200" height="48" rx="7" fill="#fff" stroke="#e11d48"/>
+        <text x="200" y="221" text-anchor="middle" class="svg-text-sm" fill="#be123c">🗄 one shared database</text>
+        <text x="200" y="286" text-anchor="middle" class="svg-text-sm">deploy all-or-nothing · scale the whole thing</text>
+
+        <line x1="420" y1="50" x2="420" y2="280" stroke="#e2e8f0" stroke-width="1.5" stroke-dasharray="4 5"/>
+
+        <text x="670" y="34" text-anchor="middle" class="svg-title" fill="#4f46e5">MICROSERVICES</text>
+        <!-- 4 services each own DB -->
+        <g>
+          <rect x="480" y="60" width="130" height="44" rx="9" fill="#eef2ff" stroke="#4f46e5"/>
+          <text x="545" y="87" text-anchor="middle" class="svg-text" fill="#4f46e5">Users</text>
+          <rect x="500" y="112" width="90" height="26" rx="6" fill="#fff" stroke="#4f46e5" stroke-dasharray="3 3"/>
+          <text x="545" y="129" text-anchor="middle" class="svg-text-sm" fill="#4f46e5">🗄 DB</text>
+
+          <rect x="640" y="60" width="130" height="44" rx="9" fill="#f0fdfa" stroke="#0d9488"/>
+          <text x="705" y="87" text-anchor="middle" class="svg-text" fill="#0d9488">Orders</text>
+          <rect x="660" y="112" width="90" height="26" rx="6" fill="#fff" stroke="#0d9488" stroke-dasharray="3 3"/>
+          <text x="705" y="129" text-anchor="middle" class="svg-text-sm" fill="#0d9488">🗄 DB</text>
+
+          <rect x="480" y="170" width="130" height="44" rx="9" fill="#fff7ed" stroke="#d97706"/>
+          <text x="545" y="197" text-anchor="middle" class="svg-text" fill="#d97706">Cart</text>
+          <rect x="500" y="222" width="90" height="26" rx="6" fill="#fff" stroke="#d97706" stroke-dasharray="3 3"/>
+          <text x="545" y="239" text-anchor="middle" class="svg-text-sm" fill="#d97706">🗄 DB</text>
+
+          <rect x="640" y="170" width="130" height="44" rx="9" fill="#eff6ff" stroke="#0284c7"/>
+          <text x="705" y="197" text-anchor="middle" class="svg-text" fill="#0284c7">Payment</text>
+          <rect x="660" y="222" width="90" height="26" rx="6" fill="#fff" stroke="#0284c7" stroke-dasharray="3 3"/>
+          <text x="705" y="239" text-anchor="middle" class="svg-text-sm" fill="#0284c7">🗄 DB</text>
+        </g>
+        <path class="svg-edge" marker-end="url(#m0)" d="M610 82 L638 82"/>
+        <path class="svg-edge" marker-end="url(#m0)" d="M610 192 L638 192"/>
+        <text x="800" y="150" text-anchor="middle" class="svg-text-sm" transform="rotate(90 800 150)">deploy &amp; scale each on its own</text>
+      </svg>
+    </div>
+    <div class="caption">One block you deploy whole — versus many small services you deploy, scale, and fail independently.</div>
+    <div class="scroll-hint">swipe to explore</div>
+  </div>
+
+  <div class="big-quote">
+    Microservices trade <span>the simplicity of one process</span> for
+    <span>the flexibility of many</span> — and every pattern below exists to manage that trade.
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 02 — CLIENT COMMUNICATION
+============================================================ -->
+<div class="section-divider fade-in" id="client">
+  <span class="level-pill lvl-client">Client Communication</span>
+  <div class="section-number">02</div>
+  <h2>Talking to the System</h2>
+  <p>How do phones, browsers, and TVs reach dozens of services without knowing where each one lives? Put a
+  smart front door in front of the mesh.</p>
+</div>
+
+<section class="fade-in">
+  <h3><span class="pat-num">01</span>API Gateway Pattern</h3>
+  <p class="lead">
+    An <strong>API Gateway</strong> is a single entry point for all clients — a reverse proxy that routes
+    each request to the right service. It can <strong>aggregate</strong> responses (one client call fans out
+    to several services and is combined), and it centralizes cross-cutting concerns like
+    <strong>authentication, rate limiting, logging, and caching</strong>. Clients talk to one endpoint
+    instead of juggling many service locations and protocols.
+  </p>
+
+  <h3><span class="pat-num">02</span>Backends for Frontends (BFF)</h3>
+  <p class="lead">
+    <strong>BFF</strong> is a specialized gateway per client type. Instead of one gateway for everyone, you
+    build a <strong>Web BFF, Mobile BFF, and Desktop BFF</strong>, each shaping data for its client — a lean
+    payload for mobile, a richer aggregation for the web. Front-end teams iterate independently, and each
+    platform gets an optimized experience.
+  </p>
+
+  <div class="diagram-card wide">
+    <h4>API Gateway (left) vs Backends for Frontends (right)</h4>
+    <div class="diagram-scroll">
+      <svg viewBox="0 0 900 420" role="img" aria-label="Left: all clients call one API Gateway that routes to services. Right: each client has its own BFF">
+        <defs>
+          <marker id="ga" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#4f46e5"/></marker>
+          <marker id="gg" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#94a3b8"/></marker>
+          <marker id="gs" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#0284c7"/></marker>
+        </defs>
+        <!-- LEFT: API GATEWAY -->
+        <text x="215" y="30" text-anchor="middle" class="svg-title" fill="#4f46e5">API GATEWAY</text>
+        <rect x="20" y="70" width="90" height="34" rx="8" fill="#eff6ff" stroke="#0284c7"/><text x="65" y="92" text-anchor="middle" class="svg-text-sm" fill="#0284c7">📱 Mobile</text>
+        <rect x="20" y="150" width="90" height="34" rx="8" fill="#eff6ff" stroke="#0284c7"/><text x="65" y="172" text-anchor="middle" class="svg-text-sm" fill="#0284c7">💻 Web</text>
+        <rect x="20" y="230" width="90" height="34" rx="8" fill="#eff6ff" stroke="#0284c7"/><text x="65" y="252" text-anchor="middle" class="svg-text-sm" fill="#0284c7">📺 TV</text>
+        <!-- gateway -->
+        <rect x="160" y="120" width="110" height="120" rx="12" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.8" class="svg-pulse"/>
+        <text x="215" y="172" text-anchor="middle" class="svg-text" fill="#4f46e5">Gateway</text>
+        <text x="215" y="192" text-anchor="middle" class="svg-text-sm" fill="#4f46e5">auth · route</text>
+        <text x="215" y="208" text-anchor="middle" class="svg-text-sm" fill="#4f46e5">aggregate</text>
+        <path class="svg-edge-active" marker-end="url(#ga)" d="M110 87 L158 150"/>
+        <path class="svg-edge-active" marker-end="url(#ga)" d="M110 167 L158 175"/>
+        <path class="svg-edge-active" marker-end="url(#ga)" d="M110 247 L158 205"/>
+        <!-- services -->
+        <rect x="320" y="70" width="90" height="30" rx="7" fill="#fff" stroke="#4f46e5"/><text x="365" y="90" text-anchor="middle" class="svg-text-sm" fill="#4f46e5">User</text>
+        <rect x="320" y="130" width="90" height="30" rx="7" fill="#fff" stroke="#4f46e5"/><text x="365" y="150" text-anchor="middle" class="svg-text-sm" fill="#4f46e5">Auth</text>
+        <rect x="320" y="190" width="90" height="30" rx="7" fill="#fff" stroke="#4f46e5"/><text x="365" y="210" text-anchor="middle" class="svg-text-sm" fill="#4f46e5">Cart</text>
+        <rect x="320" y="250" width="90" height="30" rx="7" fill="#fff" stroke="#4f46e5"/><text x="365" y="270" text-anchor="middle" class="svg-text-sm" fill="#4f46e5">Payment</text>
+        <path class="svg-edge" marker-end="url(#gg)" d="M270 155 L318 85"/>
+        <path class="svg-edge" marker-end="url(#gg)" d="M270 165 L318 145"/>
+        <path class="svg-edge" marker-end="url(#gg)" d="M270 185 L318 205"/>
+        <path class="svg-edge" marker-end="url(#gg)" d="M270 200 L318 265"/>
+
+        <line x1="470" y1="40" x2="470" y2="360" stroke="#e2e8f0" stroke-width="1.5" stroke-dasharray="4 5"/>
+
+        <!-- RIGHT: BFF -->
+        <text x="690" y="30" text-anchor="middle" class="svg-title" fill="#0284c7">BACKENDS FOR FRONTENDS</text>
+        <rect x="500" y="70" width="90" height="34" rx="8" fill="#eff6ff" stroke="#0284c7"/><text x="545" y="92" text-anchor="middle" class="svg-text-sm" fill="#0284c7">💻 Web</text>
+        <rect x="500" y="150" width="90" height="34" rx="8" fill="#eff6ff" stroke="#0284c7"/><text x="545" y="172" text-anchor="middle" class="svg-text-sm" fill="#0284c7">📱 Mobile</text>
+        <rect x="500" y="230" width="90" height="34" rx="8" fill="#eff6ff" stroke="#0284c7"/><text x="545" y="252" text-anchor="middle" class="svg-text-sm" fill="#0284c7">🖥 Desktop</text>
+        <!-- 3 BFFs -->
+        <rect x="630" y="66" width="100" height="42" rx="9" fill="#eef2ff" stroke="#4f46e5"/><text x="680" y="92" text-anchor="middle" class="svg-text-sm" fill="#4f46e5">WEB BFF</text>
+        <rect x="630" y="146" width="100" height="42" rx="9" fill="#eef2ff" stroke="#4f46e5"/><text x="680" y="172" text-anchor="middle" class="svg-text-sm" fill="#4f46e5">MOB BFF</text>
+        <rect x="630" y="226" width="100" height="42" rx="9" fill="#eef2ff" stroke="#4f46e5"/><text x="680" y="252" text-anchor="middle" class="svg-text-sm" fill="#4f46e5">DESK BFF</text>
+        <path class="svg-edge-active" marker-end="url(#ga)" d="M590 87 L628 87"/>
+        <path class="svg-edge-active" marker-end="url(#ga)" d="M590 167 L628 167"/>
+        <path class="svg-edge-active" marker-end="url(#ga)" d="M590 247 L628 247"/>
+        <!-- shared services -->
+        <rect x="770" y="86" width="110" height="30" rx="7" fill="#fff" stroke="#4f46e5"/><text x="825" y="106" text-anchor="middle" class="svg-text-sm" fill="#4f46e5">User · Auth</text>
+        <rect x="770" y="162" width="110" height="30" rx="7" fill="#fff" stroke="#4f46e5"/><text x="825" y="182" text-anchor="middle" class="svg-text-sm" fill="#4f46e5">Cart</text>
+        <rect x="770" y="238" width="110" height="30" rx="7" fill="#fff" stroke="#4f46e5"/><text x="825" y="258" text-anchor="middle" class="svg-text-sm" fill="#4f46e5">Payment</text>
+        <path class="svg-edge" marker-end="url(#gg)" d="M730 87 L768 101"/>
+        <path class="svg-edge" marker-end="url(#gg)" d="M730 167 L768 177"/>
+        <path class="svg-edge" marker-end="url(#gg)" d="M730 250 L768 253"/>
+        <path class="svg-edge" marker-end="url(#gg)" d="M730 170 L768 106"/>
+        <text x="690" y="330" text-anchor="middle" class="svg-text-sm">each BFF returns exactly what its client's UI needs</text>
+      </svg>
+    </div>
+    <div class="caption">One gateway for everyone (left) vs a tailored backend per client (right).</div>
+    <div class="scroll-hint">swipe to explore</div>
+  </div>
+
+  <div class="usecase">
+    <div class="uc-label">Real-world</div>
+    <div class="uc-title">Netflix Zuul &amp; the BFF split</div>
+    <p>Netflix pioneered the gateway with <strong>Zuul</strong> — every device request flows through it before
+    reaching hundreds of backend services, with retries and fallbacks handled in one layer. Later, each device
+    platform (TV, Android, iOS) got its own BFF returning exactly what that UI needed. <strong>Spotify</strong>
+    uses a similar variant for its mobile, desktop, and web players.</p>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 03 — DISCOVERY & RESILIENCE
+============================================================ -->
+<div class="section-divider fade-in" id="resilience">
+  <span class="level-pill lvl-resil">Discovery &amp; Resilience</span>
+  <div class="section-number">03</div>
+  <h2>Finding Services &amp; Surviving Failure</h2>
+  <p>Instances scale up and down constantly, and remote calls fail. These four patterns keep the system
+  locatable and standing when things go wrong.</p>
+</div>
+
+<section class="fade-in">
+  <h3><span class="pat-num">03</span>Service Discovery (Service Registry)</h3>
+  <p class="lead">
+    You can't hard-code IPs when instances come and go. On startup a service <strong>registers</strong> itself
+    with a <strong>registry</strong> (Eureka, Consul, Kubernetes etcd) — a phonebook for services. Callers
+    query the registry for a live address. Discovery can be <strong>client-side</strong> (caller looks up and
+    calls directly) or <strong>server-side</strong> (a load balancer does the lookup).
+  </p>
+
+  <div class="diagram-card wide">
+    <h4>Service Discovery — Register &amp; Look Up</h4>
+    <div class="diagram-scroll">
+      <svg viewBox="0 0 900 340" role="img" aria-label="Service instances register with a registry, a client queries it for a live address then calls an instance">
+        <defs>
+          <marker id="da" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#0d9488"/></marker>
+          <marker id="db" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#4f46e5"/></marker>
+          <marker id="dg" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#94a3b8"/></marker>
+        </defs>
+        <!-- registry -->
+        <rect x="360" y="30" width="180" height="90" rx="12" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8" class="svg-pulse"/>
+        <text x="450" y="60" text-anchor="middle" class="svg-text" fill="#0d9488">📖 Service Registry</text>
+        <text x="450" y="80" text-anchor="middle" class="svg-text-sm" fill="#0d9488">UserSvc → 10.0.0.4:8080</text>
+        <text x="450" y="98" text-anchor="middle" class="svg-text-sm" fill="#0d9488">UserSvc → 10.0.0.7:8080</text>
+        <!-- instances register -->
+        <rect x="360" y="230" width="80" height="34" rx="8" fill="#eef2ff" stroke="#4f46e5"/><text x="400" y="252" text-anchor="middle" class="svg-text-sm" fill="#4f46e5">UserSvc #1</text>
+        <rect x="460" y="230" width="80" height="34" rx="8" fill="#eef2ff" stroke="#4f46e5"/><text x="500" y="252" text-anchor="middle" class="svg-text-sm" fill="#4f46e5">UserSvc #2</text>
+        <path class="svg-edge-teal" marker-end="url(#da)" d="M400 230 L430 122"/>
+        <path class="svg-edge-teal" marker-end="url(#da)" d="M500 230 L470 122"/>
+        <text x="330" y="180" text-anchor="middle" class="svg-text-sm" fill="#0d9488">① register on startup</text>
+        <!-- client -->
+        <rect x="40" y="55" width="110" height="60" rx="10" fill="#fff" stroke="#4f46e5"/><text x="95" y="90" text-anchor="middle" class="svg-text" fill="#4f46e5">Client / GW</text>
+        <path class="svg-edge-active" marker-end="url(#db)" d="M150 75 L358 68"/>
+        <text x="255" y="52" text-anchor="middle" class="svg-text-sm" fill="#4f46e5">② "where is UserSvc?"</text>
+        <path class="svg-edge" marker-end="url(#dg)" d="M358 100 L152 105" stroke-dasharray="4 3"/>
+        <text x="255" y="128" text-anchor="middle" class="svg-text-sm">③ returns live address(es)</text>
+        <!-- direct call -->
+        <path class="svg-edge-active" marker-end="url(#db)" d="M95 115 C 95 280, 350 300, 398 266"/>
+        <text x="230" y="300" text-anchor="middle" class="svg-text-sm" fill="#4f46e5">④ call a healthy instance (load-balanced)</text>
+      </svg>
+    </div>
+    <div class="caption">The registry keeps an always-current map, so callers never chase stale addresses.</div>
+    <div class="scroll-hint">swipe to explore</div>
+  </div>
+
+  <div class="usecase teal">
+    <div class="uc-label">Real-world</div>
+    <div class="uc-title">Netflix Eureka &amp; HashiCorp Consul</div>
+    <p>At Netflix, every service registers with <strong>Eureka</strong> on startup; the gateway asks Eureka for
+    live <code>UserService</code> instances before calling one. <strong>Consul</strong> is widely used elsewhere
+    (Pinterest, Airbnb) for discovery and configuration.</p>
+  </div>
+
+  <h3><span class="pat-num">04</span>Circuit Breaker Pattern</h3>
+  <p class="lead">
+    Inspired by electrical breakers, this stops a failing dependency from cascading. Calls flow through a
+    breaker that watches recent failures. Cross a threshold and it <strong>trips open</strong> — further calls
+    fail fast (or return a fallback) for a cooldown. After the timeout it lets a test request through:
+    success <strong>closes</strong> it, failure keeps it <strong>open</strong>. This is <em>fail fast, recover
+    gracefully</em>.
+  </p>
+
+  <div class="diagram-card wide">
+    <h4>Circuit Breaker — Isolate the Failing Dependency</h4>
+    <div class="diagram-scroll">
+      <svg viewBox="0 0 900 340" role="img" aria-label="Service A calls B C D E; the breaker to failing D is open while others stay healthy; plus the closed-open-half-open state machine">
+        <defs>
+          <marker id="ca" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#16a34a"/></marker>
+          <marker id="cr" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#e11d48"/></marker>
+          <marker id="cg" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#94a3b8"/></marker>
+        </defs>
+        <rect x="30" y="130" width="120" height="70" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.8"/>
+        <text x="90" y="160" text-anchor="middle" class="svg-text" fill="#15803d">Service A</text>
+        <text x="90" y="180" text-anchor="middle" class="svg-text-sm" fill="#15803d">stays healthy</text>
+        <!-- deps -->
+        <rect x="300" y="40" width="90" height="34" rx="8" fill="#f0fdf4" stroke="#16a34a"/><text x="345" y="62" text-anchor="middle" class="svg-text-sm" fill="#15803d">Service B</text>
+        <rect x="300" y="105" width="90" height="34" rx="8" fill="#f0fdf4" stroke="#16a34a"/><text x="345" y="127" text-anchor="middle" class="svg-text-sm" fill="#15803d">Service C</text>
+        <rect x="300" y="170" width="90" height="34" rx="8" fill="#fff1f3" stroke="#e11d48" stroke-width="1.8"/><text x="345" y="192" text-anchor="middle" class="svg-text-sm" fill="#be123c">Service D ✕</text>
+        <rect x="300" y="235" width="90" height="34" rx="8" fill="#f0fdf4" stroke="#16a34a"/><text x="345" y="257" text-anchor="middle" class="svg-text-sm" fill="#15803d">Service E</text>
+        <path class="svg-edge" marker-end="url(#ca)" d="M150 150 L298 58" stroke="#16a34a"/>
+        <path class="svg-edge" marker-end="url(#ca)" d="M150 160 L298 122" stroke="#16a34a"/>
+        <path marker-end="url(#cr)" d="M150 172 L298 187" stroke="#e11d48" stroke-width="2.4" stroke-dasharray="6 4"/>
+        <path class="svg-edge" marker-end="url(#ca)" d="M150 185 L298 252" stroke="#16a34a"/>
+        <!-- breaker symbol on D line -->
+        <circle cx="230" cy="180" r="12" fill="#fff" stroke="#e11d48" stroke-width="2"/>
+        <text x="230" y="184" text-anchor="middle" style="font-size:12px" fill="#e11d48">⚡</text>
+        <text x="230" y="210" text-anchor="middle" class="svg-text-sm" fill="#e11d48">OPEN → fail fast</text>
+
+        <!-- state machine -->
+        <text x="640" y="34" text-anchor="middle" class="svg-title" fill="#4f46e5">BREAKER STATES</text>
+        <rect x="470" y="120" width="110" height="46" rx="10" fill="#f0fdf4" stroke="#16a34a"/><text x="525" y="148" text-anchor="middle" class="svg-text-sm" fill="#15803d">CLOSED</text>
+        <rect x="700" y="120" width="110" height="46" rx="10" fill="#fff1f3" stroke="#e11d48"/><text x="755" y="148" text-anchor="middle" class="svg-text-sm" fill="#be123c">OPEN</text>
+        <rect x="585" y="235" width="110" height="46" rx="10" fill="#fff7ed" stroke="#d97706"/><text x="640" y="263" text-anchor="middle" class="svg-text-sm" fill="#b45309">HALF-OPEN</text>
+        <path class="svg-edge" marker-end="url(#cr)" d="M580 138 L698 138"/>
+        <text x="640" y="128" text-anchor="middle" class="svg-text-sm" fill="#e11d48">failures &gt; threshold</text>
+        <path class="svg-edge" marker-end="url(#cg)" d="M745 166 C 730 210, 690 220, 668 233"/>
+        <text x="742" y="205" text-anchor="middle" class="svg-text-sm">cooldown</text>
+        <path class="svg-edge" marker-end="url(#ca)" d="M588 258 C 530 240, 520 190, 522 168"/>
+        <text x="512" y="220" text-anchor="middle" class="svg-text-sm" fill="#16a34a">test ok</text>
+        <path marker-end="url(#cr)" d="M695 258 C 760 240, 780 190, 780 168" stroke="#e11d48" stroke-width="1.6" fill="none"/>
+        <text x="800" y="215" text-anchor="middle" class="svg-text-sm" fill="#e11d48">test fails</text>
+      </svg>
+    </div>
+    <div class="caption">A's calls to the broken D short-circuit instantly — B, C, and E keep serving users.</div>
+    <div class="scroll-hint">swipe to explore</div>
+  </div>
+
+  <div class="usecase rose">
+    <div class="uc-label">Real-world</div>
+    <div class="uc-title">Netflix Hystrix → Resilience4j / Polly</div>
+    <p>Netflix's <strong>Hystrix</strong> tripped when a backend (say, recommendations) got unhealthy — the app
+    showed defaults instead of hanging. Modern equivalents: <strong>Resilience4j</strong> (Java),
+    <strong>Polly</strong> (.NET). E-commerce analogy: if the reviews service is down, just omit the reviews
+    section instead of crashing the page.</p>
+  </div>
+
+  <h3><span class="pat-num">05</span>Bulkhead Pattern</h3>
+  <p class="lead">
+    Named after ship compartments that stop one breach from flooding the vessel, the bulkhead
+    <strong>allocates separate resources</strong> (thread pools, connection pools) per dependency. If calls to
+    B hang and exhaust their pool, C's pool is untouched — so C keeps working. Failures are
+    <strong>contained</strong> instead of exhausting one shared pool.
+  </p>
+
+  <div class="diagram-card wide">
+    <h4>Bulkhead — Isolated Resource Pools</h4>
+    <div class="diagram-scroll">
+      <svg viewBox="0 0 900 300" role="img" aria-label="Two workloads with separate connection pools; one pool exhausts against a failing service while the other keeps working">
+        <defs>
+          <marker id="ba" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#16a34a"/></marker>
+          <marker id="br" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#e11d48"/></marker>
+        </defs>
+        <!-- workload 1 -->
+        <rect x="30" y="40" width="130" height="80" rx="12" fill="#fff1f3" stroke="#e11d48" stroke-width="1.6"/>
+        <text x="95" y="72" text-anchor="middle" class="svg-text" fill="#be123c">Workload 1</text>
+        <text x="95" y="92" text-anchor="middle" class="svg-text-sm" fill="#be123c">pool A (full)</text>
+        <rect x="230" y="46" width="120" height="30" rx="7" fill="#fff1f3" stroke="#e11d48"/><text x="290" y="66" text-anchor="middle" class="svg-text-sm" fill="#be123c">Service A ✕ (down)</text>
+        <path marker-end="url(#br)" d="M160 80 L228 62" stroke="#e11d48" stroke-width="2.4" stroke-dasharray="6 4" fill="none"/>
+        <text x="500" y="66" class="svg-text-sm" fill="#e11d48">pool A exhausts — but only pool A</text>
+
+        <!-- divider -->
+        <line x1="30" y1="150" x2="870" y2="150" stroke="#e2e8f0" stroke-width="1.5" stroke-dasharray="4 5"/>
+
+        <!-- workload 2 -->
+        <rect x="30" y="180" width="130" height="80" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.6"/>
+        <text x="95" y="212" text-anchor="middle" class="svg-text" fill="#15803d">Workload 2</text>
+        <text x="95" y="232" text-anchor="middle" class="svg-text-sm" fill="#15803d">pool B (healthy)</text>
+        <rect x="230" y="176" width="120" height="30" rx="7" fill="#f0fdf4" stroke="#16a34a"/><text x="290" y="196" text-anchor="middle" class="svg-text-sm" fill="#15803d">Service B ✓</text>
+        <rect x="230" y="226" width="120" height="30" rx="7" fill="#f0fdf4" stroke="#16a34a"/><text x="290" y="246" text-anchor="middle" class="svg-text-sm" fill="#15803d">Service C ✓</text>
+        <path class="svg-edge" marker-end="url(#ba)" d="M160 210 L228 195" stroke="#16a34a"/>
+        <path class="svg-edge" marker-end="url(#ba)" d="M160 225 L228 238" stroke="#16a34a"/>
+        <text x="560" y="222" class="svg-text-sm" fill="#16a34a">isolated pool ⇒ Workload 2 unaffected</text>
+      </svg>
+    </div>
+    <div class="caption">Separate pools per workload — one overloaded path can't starve the others.</div>
+    <div class="scroll-hint">swipe to explore</div>
+  </div>
+
+  <div class="analogy">
+    <div class="a-emoji">✈️</div>
+    <div class="a-body">
+      <h4>Think of an airplane</h4>
+      <p>Multiple isolated engines: one failing doesn't cause the others to fail. Bulkheads give each
+      dependency its own "engine" of threads/connections so a hang in one can't ground the whole service.</p>
+    </div>
+  </div>
+
+  <h3><span class="pat-num">06</span>Retry Pattern</h3>
+  <p class="lead">
+    Many failures are <strong>transient</strong> — a blip, a momentary overload. Retry re-attempts a failed
+    call, ideally with <strong>exponential backoff</strong> (increasing waits) and <strong>jitter</strong>
+    (randomness to avoid a synchronized thundering herd). Cap the attempts and pair it with a circuit breaker
+    so you don't create a retry storm. Only retry <strong>idempotent</strong> operations.
+  </p>
+
+  <div class="diagram-card">
+    <h4>Retry with Exponential Backoff + Jitter</h4>
+    <div class="diagram-scroll">
+      <svg viewBox="0 0 760 200" role="img" aria-label="Call fails then retries after growing delays until it succeeds">
+        <defs>
+          <marker id="ra" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#94a3b8"/></marker>
+        </defs>
+        <line x1="40" y1="120" x2="720" y2="120" stroke="#cbd5e1" stroke-width="2"/>
+        <!-- attempts -->
+        <g>
+          <circle cx="110" cy="120" r="16" fill="#fff1f3" stroke="#e11d48" stroke-width="2"/><text x="110" y="125" text-anchor="middle" style="font-size:13px" fill="#e11d48">✕</text>
+          <text x="110" y="160" text-anchor="middle" class="svg-text-sm">try 1</text>
+          <circle cx="240" cy="120" r="16" fill="#fff1f3" stroke="#e11d48" stroke-width="2"/><text x="240" y="125" text-anchor="middle" style="font-size:13px" fill="#e11d48">✕</text>
+          <text x="240" y="160" text-anchor="middle" class="svg-text-sm">try 2 · +200ms</text>
+          <circle cx="430" cy="120" r="16" fill="#fff1f3" stroke="#e11d48" stroke-width="2"/><text x="430" y="125" text-anchor="middle" style="font-size:13px" fill="#e11d48">✕</text>
+          <text x="430" y="160" text-anchor="middle" class="svg-text-sm">try 3 · +400ms</text>
+          <circle cx="660" cy="120" r="18" fill="#f0fdf4" stroke="#16a34a" stroke-width="2.4"/><text x="660" y="126" text-anchor="middle" style="font-size:14px" fill="#16a34a">✓</text>
+          <text x="660" y="162" text-anchor="middle" class="svg-text-sm" fill="#16a34a">try 4 · +800ms</text>
+        </g>
+        <path class="svg-edge" marker-end="url(#ra)" d="M126 108 C 160 70, 205 70, 236 105"/>
+        <path class="svg-edge" marker-end="url(#ra)" d="M256 108 C 310 60, 380 60, 426 105"/>
+        <path class="svg-edge" marker-end="url(#ra)" d="M446 106 C 520 55, 600 55, 654 102"/>
+        <text x="380" y="40" text-anchor="middle" class="svg-text" fill="#4f46e5">waits grow each attempt (backoff) + random jitter</text>
+      </svg>
+    </div>
+    <div class="caption">Transparent recovery from a brief blip — without hammering a struggling service.</div>
+    <div class="scroll-hint">swipe to explore</div>
+  </div>
+
+  <div class="pitfall-grid">
+    <div class="pitfall tip">
+      <h4>Combine retry + circuit breaker</h4>
+      <p>Retry a few times for transient blips; if it still fails, let the breaker trip so you stop piling on load.</p>
+    </div>
+    <div class="pitfall">
+      <h4>Never retry non-idempotent writes blindly</h4>
+      <p>Retrying a "charge card" without an idempotency key can double-charge. Make the operation safe to repeat first.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 04 — DATA MANAGEMENT
+============================================================ -->
+<div class="section-divider fade-in" id="data">
+  <span class="level-pill lvl-data">Data Management</span>
+  <div class="section-number">04</div>
+  <h2>Consistency &amp; Scale of Data</h2>
+  <p>Each service owns its data — which breaks distributed transactions and cross-service queries. These six
+  patterns keep data consistent and fast at scale.</p>
+</div>
+
+<section class="fade-in">
+  <h3><span class="pat-num">07</span>Saga Pattern (Distributed Transactions)</h3>
+  <p class="lead">
+    A business action (place an order) spans several services with their own databases — you can't wrap it in
+    one ACID transaction. A <strong>Saga</strong> is a sequence of <strong>local transactions</strong>; if any
+    step fails, previously completed steps are undone via <strong>compensating transactions</strong>. Two
+    coordination styles: <strong>orchestration</strong> (a central coordinator commands each step) and
+    <strong>choreography</strong> (services react to each other's events, no central brain).
+  </p>
+
+  <div class="diagram-card wide">
+    <h4>Saga — Forward Path &amp; Compensations (Booking)</h4>
+    <div class="diagram-scroll">
+      <svg viewBox="0 0 900 320" role="img" aria-label="Booking then Payment then Seat then Notification forward; if Seat fails, reverse payment and cancel booking">
+        <defs>
+          <marker id="sa" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#16a34a"/></marker>
+          <marker id="scr" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#e11d48"/></marker>
+        </defs>
+        <!-- forward -->
+        <g>
+          <circle cx="110" cy="90" r="40" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/><text x="110" y="86" text-anchor="middle" class="svg-text-sm" fill="#15803d">Booking</text><text x="110" y="102" text-anchor="middle" class="svg-text-sm" fill="#15803d">create</text>
+          <circle cx="330" cy="90" r="40" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/><text x="330" y="86" text-anchor="middle" class="svg-text-sm" fill="#15803d">Payment</text><text x="330" y="102" text-anchor="middle" class="svg-text-sm" fill="#15803d">charge</text>
+          <circle cx="550" cy="90" r="40" fill="#fff1f3" stroke="#e11d48" stroke-width="2.4"/><text x="550" y="86" text-anchor="middle" class="svg-text-sm" fill="#be123c">Seat ✕</text><text x="550" y="102" text-anchor="middle" class="svg-text-sm" fill="#be123c">no seats</text>
+          <circle cx="770" cy="90" r="40" fill="#eef2ff" stroke="#94a3b8" stroke-dasharray="3 3"/><text x="770" y="86" text-anchor="middle" class="svg-text-sm" fill="#94a3b8">Notify</text><text x="770" y="102" text-anchor="middle" class="svg-text-sm" fill="#94a3b8">(skipped)</text>
+        </g>
+        <path marker-end="url(#sa)" d="M150 90 L288 90" stroke="#16a34a" stroke-width="2" fill="none"/>
+        <path marker-end="url(#sa)" d="M370 90 L508 90" stroke="#16a34a" stroke-width="2" fill="none"/>
+        <path marker-end="url(#sa)" d="M590 90 L728 90" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="4 4" fill="none"/>
+        <text x="450" y="40" text-anchor="middle" class="svg-text" fill="#16a34a">① forward: create → charge → reserve seat…</text>
+
+        <!-- compensations -->
+        <text x="330" y="200" text-anchor="middle" class="svg-text" fill="#e11d48">② Seat fails ⇒ run compensations backward</text>
+        <path marker-end="url(#scr)" d="M510 235 L372 235" stroke="#e11d48" stroke-width="2" stroke-dasharray="6 4" fill="none"/>
+        <path marker-end="url(#scr)" d="M290 235 L152 235" stroke="#e11d48" stroke-width="2" stroke-dasharray="6 4" fill="none"/>
+        <rect x="490" y="220" width="120" height="30" rx="7" fill="#fff1f3" stroke="#e11d48"/><text x="550" y="240" text-anchor="middle" class="svg-text-sm" fill="#be123c">seat: release</text>
+        <rect x="270" y="220" width="120" height="30" rx="7" fill="#fff1f3" stroke="#e11d48"/><text x="330" y="240" text-anchor="middle" class="svg-text-sm" fill="#be123c">payment: refund</text>
+        <rect x="50" y="220" width="120" height="30" rx="7" fill="#fff1f3" stroke="#e11d48"/><text x="110" y="240" text-anchor="middle" class="svg-text-sm" fill="#be123c">booking: cancel</text>
+        <text x="450" y="295" text-anchor="middle" class="svg-text-sm">system returns to its original consistent state — no distributed commit needed</text>
+      </svg>
+    </div>
+    <div class="caption">Green = forward local transactions · Red = compensations that undo them on failure.</div>
+    <div class="scroll-hint">swipe to explore</div>
+  </div>
+
+  <div class="cmp-grid">
+    <div class="cmp-card neutral">
+      <h4><span class="icon">🎯</span>Orchestration</h4>
+      <ul>
+        <li>A central <strong>orchestrator</strong> commands each step and handles outcomes</li>
+        <li>Easy to <strong>reason about</strong> and monitor the whole flow</li>
+        <li>Risk: the orchestrator can become a <strong>coupling hub</strong></li>
+      </ul>
+    </div>
+    <div class="cmp-card neutral">
+      <h4><span class="icon">💃</span>Choreography</h4>
+      <ul>
+        <li>No coordinator — each service <strong>reacts to events</strong> and emits its own</li>
+        <li>Maximally <strong>decoupled</strong> and autonomous</li>
+        <li>Risk: harder to <strong>trace</strong> the end-to-end flow</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="usecase teal">
+    <div class="uc-label">Real-world</div>
+    <div class="uc-title">Travel booking &amp; e-commerce orders</div>
+    <p>Book flight → hotel → car; if the car fails, cancel hotel and flight so the user isn't charged.
+    E-commerce: Order created → Inventory deducts stock → Payment charges; if payment fails, add stock back
+    and cancel the order. Any single action touching multiple services is a saga candidate.</p>
+  </div>
+
+  <h3><span class="pat-num">08</span>Event Sourcing</h3>
+  <p class="lead">
+    Instead of storing only the <em>current</em> state, store the full <strong>log of changes (events)</strong>
+    in an append-only event store. Current state is derived by <strong>replaying</strong> events (with periodic
+    snapshots for speed). You get a complete <strong>audit trail</strong>, time-travel queries, and a natural
+    event stream other services can subscribe to.
+  </p>
+
+  <div class="diagram-card wide">
+    <h4>Event Sourcing — Append &amp; Replay</h4>
+    <div class="diagram-scroll">
+      <svg viewBox="0 0 900 300" role="img" aria-label="Commands append events to an event store; Service A rebuilds state and Service B consumes the same events">
+        <defs>
+          <marker id="ea" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#4f46e5"/></marker>
+          <marker id="et" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#0d9488"/></marker>
+        </defs>
+        <rect x="30" y="120" width="110" height="60" rx="10" fill="#eef2ff" stroke="#4f46e5"/><text x="85" y="148" text-anchor="middle" class="svg-text" fill="#4f46e5">Service A</text><text x="85" y="166" text-anchor="middle" class="svg-text-sm" fill="#4f46e5">writes events</text>
+        <!-- event store -->
+        <text x="450" y="60" text-anchor="middle" class="svg-title" fill="#4f46e5">EVENT STORE (append-only)</text>
+        <g>
+          <rect x="220" y="120" width="90" height="40" rx="6" fill="#fff" stroke="#4f46e5"/><text x="265" y="145" text-anchor="middle" class="svg-text-sm" fill="#4f46e5">OrderCreated</text>
+          <rect x="315" y="120" width="90" height="40" rx="6" fill="#fff" stroke="#4f46e5"/><text x="360" y="145" text-anchor="middle" class="svg-text-sm" fill="#4f46e5">ItemAdded</text>
+          <rect x="410" y="120" width="90" height="40" rx="6" fill="#fff" stroke="#4f46e5"/><text x="455" y="145" text-anchor="middle" class="svg-text-sm" fill="#4f46e5">Paid</text>
+          <rect x="505" y="120" width="90" height="40" rx="6" fill="#eef2ff" stroke="#4f46e5"/><text x="550" y="145" text-anchor="middle" class="svg-text-sm" fill="#4f46e5">Shipped</text>
+        </g>
+        <path class="svg-edge-active" marker-end="url(#ea)" d="M140 150 L218 145"/>
+        <!-- consumers -->
+        <rect x="660" y="70" width="180" height="54" rx="10" fill="#eef2ff" stroke="#4f46e5"/><text x="750" y="94" text-anchor="middle" class="svg-text-sm" fill="#4f46e5">Service A: replay → state</text><text x="750" y="112" text-anchor="middle" class="svg-text-sm" fill="#4f46e5">(snapshot for speed)</text>
+        <rect x="660" y="170" width="180" height="54" rx="10" fill="#f0fdfa" stroke="#0d9488"/><text x="750" y="194" text-anchor="middle" class="svg-text-sm" fill="#0d9488">Service B: consume events</text><text x="750" y="212" text-anchor="middle" class="svg-text-sm" fill="#0d9488">build its own state</text>
+        <path class="svg-edge-active" marker-end="url(#ea)" d="M595 135 L658 100"/>
+        <path class="svg-edge-teal" marker-end="url(#et)" d="M595 150 L658 190"/>
+        <text x="450" y="270" text-anchor="middle" class="svg-text-sm">the immutable event sequence is the single source of truth both services agree on</text>
+      </svg>
+    </div>
+    <div class="caption">The log <em>is</em> the truth — state is just a projection you can rebuild anytime.</div>
+    <div class="scroll-hint">swipe to explore</div>
+  </div>
+
+  <div class="usecase teal">
+    <div class="uc-label">Real-world</div>
+    <div class="uc-title">Bank ledgers &amp; activity logs</div>
+    <p>A bank ledger is essentially an event log of transactions. Trading, ride-status changes, and shopping
+    carts (store add/remove events, derive the cart) all fit. <strong>LinkedIn</strong> famously uses Kafka as a
+    persistent activity log. Trade-off: consumers must handle <strong>idempotency</strong> (an event may be
+    reprocessed).</p>
+  </div>
+
+  <h3><span class="pat-num">09</span>CQRS (Command Query Responsibility Segregation)</h3>
+  <p class="lead">
+    Separate the <strong>write model</strong> (commands) from the <strong>read model</strong> (queries). Writes
+    go through business logic to a primary store (or event store); reads come from a separate, denormalized,
+    query-optimized model kept in sync via events. Each side <strong>scales and optimizes independently</strong>
+    — great when reads vastly outnumber writes. The read side is <strong>eventually consistent</strong>.
+  </p>
+
+  <div class="diagram-card wide">
+    <h4>CQRS — Split Read &amp; Write Models</h4>
+    <div class="diagram-scroll">
+      <svg viewBox="0 0 900 300" role="img" aria-label="Commands update the write DB and emit events that update a separate read model queried by clients">
+        <defs>
+          <marker id="qa" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#16a34a"/></marker>
+          <marker id="qb" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#0284c7"/></marker>
+          <marker id="qe" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#7c3aed"/></marker>
+        </defs>
+        <rect x="30" y="60" width="100" height="40" rx="8" fill="#fff" stroke="#16a34a"/><text x="80" y="85" text-anchor="middle" class="svg-text-sm" fill="#15803d">✍ Command</text>
+        <rect x="30" y="200" width="100" height="40" rx="8" fill="#fff" stroke="#0284c7"/><text x="80" y="225" text-anchor="middle" class="svg-text-sm" fill="#0284c7">🔎 Query</text>
+        <!-- write side -->
+        <rect x="200" y="50" width="150" height="60" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.6"/><text x="275" y="76" text-anchor="middle" class="svg-text" fill="#15803d">Write Model</text><text x="275" y="94" text-anchor="middle" class="svg-text-sm" fill="#15803d">validate · transact</text>
+        <rect x="410" y="55" width="110" height="48" rx="9" fill="#fff" stroke="#16a34a"/><text x="465" y="84" text-anchor="middle" class="svg-text-sm" fill="#15803d">🗄 Primary DB</text>
+        <path class="svg-edge" marker-end="url(#qa)" d="M130 80 L198 80" stroke="#16a34a"/>
+        <path class="svg-edge" marker-end="url(#qa)" d="M350 80 L408 80" stroke="#16a34a"/>
+        <!-- events -->
+        <path marker-end="url(#qe)" d="M465 103 C 465 150, 465 150, 465 150 L465 152" stroke="#7c3aed" stroke-width="2" stroke-dasharray="5 4" fill="none"/>
+        <rect x="400" y="150" width="130" height="30" rx="7" fill="#f3e8ff" stroke="#7c3aed"/><text x="465" y="170" text-anchor="middle" class="svg-text-sm" fill="#7c3aed">events sync →</text>
+        <!-- read side -->
+        <rect x="410" y="200" width="110" height="48" rx="9" fill="#eff6ff" stroke="#0284c7"/><text x="465" y="229" text-anchor="middle" class="svg-text-sm" fill="#0284c7">🗄 Read DB</text>
+        <rect x="200" y="195" width="150" height="60" rx="10" fill="#eff6ff" stroke="#0284c7" stroke-width="1.6"/><text x="275" y="221" text-anchor="middle" class="svg-text" fill="#0284c7">Read Model</text><text x="275" y="239" text-anchor="middle" class="svg-text-sm" fill="#0284c7">denormalized · fast</text>
+        <path marker-end="url(#qe)" d="M465 180 L465 198" stroke="#7c3aed" stroke-width="2" stroke-dasharray="5 4" fill="none"/>
+        <path class="svg-edge" marker-end="url(#qb)" d="M408 224 L352 224" stroke="#0284c7"/>
+        <path class="svg-edge" marker-end="url(#qb)" d="M198 224 L132 224" stroke="#0284c7"/>
+        <text x="700" y="150" text-anchor="middle" class="svg-text-sm">writes stay safe &amp; normalized · reads scale out, cached, denormalized</text>
+        <text x="700" y="172" text-anchor="middle" class="svg-text-sm" fill="#7c3aed">read side is eventually consistent</text>
+      </svg>
+    </div>
+    <div class="caption">Commands one way, queries another — optimize each side without compromise.</div>
+    <div class="scroll-hint">swipe to explore</div>
+  </div>
+
+  <div class="usecase teal">
+    <div class="uc-label">Real-world</div>
+    <div class="uc-title">Order history &amp; Elasticsearch read models</div>
+    <p>Orders are written rarely but read constantly. Store normalized orders on the write side; after each
+    order, an event updates a per-user <strong>order-history read model</strong> for instant lookups. A common
+    variant: write to SQL, index into <strong>Elasticsearch</strong> for powerful search queries.</p>
+  </div>
+
+  <h3><span class="pat-num">10</span>Database per Service</h3>
+  <p class="lead">
+    Each service owns its <strong>own datastore</strong> — no shared database. This enforces
+    <strong>loose coupling</strong> at the data layer: to use another service's data you call its API, not its
+    tables. Services evolve schemas and scale storage independently. The trade-off: cross-service joins and
+    consistency get harder (hence Saga and CQRS).
+  </p>
+
+  <div class="diagram-card wide">
+    <h4>Database per Service — No Shared Tables</h4>
+    <div class="diagram-scroll">
+      <svg viewBox="0 0 900 260" role="img" aria-label="Three services each owning their own database, exchanging data only through APIs">
+        <defs>
+          <marker id="pa" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#4f46e5"/></marker>
+        </defs>
+        <g>
+          <rect x="60" y="50" width="150" height="46" rx="10" fill="#eef2ff" stroke="#4f46e5"/><text x="135" y="78" text-anchor="middle" class="svg-text" fill="#4f46e5">Order Svc</text>
+          <rect x="80" y="120" width="110" height="60" rx="10" fill="#fff" stroke="#4f46e5" stroke-dasharray="4 3"/><text x="135" y="147" text-anchor="middle" class="svg-text-sm" fill="#4f46e5">🗄 Orders DB</text><text x="135" y="165" text-anchor="middle" class="svg-text-sm" fill="#4f46e5">(SQL)</text>
+          <path class="svg-edge" d="M135 96 L135 118" stroke="#4f46e5"/>
+        </g>
+        <g>
+          <rect x="375" y="50" width="150" height="46" rx="10" fill="#f0fdfa" stroke="#0d9488"/><text x="450" y="78" text-anchor="middle" class="svg-text" fill="#0d9488">User Svc</text>
+          <rect x="395" y="120" width="110" height="60" rx="10" fill="#fff" stroke="#0d9488" stroke-dasharray="4 3"/><text x="450" y="147" text-anchor="middle" class="svg-text-sm" fill="#0d9488">🗄 Users DB</text><text x="450" y="165" text-anchor="middle" class="svg-text-sm" fill="#0d9488">(document)</text>
+          <path class="svg-edge" d="M450 96 L450 118" stroke="#0d9488"/>
+        </g>
+        <g>
+          <rect x="690" y="50" width="150" height="46" rx="10" fill="#fff7ed" stroke="#d97706"/><text x="765" y="78" text-anchor="middle" class="svg-text" fill="#d97706">Catalog Svc</text>
+          <rect x="710" y="120" width="110" height="60" rx="10" fill="#fff" stroke="#d97706" stroke-dasharray="4 3"/><text x="765" y="147" text-anchor="middle" class="svg-text-sm" fill="#d97706">🗄 Catalog DB</text><text x="765" y="165" text-anchor="middle" class="svg-text-sm" fill="#d97706">(search)</text>
+          <path class="svg-edge" d="M765 96 L765 118" stroke="#d97706"/>
+        </g>
+        <!-- API arrows -->
+        <path class="svg-edge-active" marker-end="url(#pa)" d="M210 66 L373 66"/>
+        <path class="svg-edge-active" marker-end="url(#pa)" d="M525 66 L688 66"/>
+        <text x="290" y="40" text-anchor="middle" class="svg-text-sm" fill="#4f46e5">API call (never direct DB access)</text>
+        <text x="450" y="222" text-anchor="middle" class="svg-text-sm">clear ownership · independent scaling · pick the right DB per service</text>
+      </svg>
+    </div>
+    <div class="caption">Data ownership per service — the foundation that makes services truly independent.</div>
+    <div class="scroll-hint">swipe to explore</div>
+  </div>
+
+  <h3><span class="pat-num">11</span>Data Sharding</h3>
+  <p class="lead">
+    When one service's DB grows too big or hot, <strong>shard</strong> it — split data across nodes by a key
+    (<strong>range</strong>, <strong>hash</strong>, or <strong>geo/functional</strong>). Each shard holds a
+    slice with the same schema; a router sends each request to the right shard. This scales throughput and data
+    size beyond one machine. Cost: cross-shard queries and resharding are hard, and you must avoid hot spots.
+  </p>
+
+  <div class="diagram-card">
+    <h4>Sharding — Split Data by Key</h4>
+    <div class="diagram-scroll">
+      <svg viewBox="0 0 760 220" role="img" aria-label="A router hashes the key and routes to one of three shards">
+        <defs>
+          <marker id="ha" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#4f46e5"/></marker>
+        </defs>
+        <rect x="40" y="85" width="120" height="50" rx="10" fill="#eef2ff" stroke="#4f46e5"/><text x="100" y="107" text-anchor="middle" class="svg-text-sm" fill="#4f46e5">Router</text><text x="100" y="124" text-anchor="middle" class="svg-text-sm" fill="#4f46e5">hash(userId)%3</text>
+        <rect x="300" y="20" width="150" height="46" rx="10" fill="#fff" stroke="#4f46e5"/><text x="375" y="48" text-anchor="middle" class="svg-text-sm" fill="#4f46e5">Shard 0 · A–H</text>
+        <rect x="300" y="90" width="150" height="46" rx="10" fill="#fff" stroke="#4f46e5"/><text x="375" y="118" text-anchor="middle" class="svg-text-sm" fill="#4f46e5">Shard 1 · I–P</text>
+        <rect x="300" y="160" width="150" height="46" rx="10" fill="#fff" stroke="#4f46e5"/><text x="375" y="188" text-anchor="middle" class="svg-text-sm" fill="#4f46e5">Shard 2 · Q–Z</text>
+        <path class="svg-edge-active" marker-end="url(#ha)" d="M160 100 L298 45"/>
+        <path class="svg-edge-active" marker-end="url(#ha)" d="M160 110 L298 112"/>
+        <path class="svg-edge-active" marker-end="url(#ha)" d="M160 120 L298 180"/>
+        <text x="560" y="115" text-anchor="middle" class="svg-text-sm">parallel nodes ·<tspan x="560" dy="18">smaller indexes ·</tspan><tspan x="560" dy="18">more throughput</tspan></text>
+      </svg>
+    </div>
+    <div class="caption">Instagram sharded by user ID to scale to millions; Twitter shards tweets similarly.</div>
+    <div class="scroll-hint">swipe to explore</div>
+  </div>
+
+  <h3><span class="pat-num">12</span>Polyglot Persistence</h3>
+  <p class="lead">
+    Use the <strong>best database for each job</strong> instead of one store for everything. Search →
+    Elasticsearch, sessions → Redis, ledgers → relational, analytics → column store. It pairs with
+    database-per-service: each service not only owns its data but deliberately picks the DB type that fits its
+    access patterns.
+  </p>
+
+  <div class="prim-grid">
+    <div class="prim-card c-amber">
+      <div class="prim-icon">📄</div>
+      <h4>Document DB</h4>
+      <div class="prim-sub">catalog · flexible schema</div>
+      <p>Varied product attributes as JSON — flexible fields without rigid columns.</p>
+    </div>
+    <div class="prim-card c-sky">
+      <div class="prim-icon">💳</div>
+      <h4>Relational DB</h4>
+      <div class="prim-sub">orders · transactions</div>
+      <p>ACID integrity for money and inventory, with complex queries and joins.</p>
+    </div>
+    <div class="prim-card c-rose">
+      <div class="prim-icon">⚡</div>
+      <h4>Key-value cache</h4>
+      <div class="prim-sub">sessions · hot data</div>
+      <p>Redis for microsecond lookups of popular data and session state.</p>
+    </div>
+    <div class="prim-card c-teal">
+      <div class="prim-icon">🔍</div>
+      <h4>Search engine</h4>
+      <div class="prim-sub">discovery · analytics</div>
+      <p>Elasticsearch / column stores for full-text search and behavioral analysis.</p>
+    </div>
+  </div>
+
+  <div class="usecase teal">
+    <div class="uc-label">Real-world</div>
+    <div class="uc-title">Amazon &amp; Netflix run many databases</div>
+    <p>Amazon mixes <strong>DynamoDB</strong> (NoSQL), <strong>RDS</strong> (SQL), and <strong>Redshift</strong>
+    (analytics). Netflix uses <strong>Cassandra, MySQL, Elasticsearch, and Redis</strong> — each where it fits.
+    This polyglot approach is the norm at scale.</p>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 05 — COMMUNICATION & CROSS-CUTTING
+============================================================ -->
+<div class="section-divider fade-in" id="communication">
+  <span class="level-pill lvl-comm">Communication &amp; Cross-cutting</span>
+  <div class="section-number">05</div>
+  <h2>How Services Talk &amp; Stay Compatible</h2>
+  <p>Keep the pipes simple, decouple with events, offload plumbing to sidecars, and guard interfaces with
+  contracts.</p>
+</div>
+
+<section class="fade-in">
+  <h3><span class="pat-num">13</span>Sidecar Pattern</h3>
+  <p class="lead">
+    Attach a helper process — the <strong>sidecar</strong> — alongside the main service (same host/pod),
+    sharing its network and volumes. It handles cross-cutting plumbing (<strong>logging, metrics, a service-mesh
+    proxy, protocol adapters</strong>) so the main app stays focused on business logic. Update the sidecar
+    without touching the app, and reuse one standard sidecar across many services.
+  </p>
+
+  <div class="diagram-card wide">
+    <h4>Sidecar — Plumbing Rides Alongside the App</h4>
+    <div class="diagram-scroll">
+      <svg viewBox="0 0 900 280" role="img" aria-label="A pod containing a main app container and an Envoy sidecar proxy that handles all inbound and outbound traffic">
+        <defs>
+          <marker id="sca" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#4f46e5"/></marker>
+          <marker id="scb" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#0d9488"/></marker>
+        </defs>
+        <!-- pod -->
+        <rect x="180" y="40" width="360" height="200" rx="16" fill="#f8fafc" stroke="#4f46e5" stroke-dasharray="6 5"/>
+        <text x="360" y="66" text-anchor="middle" class="svg-text-sm" fill="#4f46e5">POD (shared network + volume)</text>
+        <rect x="210" y="90" width="140" height="110" rx="12" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.8"/>
+        <text x="280" y="135" text-anchor="middle" class="svg-text" fill="#4f46e5">Main App</text>
+        <text x="280" y="155" text-anchor="middle" class="svg-text-sm" fill="#4f46e5">business logic</text>
+        <text x="280" y="173" text-anchor="middle" class="svg-text-sm" fill="#4f46e5">only</text>
+        <rect x="370" y="90" width="140" height="110" rx="12" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8" class="svg-pulse"/>
+        <text x="440" y="130" text-anchor="middle" class="svg-text" fill="#0d9488">Sidecar</text>
+        <text x="440" y="150" text-anchor="middle" class="svg-text-sm" fill="#0d9488">proxy · logs</text>
+        <text x="440" y="168" text-anchor="middle" class="svg-text-sm" fill="#0d9488">metrics · mTLS</text>
+        <path class="svg-edge" marker-end="url(#scb)" d="M350 145 L368 145"/>
+        <!-- external -->
+        <rect x="620" y="70" width="150" height="40" rx="9" fill="#fff" stroke="#94a3b8"/><text x="695" y="95" text-anchor="middle" class="svg-text-sm">Other services</text>
+        <rect x="620" y="180" width="150" height="40" rx="9" fill="#fff" stroke="#94a3b8"/><text x="695" y="205" text-anchor="middle" class="svg-text-sm">Log / metrics sink</text>
+        <path class="svg-edge-teal" marker-end="url(#scb)" d="M510 120 L618 95"/>
+        <path class="svg-edge-teal" marker-end="url(#scb)" d="M510 165 L618 195"/>
+        <text x="80" y="145" text-anchor="middle" class="svg-text-sm" transform="rotate(-90 80 145)">all traffic via sidecar</text>
+      </svg>
+    </div>
+    <div class="caption">The app sees local calls; the sidecar handles routing, security, and telemetry.</div>
+    <div class="scroll-hint">swipe to explore</div>
+  </div>
+
+  <div class="usecase teal">
+    <div class="uc-label">Real-world</div>
+    <div class="uc-title">Istio / Envoy &amp; Netflix Prana</div>
+    <p>With the <strong>Istio</strong> service mesh, every pod gets an <strong>Envoy</strong> sidecar for
+    telemetry, security, and routing. Netflix's <strong>Prana</strong> sidecar handled Eureka registration and
+    config for legacy apps so they needed no Netflix-specific client library.</p>
+  </div>
+
+  <h3><span class="pat-num">14</span>Smart Endpoints, Dumb Pipes</h3>
+  <p class="lead">
+    A guiding principle: put the intelligence in the <strong>services (smart endpoints)</strong> and keep the
+    communication channels <strong>simple (dumb pipes)</strong> — plain HTTP, gRPC, or a basic queue that just
+    conveys messages. This is the opposite of a heavy ESB that owns orchestration. Result: a decentralized,
+    flexible system with no all-knowing middleware bottleneck.
+  </p>
+
+  <div class="term-row">
+    <span class="term">✅ logic in <strong>services</strong></span>
+    <span class="term">✅ simple <strong>HTTP / events</strong></span>
+    <span class="term">❌ heavy <strong>ESB</strong> orchestration</span>
+    <span class="term">❌ magic in the <strong>middleware</strong></span>
+  </div>
+
+  <h3><span class="pat-num">15</span>Asynchronous Messaging (Event-Driven)</h3>
+  <p class="lead">
+    Not all communication needs a synchronous reply. A service <strong>publishes an event</strong> to a broker
+    (Kafka, RabbitMQ, SNS/SQS) and moves on; one or more subscribers handle it on their own time. This
+    <strong>decouples</strong> producers from consumers, buffers spikes, and lets one event fan out to many
+    receivers — the basis of event-driven architecture.
+  </p>
+
+  <div class="diagram-card wide">
+    <h4>Async Messaging — Publish / Subscribe</h4>
+    <div class="diagram-scroll">
+      <svg viewBox="0 0 900 280" role="img" aria-label="Order service publishes OrderPlaced to a broker; inventory, notification and analytics services each consume it independently">
+        <defs>
+          <marker id="aa" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#4f46e5"/></marker>
+          <marker id="at" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#0d9488"/></marker>
+        </defs>
+        <rect x="30" y="110" width="130" height="60" rx="10" fill="#eef2ff" stroke="#4f46e5"/><text x="95" y="138" text-anchor="middle" class="svg-text" fill="#4f46e5">Order Svc</text><text x="95" y="156" text-anchor="middle" class="svg-text-sm" fill="#4f46e5">publish &amp; move on</text>
+        <!-- broker -->
+        <rect x="290" y="90" width="200" height="100" rx="12" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8" class="svg-pulse"/>
+        <text x="390" y="128" text-anchor="middle" class="svg-text" fill="#0d9488">Broker / Topic</text>
+        <text x="390" y="150" text-anchor="middle" class="svg-text-sm" fill="#0d9488">"OrderPlaced"</text>
+        <text x="390" y="168" text-anchor="middle" class="svg-text-sm" fill="#0d9488">buffers · fans out</text>
+        <path class="svg-edge-active" marker-end="url(#aa)" d="M160 140 L288 140"/>
+        <!-- subscribers -->
+        <rect x="620" y="50" width="160" height="40" rx="9" fill="#fff" stroke="#0d9488"/><text x="700" y="75" text-anchor="middle" class="svg-text-sm" fill="#0d9488">Inventory Svc</text>
+        <rect x="620" y="120" width="160" height="40" rx="9" fill="#fff" stroke="#0d9488"/><text x="700" y="145" text-anchor="middle" class="svg-text-sm" fill="#0d9488">Notification Svc</text>
+        <rect x="620" y="190" width="160" height="40" rx="9" fill="#fff" stroke="#0d9488"/><text x="700" y="215" text-anchor="middle" class="svg-text-sm" fill="#0d9488">Analytics Svc</text>
+        <path class="svg-edge-teal" marker-end="url(#at)" d="M490 120 L618 72"/>
+        <path class="svg-edge-teal" marker-end="url(#at)" d="M490 140 L618 140"/>
+        <path class="svg-edge-teal" marker-end="url(#at)" d="M490 160 L618 208"/>
+        <text x="450" y="262" text-anchor="middle" class="svg-text-sm">producer doesn't know or wait for consumers — add new subscribers anytime</text>
+      </svg>
+    </div>
+    <div class="caption">One event, many independent reactions — decoupled, resilient, and spike-tolerant.</div>
+    <div class="scroll-hint">swipe to explore</div>
+  </div>
+
+  <div class="usecase teal">
+    <div class="uc-label">Real-world</div>
+    <div class="uc-title">Uber &amp; LinkedIn on Kafka</div>
+    <p>Uber's dispatch emits events other services consume for fares and ETAs; LinkedIn propagates activity via
+    Kafka. After a purchase, async events trigger warehouse packing, email confirmation, and loyalty updates —
+    while the user's request returns instantly. See the companion
+    <a href="kafka-zero-to-hero.html" style="color:var(--teal);font-weight:600;">Kafka guide</a>.</p>
+  </div>
+
+  <h3><span class="pat-num">16</span>Consumer-Driven Contracts (CDC)</h3>
+  <p class="lead">
+    How do you change a service without breaking its callers? With CDC, the <strong>consumer</strong> declares
+    what it expects from a provider's API in a <strong>contract</strong> (e.g. via <strong>Pact</strong>). The
+    provider runs those contracts as tests — if a change would break a consumer, a test fails in CI
+    <em>before</em> deployment. It's unit testing for service-to-service boundaries.
+  </p>
+
+  <div class="pitfall-grid">
+    <div class="pitfall tip">
+      <h4>Catch breaks in CI, not production</h4>
+      <p>Contract tests fail the build when a provider change would break a real consumer — safe independent evolution.</p>
+    </div>
+    <div class="pitfall tip">
+      <h4>Consumers state their needs</h4>
+      <p>The consumer drives the contract ("I expect field X as string"), so providers know exactly what they must preserve.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 06 — DEPLOYMENT & EVOLUTION
+============================================================ -->
+<div class="section-divider fade-in" id="evolution">
+  <span class="level-pill lvl-evol">Deployment &amp; Evolution</span>
+  <div class="section-number">06</div>
+  <h2>Migrating &amp; Releasing Safely</h2>
+  <p>Modernize a monolith gradually, test new versions on real traffic without risk, and design services so
+  any instance can handle any request.</p>
+</div>
+
+<section class="fade-in">
+  <h3><span class="pat-num">17</span>Strangler Fig Pattern</h3>
+  <p class="lead">
+    Named after the vine that grows around a tree until it replaces it, the <strong>Strangler Fig</strong>
+    migrates a monolith <strong>incrementally</strong>. Peel off one feature into a new microservice, route
+    that feature's calls to it (via a gateway/proxy), and repeat. The monolith shrinks as the new ecosystem
+    grows — <strong>no risky big-bang rewrite</strong>, with the old system as fallback throughout.
+  </p>
+
+  <div class="diagram-card wide">
+    <h4>Strangler Fig — Route Feature by Feature</h4>
+    <div class="diagram-scroll">
+      <svg viewBox="0 0 900 300" role="img" aria-label="A facade routes migrated features to new services and the rest to the shrinking monolith across stages">
+        <defs>
+          <marker id="sfa" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#16a34a"/></marker>
+          <marker id="sfg" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#94a3b8"/></marker>
+        </defs>
+        <rect x="30" y="120" width="90" height="50" rx="10" fill="#eff6ff" stroke="#0284c7"/><text x="75" y="150" text-anchor="middle" class="svg-text-sm" fill="#0284c7">Clients</text>
+        <!-- facade -->
+        <rect x="170" y="110" width="120" height="70" rx="12" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.8" class="svg-pulse"/><text x="230" y="140" text-anchor="middle" class="svg-text" fill="#4f46e5">Facade /</text><text x="230" y="158" text-anchor="middle" class="svg-text" fill="#4f46e5">Proxy</text>
+        <path class="svg-edge-active" marker-end="url(#sfa)" d="M120 145 L168 145" stroke="#4f46e5"/>
+        <!-- shrinking monolith -->
+        <rect x="360" y="70" width="150" height="150" rx="12" fill="#fff1f3" stroke="#e11d48" stroke-width="1.6"/><text x="435" y="140" text-anchor="middle" class="svg-text" fill="#be123c">Monolith</text><text x="435" y="160" text-anchor="middle" class="svg-text-sm" fill="#be123c">(shrinking)</text>
+        <path class="svg-edge" marker-end="url(#sfg)" d="M290 160 L358 160"/>
+        <text x="325" y="150" text-anchor="middle" class="svg-text-sm">not-yet-migrated</text>
+        <!-- new services -->
+        <rect x="600" y="60" width="150" height="42" rx="10" fill="#f0fdf4" stroke="#16a34a"/><text x="675" y="86" text-anchor="middle" class="svg-text-sm" fill="#15803d">Catalog Svc ✓</text>
+        <rect x="600" y="125" width="150" height="42" rx="10" fill="#f0fdf4" stroke="#16a34a"/><text x="675" y="151" text-anchor="middle" class="svg-text-sm" fill="#15803d">Checkout Svc ✓</text>
+        <rect x="600" y="190" width="150" height="42" rx="10" fill="#eef2ff" stroke="#94a3b8" stroke-dasharray="4 3"/><text x="675" y="216" text-anchor="middle" class="svg-text-sm" fill="#94a3b8">next: Profile…</text>
+        <path class="svg-edge-active" marker-end="url(#sfa)" d="M290 135 C 480 40, 520 70, 598 81" stroke="#16a34a"/>
+        <path class="svg-edge-active" marker-end="url(#sfa)" d="M290 150 C 500 150, 540 146, 598 146" stroke="#16a34a"/>
+        <text x="450" y="270" text-anchor="middle" class="svg-text-sm">migrated features → new services · everything else → monolith, until it's retired</text>
+      </svg>
+    </div>
+    <div class="caption">The facade decides old-vs-new per request; the monolith fades away one feature at a time.</div>
+    <div class="scroll-hint">swipe to explore</div>
+  </div>
+
+  <h3><span class="pat-num">18</span>Shadow Deployment (Traffic Mirroring)</h3>
+  <p class="lead">
+    Deploy the new version beside the old, then <strong>mirror real traffic</strong> to it — users still get
+    responses from v1, while a copy of each request is sent to v2 whose output is only <strong>logged and
+    compared</strong>, never returned. You test v2 under real production load and data with
+    <strong>zero user impact</strong>. Great for risky rewrites and ML models.
+  </p>
+
+  <div class="diagram-card wide">
+    <h4>Shadow Deployment — Mirror, Don't Serve</h4>
+    <div class="diagram-scroll">
+      <svg viewBox="0 0 900 260" role="img" aria-label="Load balancer sends each request to v1 which responds to the user and mirrors a copy to v2 which is only logged">
+        <defs>
+          <marker id="sha" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#16a34a"/></marker>
+          <marker id="shd" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#7c3aed"/></marker>
+        </defs>
+        <rect x="30" y="100" width="100" height="50" rx="10" fill="#eff6ff" stroke="#0284c7"/><text x="80" y="130" text-anchor="middle" class="svg-text-sm" fill="#0284c7">User</text>
+        <rect x="190" y="95" width="120" height="60" rx="12" fill="#eef2ff" stroke="#4f46e5"/><text x="250" y="130" text-anchor="middle" class="svg-text" fill="#4f46e5">LB / Proxy</text>
+        <path class="svg-edge" marker-end="url(#sha)" d="M130 125 L188 125" stroke="#16a34a"/>
+        <!-- v1 -->
+        <rect x="400" y="50" width="150" height="54" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.8"/><text x="475" y="76" text-anchor="middle" class="svg-text" fill="#15803d">v1 (live)</text><text x="475" y="94" text-anchor="middle" class="svg-text-sm" fill="#15803d">serves the user</text>
+        <path class="svg-edge" marker-end="url(#sha)" d="M310 115 L398 85" stroke="#16a34a"/>
+        <path class="svg-edge" marker-end="url(#sha)" d="M475 104 C 475 190, 130 190, 105 152" stroke="#16a34a" stroke-dasharray="4 4"/>
+        <text x="300" y="205" text-anchor="middle" class="svg-text-sm" fill="#16a34a">real response ← v1</text>
+        <!-- v2 shadow -->
+        <rect x="400" y="150" width="150" height="54" rx="12" fill="#f3e8ff" stroke="#7c3aed" stroke-width="1.8"/><text x="475" y="176" text-anchor="middle" class="svg-text" fill="#7c3aed">v2 (shadow)</text><text x="475" y="194" text-anchor="middle" class="svg-text-sm" fill="#7c3aed">output logged only</text>
+        <path marker-end="url(#shd)" d="M310 135 L398 172" stroke="#7c3aed" stroke-width="2" stroke-dasharray="5 4" fill="none"/>
+        <text x="355" y="152" text-anchor="middle" class="svg-text-sm" fill="#7c3aed">mirrored copy</text>
+        <rect x="620" y="150" width="180" height="54" rx="12" fill="#fff" stroke="#7c3aed"/><text x="710" y="176" text-anchor="middle" class="svg-text-sm" fill="#7c3aed">compare &amp; monitor</text><text x="710" y="194" text-anchor="middle" class="svg-text-sm" fill="#7c3aed">errors · latency · output</text>
+        <path marker-end="url(#shd)" d="M550 177 L618 177" stroke="#7c3aed" stroke-width="2" fill="none"/>
+      </svg>
+    </div>
+    <div class="caption">Test in production, safely — v2 sees real traffic but never touches a real user.</div>
+    <div class="scroll-hint">swipe to explore</div>
+  </div>
+
+  <div class="usecase">
+    <div class="uc-label">Real-world</div>
+    <div class="uc-title">Dark launches at Facebook &amp; Google</div>
+    <p>Facebook shadows new News Feed ranking to see how it <em>would</em> change feeds before launching;
+    trading systems shadow-trade to verify a new engine without executing real orders. If you hear "testing in
+    production," this is the safe way to do it.</p>
+  </div>
+
+  <h3><span class="pat-num">19</span>Stateless Services</h3>
+  <p class="lead">
+    A <strong>stateless</strong> service keeps no client-specific state between requests — any instance can
+    handle any request. Needed state lives in a <strong>token</strong> (e.g. JWT), the client, or an external
+    store (DB/Redis). This makes horizontal scaling and auto-scaling trivial (no session affinity) and
+    resilient (a dying instance takes no unique state with it).
+  </p>
+
+  <div class="diagram-card wide">
+    <h4>Stateless — Any Instance Handles Any Request</h4>
+    <div class="diagram-scroll">
+      <svg viewBox="0 0 900 260" role="img" aria-label="Requests hit a load balancer that routes to any of three identical stateless instances which read shared state from an external store">
+        <defs>
+          <marker id="sta" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#4f46e5"/></marker>
+          <marker id="stt" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#0d9488"/></marker>
+        </defs>
+        <rect x="30" y="100" width="110" height="50" rx="10" fill="#eff6ff" stroke="#0284c7"/><text x="85" y="122" text-anchor="middle" class="svg-text-sm" fill="#0284c7">Requests</text><text x="85" y="139" text-anchor="middle" class="svg-text-sm" fill="#0284c7">+ token</text>
+        <rect x="190" y="95" width="110" height="60" rx="12" fill="#eef2ff" stroke="#4f46e5"/><text x="245" y="130" text-anchor="middle" class="svg-text" fill="#4f46e5">Load Bal.</text>
+        <path class="svg-edge-active" marker-end="url(#sta)" d="M140 125 L188 125"/>
+        <!-- instances -->
+        <rect x="360" y="40" width="140" height="44" rx="10" fill="#f0fdf4" stroke="#16a34a"/><text x="430" y="67" text-anchor="middle" class="svg-text-sm" fill="#15803d">Instance 1</text>
+        <rect x="360" y="105" width="140" height="44" rx="10" fill="#f0fdf4" stroke="#16a34a"/><text x="430" y="132" text-anchor="middle" class="svg-text-sm" fill="#15803d">Instance 2</text>
+        <rect x="360" y="170" width="140" height="44" rx="10" fill="#f0fdf4" stroke="#16a34a"/><text x="430" y="197" text-anchor="middle" class="svg-text-sm" fill="#15803d">Instance 3</text>
+        <path class="svg-edge-active" marker-end="url(#sta)" d="M300 118 L358 62"/>
+        <path class="svg-edge-active" marker-end="url(#sta)" d="M300 125 L358 127"/>
+        <path class="svg-edge-active" marker-end="url(#sta)" d="M300 132 L358 192"/>
+        <text x="430" y="238" text-anchor="middle" class="svg-text-sm">all identical &amp; interchangeable</text>
+        <!-- external store -->
+        <rect x="620" y="95" width="180" height="70" rx="12" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8"/><text x="710" y="125" text-anchor="middle" class="svg-text" fill="#0d9488">External Store</text><text x="710" y="145" text-anchor="middle" class="svg-text-sm" fill="#0d9488">DB / Redis (state)</text>
+        <path class="svg-edge-teal" marker-end="url(#stt)" d="M500 62 C 580 62, 590 110, 618 118"/>
+        <path class="svg-edge-teal" marker-end="url(#stt)" d="M500 127 L618 130"/>
+        <path class="svg-edge-teal" marker-end="url(#stt)" d="M500 192 C 580 192, 590 150, 618 142"/>
+      </svg>
+    </div>
+    <div class="caption">No sticky sessions — scale out, replace, or lose an instance with zero lost state.</div>
+    <div class="scroll-hint">swipe to explore</div>
+  </div>
+
+  <div class="cmp-grid">
+    <div class="cmp-card good">
+      <h4><span class="icon">✅</span>Stateless</h4>
+      <ul>
+        <li>Any instance serves any request — <strong>trivial horizontal scaling</strong></li>
+        <li>No session affinity; <strong>auto-scaling</strong> just works</li>
+        <li>Instance dies → <strong>no state lost</strong> (it lived externally)</li>
+      </ul>
+    </div>
+    <div class="cmp-card bad">
+      <h4><span class="icon">⚠️</span>Stateful (in-memory)</h4>
+      <ul>
+        <li>Same instance must handle all of a user's steps — <strong>hard to scale</strong></li>
+        <li>Needs <strong>sticky sessions</strong> / affinity</li>
+        <li>Instance dies → <strong>in-memory state is gone</strong> (e.g. cart lost)</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 07 — CHEAT SHEET
+============================================================ -->
+<div class="section-divider fade-in" id="cheatsheet">
+  <span class="level-pill lvl-core">Cheat Sheet</span>
+  <div class="section-number">07</div>
+  <h2>Pattern → Problem → When to Use</h2>
+  <p>Scan this in an interview: match the problem you're facing to the pattern that solves it.</p>
+</div>
+
+<section class="fade-in">
+  <div class="cmp-table-wrap">
+    <table class="cmp-table">
+      <thead>
+        <tr><th>Pattern</th><th>Problem it solves</th><th>Reach for it when…</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>API Gateway</td><td>Clients juggling many services</td><td>You want one entry point + central auth/routing</td></tr>
+        <tr><td>BFF</td><td>One-size-fits-all APIs</td><td>Web/mobile/desktop need tailored responses</td></tr>
+        <tr><td>Service Discovery</td><td>Instances move &amp; scale</td><td>Dynamic environments (K8s, autoscaling)</td></tr>
+        <tr><td>Circuit Breaker</td><td>Cascading failures</td><td>A dependency may be slow/down</td></tr>
+        <tr><td>Bulkhead</td><td>Shared-resource exhaustion</td><td>Isolate critical from non-critical calls</td></tr>
+        <tr><td>Retry</td><td>Transient failures</td><td>Idempotent calls over flaky networks</td></tr>
+        <tr><td>Saga</td><td>Distributed transactions</td><td>One action spans multiple services' data</td></tr>
+        <tr><td>Event Sourcing</td><td>Losing history / audit</td><td>You need full audit trail &amp; replay</td></tr>
+        <tr><td>CQRS</td><td>Read/write mismatch</td><td>Reads vastly outnumber writes</td></tr>
+        <tr><td>Database per Service</td><td>Data coupling</td><td>Always — the microservices default</td></tr>
+        <tr><td>Data Sharding</td><td>DB too big / hot</td><td>Data outgrows a single node</td></tr>
+        <tr><td>Polyglot Persistence</td><td>Wrong DB for the job</td><td>Different services need different stores</td></tr>
+        <tr><td>Sidecar</td><td>Cross-cutting plumbing</td><td>Logging/mesh/proxy without app changes</td></tr>
+        <tr><td>Smart Endpoints, Dumb Pipes</td><td>Heavy middleware</td><td>Keep logic in services, pipes simple</td></tr>
+        <tr><td>Async Messaging</td><td>Tight coupling &amp; spikes</td><td>Fire-and-forget, fan-out, buffering</td></tr>
+        <tr><td>Consumer-Driven Contracts</td><td>Breaking callers on change</td><td>Frequent independent deploys</td></tr>
+        <tr><td>Strangler Fig</td><td>Risky monolith rewrite</td><td>Migrate legacy incrementally</td></tr>
+        <tr><td>Shadow Deployment</td><td>Risky releases</td><td>Test new version on real traffic safely</td></tr>
+        <tr><td>Stateless Services</td><td>Hard scaling/recovery</td><td>Almost always — a scaling default</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="big-quote">
+    Patterns aren't a checklist to apply all at once — they're <span>a toolbox</span>. Name the problem
+    first, then reach for the pattern that solves <span>exactly that</span>.
+  </div>
+
+  <div class="pitfall-grid">
+    <div class="pitfall">
+      <h4>Don't over-engineer small systems</h4>
+      <p>Every pattern adds complexity. Weigh it against your <em>current</em> needs — a small app rarely needs sharding, CQRS, and event sourcing on day one.</p>
+    </div>
+    <div class="pitfall tip">
+      <h4>Combine patterns thoughtfully</h4>
+      <p>Designing an online store? API Gateway + database-per-service + a Saga for orders + async updates with caches — patterns compose.</p>
+    </div>
+    <div class="pitfall tip">
+      <h4>Tell the story in interviews</h4>
+      <p>Explain <em>why</em> a pattern fits and cite a real case (how Netflix uses circuit breakers) — it shows architectural thinking, not memorization.</p>
+    </div>
+  </div>
+
+  <div class="cta-row" style="display:flex;gap:1rem;flex-wrap:wrap;margin-top:2rem;">
+    <a class="cta primary" href="kafka-zero-to-hero.html">🪵 Deep dive: Kafka — Zero to Hero</a>
+    <a class="cta ghost" href="kafka-vs-rabbitmq-vs-sqs.html">⚖ Kafka vs RabbitMQ vs SQS</a>
+    <a class="cta ghost" href="#what">↑ Back to top</a>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <p>Microservices Design Patterns — a visual, system-design educational guide covering 19 essential patterns.
+  Diagrams are conceptual and meant to teach the mental models rather than serve as production blueprints.
+  Real-world examples reference public engineering talks and documentation from Netflix, Amazon, Uber, and
+  others. See also <a href="kafka-zero-to-hero.html">Apache Kafka — Zero to Hero</a> and
+  <a href="kafka-vs-rabbitmq-vs-sqs.html">Kafka vs RabbitMQ vs SQS</a>.</p>
+</footer>
+
+<!-- ============================================================ SCRIPTS ============================================================ -->
+<script>
+// Scroll progress bar
+const progressBar = document.getElementById('progressBar');
+window.addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+  progressBar.style.width = pct + '%';
+});
+
+// Fade-in on scroll
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.08 });
+document.querySelectorAll('.fade-in').forEach(el => io.observe(el));
+
+// Nav active link as you scroll
+const navLinks = document.querySelectorAll('nav .nav-links a');
+const dividers = document.querySelectorAll('.section-divider');
+window.addEventListener('scroll', () => {
+  const y = window.scrollY + 120;
+  let activeIdx = 0;
+  dividers.forEach((d, i) => { if (d.offsetTop <= y) activeIdx = i; });
+  navLinks.forEach((a, i) => a.classList.toggle('active', i === activeIdx));
+});
+</script>
+</body>
+</html>

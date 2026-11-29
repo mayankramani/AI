@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Security — Draw the Flows, Defend the Boundaries | Visual Guide</title>
+<meta name="description" content="A visual security guide: authentication vs authorization, OAuth 2.0 and OIDC, Authorization Code with PKCE, JWT validation, JWKS rotation, BFF sessions, XSS, CSRF, CORS, SSRF, object-level authorization, threat modelling and six interview drills.">
+<meta name="theme-color" content="#4f46e5">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+  .dc { background: var(--bg-card); border: 1px solid var(--border); border-left: 3px solid var(--brand); border-radius: 12px; margin: .8rem 0; box-shadow: var(--shadow-sm); }
+  .dc summary { cursor: pointer; padding: 1rem 1.2rem; font-family: var(--display); font-weight: 600; color: var(--ink); list-style: none; }
+  .dc summary::-webkit-details-marker { display: none; }
+  .dc summary::after { content: '+'; float: right; color: var(--brand); font-weight: 700; }
+  .dc[open] summary::after { content: '−'; }
+  .dn { font-family: var(--mono); color: var(--brand); margin-right: .7rem; font-size: .8rem; }
+  .chain { display: grid; grid-template-columns: 120px 1fr; gap: .6rem 1rem; padding: 0 1.2rem 1.2rem; margin: 0; }
+  .chain dt { font-family: var(--mono); font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: var(--teal); padding-top: .2rem; }
+  .chain dt.bug { color: var(--rose); }
+  .chain dd { margin: 0; font-size: .9rem; color: var(--ink-muted); line-height: 1.55; min-width: 0; }
+  .mini { background: #0f172a; color: #e2e8f0; font-family: var(--mono); font-size: .78rem; line-height: 1.6; padding: .7rem .9rem; border-radius: 8px; overflow-x: auto; margin: 0; }
+  .qa { padding: 0 1.2rem 1.2rem 2.6rem; color: var(--ink-muted); font-size: .9rem; line-height: 1.65; }
+  .ladder { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1rem; margin: 2rem 0; }
+  .rung { background: var(--bg-card); border: 1px solid var(--border); border-left: 3px solid var(--rose); border-radius: 12px; padding: 1rem 1.1rem; box-shadow: var(--shadow-sm); }
+  .rung .lvl { font-family: var(--mono); font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; color: var(--rose); font-weight: 600; }
+  .rung h4 { font-size: 1rem; margin: .3rem 0; } .rung p { font-size: .85rem; color: var(--ink-muted); line-height: 1.5; }
+  #seq text { font-family: var(--mono); font-size: 10px; fill: var(--ink); }
+  @media (max-width: 600px) { .chain { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="brand"><span>🔐 Security Flows</span></div>
+  <ul class="nav-links">
+    <li><a href="#who">0 · AuthN vs AuthZ</a></li>
+    <li><a href="#flow">1 · The Login Flow</a></li>
+    <li><a href="#identity">2 · Identity &amp; Access</a></li>
+    <li><a href="#appsec">3 · AppSec</a></li>
+    <li><a href="#boundaries">4 · Boundaries</a></li>
+    <li><a href="#drills">5 · Drills</a></li>
+  </ul>
+</nav>
+<div class="progress-bar" id="progressBar"></div>
+
+<header class="hero">
+  <div class="eyebrow">Security · Identity · Application Defence</div>
+  <h1>Draw the Flows, Defend the Boundaries<span class="h1-sub">Who you are, what you may do, and where the attacker gets in</span></h1>
+  <p class="subtitle">Security interviews reward precision. <strong>Authentication</strong> identifies the user.
+  <strong>Authorization</strong> decides access to a specific resource. OIDC is an authentication layer built
+  <em>on top of</em> OAuth 2.0, and OAuth on its own is about <em>delegating access</em>. This guide draws every flow, then shows
+  where each boundary is defended.</p>
+  <div class="cta-row">
+    <a class="cta primary" href="#flow">▶ Draw the login flow</a>
+    <a class="cta ghost" href="#identity">Tokens &amp; JWT validation</a>
+    <a class="cta ghost" href="#drills">6 interview drills</a>
+  </div>
+  <div class="session-info">
+    <div class="session-stat"><div class="number">4</div><div class="label">OAuth roles</div></div>
+    <div class="session-stat"><div class="number">12</div><div class="label">Steps to a protected API</div></div>
+    <div class="session-stat"><div class="number">5</div><div class="label">JWT checks</div></div>
+    <div class="session-stat"><div class="number">10</div><div class="label">AppSec threats</div></div>
+    <div class="session-stat"><div class="number">0</div><div class="label">Tokens in the browser (BFF)</div></div>
+  </div>
+</header>
+
+<!-- ============ 0 · WHO ============ -->
+<div class="section-divider fade-in" id="who">
+  <span class="level-pill lvl-beginner">Foundation</span>
+  <div class="section-number">00</div>
+  <h2>Who Are You vs What May You Do</h2>
+  <p>Mixing up authentication and authorization causes most identity bugs. They are separate questions, answered
+  by different systems, at different times. <a href="https://openid.net/developers/how-connect-works/">openid.net ↗</a></p>
+</div>
+<section class="fade-in">
+  <div class="analogy"><div class="a-emoji">✈️</div><div class="a-body"><h4>The airport analogy</h4>
+    <p>Your <strong>passport</strong> (the ID token) proves who you are to the airline (the client). Your <strong>boarding pass</strong>
+    (the access token) gets you onto <em>one specific flight</em> (its audience, the API) in <em>one seat class</em> (its scopes). The gate agent
+    (the resource server) checks the boarding pass, not the passport. The <strong>frequent-flyer card</strong> (the refresh token) only works at the airline
+    desk (the token endpoint), never at the gate.</p></div></div>
+  <div class="cmp-grid">
+    <div class="cmp-card neutral"><h4><span class="icon">🪪</span>Authentication (AuthN)</h4><ul>
+      <li>Question: <strong>who</strong> is this?</li>
+      <li>Done <strong>once</strong>, at the IdP: password, MFA, passkey, federation</li>
+      <li>Result: a session, plus an <strong>ID token</strong> issued to the client</li>
+      <li>On failure: <code>401 Unauthorized</code></li></ul></div>
+    <div class="cmp-card good"><h4><span class="icon">🛂</span>Authorization (AuthZ)</h4><ul>
+      <li>Question: may they do <strong>this, to this object</strong>?</li>
+      <li>Done on <strong>every request</strong>, at the resource</li>
+      <li>Inputs: access-token scopes, roles, and who owns the object</li>
+      <li>On failure: <code>403 Forbidden</code> (or <code>404</code>, to avoid revealing the object exists)</li></ul></div>
+  </div>
+</section>
+
+<!-- ============ 1 · FLOW ============ -->
+<div class="section-divider fade-in" id="flow">
+  <span class="level-pill lvl-inter">Draw it</span>
+  <div class="section-number">01</div>
+  <h2>Browser → IdP → Protected API</h2>
+  <p>Authorization Code with PKCE, run by a BFF that acts as a confidential client. The browser only ever holds an
+  HttpOnly session cookie. Every token stays on the server.</p>
+</div>
+<section class="fade-in">
+  <div class="diagram-card">
+    <h4>Authorization Code + PKCE through a BFF</h4>
+    <svg viewBox="0 0 840 545" role="img" aria-label="Sequence diagram of browser login through an identity provider to a protected API via a backend-for-frontend">
+      <defs>
+        <marker id="ahP" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f46e5"/></marker>
+        <marker id="ahT" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0d9488"/></marker>
+      </defs>
+      <g id="lanes"></g><g id="seq"></g>
+    </svg>
+    <div class="scroll-hint">swipe to explore</div>
+    <div class="caption"><b style="color:#4f46e5">Purple</b> = front channel: it passes through the browser, so the user and any extensions can see it. <b style="color:#0d9488">Teal</b> = back channel: server to server, where the tokens live.</div>
+  </div>
+  <div class="cmp-table-wrap"><table class="cmp-table">
+    <thead><tr><th>Check in the flow</th><th>What it stops</th></tr></thead>
+    <tbody>
+      <tr><td><code>state</code> (step 2 → 5)</td><td>Login CSRF: an attacker's authorization code being injected into your session</td></tr>
+      <tr><td>PKCE <code>code_verifier</code> (step 6)</td><td>A stolen or intercepted authorization code being exchanged for tokens</td></tr>
+      <tr><td><code>nonce</code> in the ID token (step 8)</td><td>An old ID token being replayed</td></tr>
+      <tr><td>Exact <code>redirect_uri</code> match</td><td>An open redirect sending the code to an attacker</td></tr>
+      <tr><td><code>__Host-</code> HttpOnly, Secure, SameSite cookie</td><td>Session theft by XSS, and cross-site request forgery</td></tr>
+      <tr><td><code>aud=orders-api</code> plus owner check (step 11)</td><td>Tokens issued for another API, and customers reading each other's data</td></tr>
+    </tbody></table></div>
+</section>
+
+<!-- ============ 2 · IDENTITY ============ -->
+<div class="section-divider fade-in" id="identity">
+  <span class="level-pill lvl-advanced">Identity &amp; Access</span>
+  <div class="section-number">02</div>
+  <h2>12 Identity Concepts, Stated Precisely</h2>
+  <p>Each card has four parts: the exact definition, the mistake people make, a concrete example, and one line to say in an interview.
+  <a href="https://openid.net/specs/openid-connect-core-1_0.html">OIDC Core ↗</a></p>
+</div>
+<section class="fade-in">
+  <div class="cmp-table-wrap"><table class="cmp-table">
+    <thead><tr><th>Credential</th><th>Audience</th><th>Proves</th><th>Lifetime</th><th>Lives (BFF design)</th></tr></thead>
+    <tbody>
+      <tr><td>🪪 ID token</td><td>The <b>client</b> (<code>aud=client_id</code>)</td><td>The user signed in at time <i>t</i></td><td>Minutes; used once</td><td><span class="badge blue">BFF only, then discarded</span></td></tr>
+      <tr><td>🎫 Access token</td><td>The <b>API</b> (<code>aud=orders-api</code>)</td><td>This client may call this API with these scopes for <code>sub</code></td><td>5–15 min</td><td><span class="badge amber">BFF session store</span></td></tr>
+      <tr><td>🔄 Refresh token</td><td>The <b>authorization server</b></td><td>The client may get new access tokens</td><td>Hours to days; rotated</td><td><span class="badge red">Encrypted, server-side only</span></td></tr>
+      <tr><td>🍪 Session cookie</td><td>The <b>BFF</b></td><td>This browser has a session</td><td>30 min idle / 12 h absolute</td><td><span class="badge green">Browser, HttpOnly</span></td></tr>
+    </tbody></table></div>
+  <div id="id-list"></div>
+</section>
+
+<!-- ============ 3 · APPSEC ============ -->
+<div class="section-divider fade-in" id="appsec">
+  <span class="level-pill lvl-advanced">Application Security</span>
+  <div class="section-number">03</div>
+  <h2>10 Threats: Attack → Defend → Verify</h2>
+  <p>Know how each attack works, which layer stops it, and how you would know the defence is working.</p>
+</div>
+<section class="fade-in"><div id="sec-list"></div></section>
+
+<!-- ============ 4 · BOUNDARIES ============ -->
+<div class="section-divider fade-in" id="boundaries">
+  <span class="level-pill lvl-expert">Threat Model</span>
+  <div class="section-number">04</div>
+  <h2>Trust Boundaries &amp; STRIDE</h2>
+  <p>A trust boundary is any place where data moves between privilege levels. Draw the data flow, mark the boundaries,
+  then ask the six STRIDE questions at each crossing.</p>
+</div>
+<section class="fade-in">
+  <div class="ladder">
+    <div class="rung"><div class="lvl">B1 · Browser → Edge</div><h4>The internet</h4><p>TLS/HSTS, WAF, bot and rate limits, CSP.</p></div>
+    <div class="rung"><div class="lvl">B2 · Edge → BFF</div><h4>Session</h4><p><code>__Host-</code> cookie, CSRF defence, Origin checks.</p></div>
+    <div class="rung"><div class="lvl">B3 · BFF → API</div><h4>Delegation</h4><p>Bearer access token: audience, scopes, short expiry.</p></div>
+    <div class="rung"><div class="lvl">B4 · Service → Service</div><h4>Workload</h4><p>mTLS, client credentials or token exchange.</p></div>
+    <div class="rung"><div class="lvl">B5 · Service → Data</div><h4>Storage</h4><p>Least-privilege DB user, parameterised queries, owner filters.</p></div>
+    <div class="rung"><div class="lvl">B6 · System ↔ 3rd party</div><h4>Outside world</h4><p>Signed webhooks, SSRF egress allow-list, secrets in a vault.</p></div>
+  </div>
+  <div class="cmp-table-wrap"><table class="cmp-table">
+    <thead><tr><th>STRIDE</th><th>Threat</th><th>Primary control</th></tr></thead>
+    <tbody>
+      <tr><td><b>S</b>poofing</td><td>Pretending to be a user or service</td><td>OIDC, MFA, mTLS, signed tokens</td></tr>
+      <tr><td><b>T</b>ampering</td><td>Changing data in transit or at rest</td><td>TLS, signatures, parameterised queries</td></tr>
+      <tr><td><b>R</b>epudiation</td><td>"I never did that"</td><td>Tamper-evident audit log (who, what, when, which object)</td></tr>
+      <tr><td><b>I</b>nformation disclosure</td><td>Leaking data</td><td>Object-level authZ, encryption, log redaction</td></tr>
+      <tr><td><b>D</b>enial of service</td><td>Exhausting resources</td><td>Rate limits, quotas, timeouts, caching</td></tr>
+      <tr><td><b>E</b>levation of privilege</td><td>Gaining rights you shouldn't have</td><td>Deny by default, least privilege, checks in each service</td></tr>
+    </tbody></table></div>
+</section>
+
+<!-- ============ 5 · DRILLS ============ -->
+<div class="section-divider fade-in" id="drills">
+  <span class="level-pill lvl-expert">Practise</span>
+  <div class="section-number">05</div>
+  <h2>6 Interview Drills</h2>
+  <p>Answer with the flow, the boundary, and the failure mode, not with a product name.</p>
+</div>
+<section class="fade-in">
+  <div id="drill-list"></div>
+  <div class="big-quote"><span>The rule:</span> authenticate <strong>once</strong> at the edge of trust, then authorise
+  <strong>every request</strong> at the resource that owns the data. A valid token answers "who". Only the data owner can answer "may they".</div>
+</section>
+
+<footer>
+  <p>Security — draw the flows, defend the boundaries. An educational guide; examples are illustrative and not production configuration.
+  Sources: <a href="https://openid.net/developers/how-connect-works/">How OpenID Connect Works</a> ·
+  <a href="https://openid.net/specs/openid-connect-core-1_0.html">OIDC Core 1.0</a> ·
+  <a href="https://datatracker.ietf.org/doc/html/rfc9700">OAuth 2.0 Security BCP (RFC 9700)</a> ·
+  <a href="https://owasp.org/API-Security/">OWASP API Security Top 10</a><br>
+  Related: <a href="global-cms-website-design.html">Global CMS Website Design</a> · <a href="react-architecture-performance.html">React Architecture &amp; Performance</a></p>
+</footer>
+
+<script>
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+// ---- sequence diagram: [from, to, label, backChannel]
+const X = { B: 90, F: 330, I: 560, A: 740 };
+const HEAD = [['B', '🌐 Browser', 'user agent'], ['F', '🧩 BFF', 'confidential client'], ['I', '🔐 IdP', 'authorization server'], ['A', '🗄️ Orders API', 'resource server']];
+const SEQ = [
+  ['B','F','1 · GET /login'],
+  ['F','B','2 · 302 → /authorize + state, nonce, PKCE'],
+  ['B','I','3 · user signs in (MFA · SAML-brokered SSO)'],
+  ['I','B','4 · 302 → /callback?code&state'],
+  ['B','F','5 · GET /callback?code&state'],
+  ['F','I','6 · POST /token: code + code_verifier', 1],
+  ['I','F','7 · ID + access + refresh tokens', 1],
+  ['F','F','8 · check state · nonce · ID token → Set-Cookie __Host-sid'],
+  ['B','F','9 · GET /api/orders · cookie + CSRF header'],
+  ['F','A','10 · Authorization: Bearer <access token>', 1],
+  ['A','A','11 · JWKS signature · iss · aud · exp · scope · owner'],
+  ['A','B','12 · 200 · only this customer\'s orders']
+];
+document.getElementById('lanes').innerHTML = HEAD.map(([k, n, r]) =>
+  `<rect x="${X[k]-80}" y="10" width="160" height="44" rx="8" fill="#eef2ff" stroke="#4f46e5"/>
+   <text x="${X[k]}" y="29" text-anchor="middle" class="svg-text" style="font-size:12px">${n}</text>
+   <text x="${X[k]}" y="45" text-anchor="middle" class="svg-text-sm" style="font-size:9px">${r}</text>
+   <line x1="${X[k]}" y1="54" x2="${X[k]}" y2="535" stroke="#cbd5e1" stroke-dasharray="4 4"/>`).join('');
+document.getElementById('seq').innerHTML = SEQ.map(([f, t, l, back], i) => {
+  const y = 85 + i * 38, c = back ? '#0d9488' : '#4f46e5', label = esc(l);
+  if (f === t) { const w = l.length * 6.2 + 20, x = Math.min(X[f] - w / 2, 835 - w);
+    return `<rect x="${x}" y="${y-14}" width="${w}" height="26" rx="6" fill="#fff7ed" stroke="#d97706"/><text x="${x + w / 2}" y="${y+3}" text-anchor="middle">${label}</text>`; }
+  return `<line x1="${X[f]}" y1="${y}" x2="${X[t]}" y2="${y}" stroke="${c}" stroke-width="1.6" marker-end="url(#${back ? 'ahT' : 'ahP'})"/>
+    <text x="${(X[f] + X[t]) / 2}" y="${y-6}" text-anchor="middle">${label}</text>`;
+}).join('');
+
+// ---- content cards
+const ID = [
+ {k:`🪪 Authentication vs authorization`,
+  m:`Authentication proves <b>identity</b>, at the IdP, once per session. Authorization decides <b>permission</b>, at the resource, on every request, using scopes, roles and who owns the object.`,
+  p:`Treating "logged in" as "allowed". Returning 401 for a permission failure. Checking permissions only in the UI.`,
+  s:`"AuthN happens once at the IdP. AuthZ happens on every request, at the resource."`},
+ {k:`🎭 OAuth 2.0 roles and flows`,
+  m:`Four roles: <b>resource owner</b> (the user), <b>client</b> (the app), <b>authorization server</b> (the IdP) and <b>resource server</b> (the API). Use Authorization Code + PKCE for users, Client Credentials for machines, Device Code for TVs and CLIs, and the refresh grant to renew tokens.`,
+  p:`Using the Implicit or Password (ROPC) grants. The Security BCP (RFC 9700) and OAuth 2.1 drop them, because they leak tokens or teach users to hand passwords to apps.`,
+  s:`"OAuth is about delegating access. It isn't a login protocol by itself."`},
+ {k:`🧪 Authorization Code with PKCE`,
+  m:`The client creates a random <code>code_verifier</code> and sends <code>S256(verifier)</code> as the challenge. The IdP ties the authorization code to that challenge, so only the party holding the verifier can exchange the code. <code>state</code> protects the callback; <code>nonce</code> binds the ID token to this login.`,
+  p:`Wildcard <code>redirect_uri</code>s, the <code>plain</code> challenge method, or skipping PKCE for "confidential" clients. The BCP recommends PKCE for every client.`,
+  c:`verifier  = base64url(random(32 bytes))
+challenge = base64url(sha256(verifier))
+GET  /authorize?response_type=code&client_id=web&redirect_uri=https://shop.example/callback
+     &scope=openid profile orders.read&state=xyz&nonce=n-0S6
+     &code_challenge=<challenge>&code_challenge_method=S256
+POST /token  grant_type=authorization_code&code=<code>&code_verifier=<verifier>`,
+  s:`"PKCE makes a stolen authorization code useless."`},
+ {k:`🆔 OIDC and ID tokens`,
+  m:`OIDC adds the <code>openid</code> scope, an <b>ID token</b> (a JWT describing the sign-in for the <i>client</i>: <code>iss</code>, <code>sub</code>, <code>aud=client_id</code>, <code>exp</code>, <code>nonce</code>, <code>auth_time</code>, <code>acr</code>/<code>amr</code>), a UserInfo endpoint, and discovery at <code>/.well-known/openid-configuration</code>.`,
+  p:`Sending ID tokens to APIs. Identifying users by <code>email</code> instead of <code>iss + sub</code>, which allows account takeover when an email address is reassigned.`,
+  s:`"The ID token is a receipt for the client, not a key for the API."`},
+ {k:`🎫 Access tokens vs refresh tokens`,
+  m:`<b>Access token</b>: short-lived, its audience is an API, sent as a Bearer token. It can be a JWT or an opaque token checked by introspection. <b>Refresh token</b>: long-lived, only ever sent to the token endpoint, <b>rotated</b> on each use with reuse detection, and revocable.`,
+  p:`Refresh tokens in <code>localStorage</code>, where any XSS can read them. Access tokens that live for hours. No reuse detection, so a stolen refresh token works forever.`,
+  s:`"Keep access tokens short-lived so you rarely need to revoke them. Keep refresh tokens server-side and rotate them."`},
+ {k:`✅ JWT validation: signature, issuer, audience, expiry`,
+  m:`Accept only allow-listed algorithms. Pick the key by <code>kid</code> from the <b>trusted issuer's</b> JWKS. Verify the signature. Require an exact <code>iss</code>, require <code>aud</code> to include <i>this</i> API, and check <code>exp</code>/<code>nbf</code> with at most 60 s of clock skew. Check <code>typ=at+jwt</code> (RFC 9068). Only then read the scopes.`,
+  p:`Accepting <code>alg: none</code>, mixing up HS256 and RS256, trusting <code>jku</code>/<code>x5u</code> from the token, skipping the <code>aud</code> check.`,
+  c:`const JWKS = createRemoteJWKSet(new URL('https://id.example.com/.well-known/jwks.json'));
+const { payload } = await jwtVerify(token, JWKS, {
+  issuer: 'https://id.example.com/', audience: 'orders-api',
+  algorithms: ['RS256'], typ: 'at+jwt', clockTolerance: 60 });`,
+  s:`"Check the signature, then the issuer, the audience and the expiry. Only after that are the claims worth reading."`},
+ {k:`🔑 JWKS and key rotation`,
+  m:`The IdP publishes its public keys at <code>jwks_uri</code>, and each token names its key with <code>kid</code>. Rotation: <b>publish</b> the new key, wait at least one JWKS cache TTL, <b>start signing</b> with it, keep the old key until the longest-lived token signed with it has expired, then <b>remove</b> it.`,
+  p:`Hard-coded public keys. Fetching the JWKS on every request (overloading the IdP). Never refetching when an unknown <code>kid</code> appears (a burst of 401s after rotation).`,
+  s:`"Cache the JWKS. Refetch on an unknown kid, rate-limited. Keep old keys until their tokens expire."`},
+ {k:`🎚️ Scopes, roles and resource-level authorization`,
+  m:`<b>Scopes</b> say what the <i>client app</i> may do for the user (<code>orders.read</code>). <b>Roles</b> say what the <i>user</i> is (<code>dealer-admin</code>). <b>Resource-level</b> rules say whether the user may touch <i>this</i> object. The effective permission is the <b>intersection</b> of all three.`,
+  p:`Treating a scope as permission to <i>every</i> order. Packing hundreds of fine-grained permissions into the token.`,
+  c:`requireScope(token, 'orders.read');
+const order = await db.one(
+  'SELECT * FROM orders WHERE id = $1 AND customer_id = $2', [id, token.customer_id]);`,
+  s:`"Scopes are coarse and travel in the token. Ownership is fine-grained and is checked where the data lives."`},
+ {k:`🤖 Client credentials for service-to-service`,
+  m:`No user is involved. The service authenticates as itself, preferably with <code>private_key_jwt</code>, mTLS or a workload/managed identity rather than a shared secret. It gets a short-lived token for <b>one audience</b> with narrow scopes, and caches it until shortly before it expires.`,
+  p:`One "god-mode" service account used everywhere. Using client credentials when you are acting <i>for a user</i>; use token exchange (RFC 8693) for that, so the user context is kept.`,
+  s:`"Machines get their own identity, with least privilege for each audience."`},
+ {k:`🏛️ SAML federation concepts`,
+  m:`An XML protocol for enterprise SSO between an <b>IdP</b> and a <b>service provider (SP)</b>. The browser POSTs a signed <b>assertion</b> containing the subject and attributes. Trust is set up by exchanging metadata and certificates. A common pattern: a corporate SAML IdP feeds a CIAM broker, which issues OIDC to your apps.`,
+  p:`XML signature wrapping, accepting unsigned assertions, not checking <code>Audience</code>, <code>Recipient</code>, <code>NotOnOrAfter</code> or <code>InResponseTo</code>.`,
+  s:`"SAML federates organisations. OIDC serves modern apps. A broker connects the two."`},
+ {k:`🍪 Browser session vs token-based architecture`,
+  m:`<b>Session</b>: the server holds the state and the browser holds an opaque HttpOnly cookie. You can revoke it instantly, and you must handle CSRF. <b>Tokens in the browser</b>: the SPA holds bearer tokens and calls APIs directly. That makes the APIs stateless, but any XSS can steal the tokens, and revoking them is hard.`,
+  p:`Picking "stateless JWTs" to avoid a session store, then building a token denylist, which is a session store anyway.`,
+  s:`"For a public website, use a cookie session through a BFF. The tokens stay on the server."`},
+ {k:`🧩 BFF authentication trade-offs`,
+  m:`The BFF is a <b>confidential client</b>. It runs the OAuth flow, stores tokens server-side, gives the browser a <code>__Host-</code> session cookie, and proxies API calls, adding the Bearer token and refreshing it silently.`,
+  p:`<b>Pros:</b> tokens can't be stolen by XSS, the SPA is simpler, and it's unaffected by third-party cookie blocking. <b>Cons:</b> a stateful session store, an extra hop, the BFF must be highly available, and CSRF must be handled. XSS can still <i>use</i> the session while the page is open.`,
+  s:`"A BFF limits what an attacker can take, not what they can do while their script runs in your page. CSP is still required."`}
+];
+const SEC = [
+ {k:`💉 XSS (cross-site scripting)`,
+  a:`Attacker-controlled script runs in your origin. It can read the DOM, make requests as the user, and steal any token JavaScript can see.`,
+  d:`Rely on the framework's auto-escaping. Avoid <code>dangerouslySetInnerHTML</code>, or sanitise CMS rich text with DOMPurify. Validate URL schemes (block <code>javascript:</code>). Use a nonce-based CSP, Trusted Types and HttpOnly cookies.`,
+  v:`CSP violation reports, SAST rules for dangerous sinks, DAST scans.`},
+ {k:`🎯 CSRF (cross-site request forgery)`,
+  a:`A page on another site makes the browser send a state-changing request to your site. The browser attaches your cookie automatically.`,
+  d:`<code>SameSite=Lax</code> or <code>Strict</code> cookies, plus an anti-CSRF token or a required custom header, plus <code>Origin</code>/<code>Sec-Fetch-Site</code> checks. Never change state on GET requests.`,
+  v:`Try a cross-origin form POST against every mutating route.`},
+ {k:`🌉 CORS`,
+  a:`CORS is not a defence. It <i>relaxes</i> the same-origin policy so other origins can read responses. A misconfiguration (reflecting any <code>Origin</code> while allowing credentials) lets any site read user data.`,
+  d:`An explicit allow-list of origins. Never use <code>*</code> together with credentials. Don't trust <code>null</code> origins. Keep CORS off same-origin BFF routes entirely.`,
+  c:`Access-Control-Allow-Origin: https://www.example.com
+Access-Control-Allow-Credentials: true
+Vary: Origin`,
+  v:`Send requests with an attacker origin and check the response headers.`},
+ {k:`🗃️ SQL injection prevention`,
+  a:`Input concatenated into SQL changes the query's meaning: it dumps tables or skips the WHERE clause.`,
+  d:`Parameterised queries or an ORM that binds parameters. Allow-list any identifiers (sort column, direction). Least-privilege database users.`,
+  c:`// ❌ db.query("SELECT * FROM orders WHERE id = '" + id + "'")
+db.query('SELECT * FROM orders WHERE id = $1 AND customer_id = $2', [id, user.customerId]);`,
+  v:`SAST taint rules, plus database permissions reviewed per service.`},
+ {k:`🛰️ SSRF and outbound request controls`,
+  a:`The server fetches a URL the attacker chose (image import, webhook, link preview) and reaches internal services or the cloud metadata endpoint <code>169.254.169.254</code>.`,
+  d:`Allow-list destinations. Resolve DNS, block private, loopback and link-local ranges, and <b>pin</b> the resolved IP (to stop DNS rebinding). Re-check every redirect. Send traffic through an egress proxy. Use IMDSv2.`,
+  v:`Egress logs and alerts on denied destinations.`},
+ {k:`🍪 Secure cookies and Content Security Policy`,
+  a:`Cookies that can be read, sent cross-site or downgraded. Injected scripts with nothing to stop them.`,
+  d:`A <code>__Host-</code> prefix (Secure, Path=/, no Domain), plus <code>HttpOnly</code> and <code>SameSite</code>. A strict CSP with per-response nonces, first rolled out with <code>Report-Only</code>.`,
+  c:`Set-Cookie: __Host-sid=…; Path=/; Secure; HttpOnly; SameSite=Lax
+Content-Security-Policy: default-src 'self'; script-src 'nonce-{random}' 'strict-dynamic';
+  object-src 'none'; base-uri 'none'; frame-ancestors 'self'`,
+  v:`A header scanner in CI, plus a dashboard of CSP violation reports.`},
+ {k:`🗝️ Secrets management`,
+  a:`Secrets in Git, container images, frontend bundles or CI logs. Long-lived shared keys.`,
+  d:`A vault plus workload identity, so there is no secret needed to fetch secrets. Automated rotation, short-lived credentials, a separate secret per environment, and nothing secret in browser-visible env vars.`,
+  v:`Secret scanning with push protection, and alerts on how old each secret is.`},
+ {k:`🧾 Object-level authorization (BOLA)`,
+  a:`The user changes <code>/orders/123</code> to <code>/orders/124</code> and sees another customer's order. This is #1 in the OWASP API Security Top 10.`,
+  d:`Take the owner or tenant from the <b>token</b>, never from the request. Filter by owner in the query. Deny by default. Use a central policy engine for complex rules. Unguessable IDs help as an extra layer, but they are not the control.`,
+  v:`Per-endpoint authorization checks run with a second user's credentials, plus alerts on sequential-ID scanning.`},
+ {k:`📝 Sensitive-data logging`,
+  a:`Tokens, cookies, passwords, preview secrets in URLs and personal data end up in logs, which have wide access and long retention.`,
+  d:`Structured logging with an <b>allow-list</b> of fields (never log whole request objects). Redact <code>Authorization</code>, <code>Cookie</code> and token query parameters. Restrict log access and retention.`,
+  v:`Automated scanning of log samples for token and PII patterns.`},
+ {k:`🗺️ Threat modelling and trust boundaries`,
+  a:`Designs reach production with assumptions nobody wrote down, for example "internal traffic is trusted".`,
+  d:`Draw the data-flow diagram, mark the trust boundaries (section 04), apply STRIDE to each element, rank the risks, and turn the mitigations into backlog items. Redo it when the architecture changes.`,
+  v:`A threat model is linked from every design review, and its mitigations are tracked to done.`}
+];
+const DRILLS = [
+ ['Draw browser login through an identity provider to a protected API.',[
+  'Walk through the 12-step diagram in section 01. Name the four parties: browser, BFF (confidential client), IdP, and API (resource server).',
+  'Point out the <b>front channel</b> (redirects carrying only the code and state) and the <b>back channel</b> (code exchange and API calls carrying tokens).',
+  'Say what each check stops: <code>state</code> stops login CSRF, PKCE stops code theft, <code>nonce</code> stops replay, exact <code>redirect_uri</code> stops open redirects, cookie flags stop XSS theft and CSRF, and <code>aud</code> plus the owner check stop token misuse and cross-customer access.']],
+ ['Why should an API not accept an ID token as its access credential?',[
+  'Its <b>audience is the client</b> (<code>aud=client_id</code>), not the API. An API that checks <code>aud</code> correctly will reject it.',
+  'It describes a <b>sign-in event</b>. It carries no delegated scopes and no consent for the API.',
+  '<b>Token confusion:</b> any app using the same IdP can get an ID token for its own users. If you accept ID tokens, any of those apps can call your API.',
+  'It often carries personal data, and it has different lifetime and revocation rules. Require an access token with <code>aud=your-api</code> and <code>typ=at+jwt</code>.']],
+ ['Is gateway authentication enough, or must services enforce authorization?',[
+  'Gateway authentication is necessary but <b>not enough</b>. The gateway can check that the token is valid, enforce rate limits and coarse scopes, but it doesn\'t know who owns order 123.',
+  'Traffic can bypass the gateway: internal calls, SSRF, misrouted traffic, or an attacker moving sideways after a breach. Zero trust means every service enforces its own access rules.',
+  'Each service re-validates the JWT (cheap with a cached JWKS) or trusts a signed internal token minted by the gateway, uses mTLS between services, and <b>always</b> checks access at the object level.']],
+ ['How do you prevent a user from accessing another customer\'s resource?',[
+  'Take <code>customer_id</code> or <code>tenant_id</code> from the <b>validated token</b>, never from the URL, body or headers.',
+  'Put the ownership filter in the data access: <code>WHERE id = $1 AND customer_id = $2</code>. This includes exports, file downloads, search results and nested GraphQL resolvers.',
+  'Deny by default, and return <code>404</code> so you don\'t reveal that the object exists. Keep rules in one shared policy library or engine.',
+  'Run per-endpoint authorization checks with a second user\'s credentials. Keep audit logs and alert on scanning of sequential IDs. Unguessable IDs are an extra layer only.']],
+ ['How would you secure CMS preview links?',[
+  'Default: preview needs <b>editor SSO</b>. A secret in the URL is not enough on its own.',
+  'Shareable links must be <b>signed</b> (HMAC or JWT with a server-side key), <b>short-lived</b> (minutes to an hour), <b>scoped</b> to one document and version, and revocable.',
+  'The preview route swaps the token for an HttpOnly draft-mode cookie and <b>redirects immediately</b>, so the token is removed from the URL, browser history, Referer headers and logs. Also set <code>Referrer-Policy: no-referrer</code>.',
+  'Respond with <code>Cache-Control: private, no-store</code> and <code>X-Robots-Tag: noindex</code>. Keep the CMS preview API token server-side only, and log every preview access.']],
+ ['What happens when signing keys rotate?',[
+  '<b>Planned rotation:</b> the IdP pre-publishes the new key in the JWKS, then starts signing with it. Tokens signed with the old key still validate until the old key is removed, after the longest token lifetime has passed.',
+  '<b>At the API:</b> a token with a new <code>kid</code> misses the cache. The API refetches the JWKS once (rate-limited, with a cooldown), then validates. No user sees anything.',
+  '<b>Things that go wrong:</b> pinned static keys, or a long JWKS cache that never refetches, causing a burst of 401s. Refetching for every unknown <code>kid</code> without a limit lets forged tokens overload the IdP.',
+  '<b>Emergency rotation</b> (a key is compromised): remove the key immediately. Tokens signed with it fail, and the BFF silently refreshes or users sign in again. Monitor 401 rate by <code>kid</code> and JWKS fetch errors. SAML certificates rotate the same way, with overlapping certificates in the metadata.']]
+];
+const card = (n, title, body, open) => `<details class="dc"${open ? ' open' : ''}><summary><span class="dn">${n}</span>${title}</summary>${body}</details>`;
+const dl = rows => `<dl class="chain">${rows.filter(r => r[1]).map(([l, v, cls]) => `<dt${cls ? ` class="${cls}"` : ''}>${l}</dt><dd>${v}</dd>`).join('')}</dl>`;
+const code = c => c && `<pre class="mini">${esc(c)}</pre>`;
+const num = i => String(i + 1).padStart(2, '0');
+document.getElementById('id-list').innerHTML = ID.map((d, i) => card(num(i), d.k, dl([
+  ['Precisely', d.m], ['Pitfall', d.p, 'bug'], ['Example', code(d.c)], ['Say it', d.s]]), !i)).join('');
+document.getElementById('sec-list').innerHTML = SEC.map((d, i) => card(num(i), d.k, dl([
+  ['Attack', d.a, 'bug'], ['Defend', d.d], ['Example', code(d.c)], ['Verify', d.v]]), !i)).join('');
+document.getElementById('drill-list').innerHTML = DRILLS.map(([q, a], i) => card('Q' + (i + 1), q,
+  `<ul class="qa">${a.map(x => `<li>${x}</li>`).join('')}</ul>`, !i)).join('');
+
+const progressBar = document.getElementById('progressBar');
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); }), { threshold: 0.05 });
+document.querySelectorAll('.fade-in').forEach(el => io.observe(el));
+const navLinks = document.querySelectorAll('nav .nav-links a'), dividers = document.querySelectorAll('.section-divider');
+window.addEventListener('scroll', () => {
+  const h = document.documentElement, y = window.scrollY + 120; let idx = 0;
+  progressBar.style.width = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100 + '%';
+  dividers.forEach((d, i) => { if (d.offsetTop <= y) idx = i; });
+  navLinks.forEach((a, i) => a.classList.toggle('active', i === idx));
+});
+</script>
+</body>
+</html>

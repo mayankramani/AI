@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OAuth 2.0 with PKCE | Visual System Design Guide</title>
+<meta name="description" content="A visual system-design guide to OAuth 2.0 with PKCE: why client-controlled flows cannot keep secrets, what broke in the implicit flow, how code_verifier and code_challenge fix authorization-code interception, a live in-browser demo, and when to use it.">
+<meta name="theme-color" content="#4f46e5">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23ffffff'/%3E%3Crect x='28' y='44' width='44' height='38' rx='6' fill='%234f46e5'/%3E%3Cpath d='M36 44V32a14 14 0 0 1 28 0v12' stroke='%230d9488' stroke-width='8' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+  .ladder { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; margin: 2rem 0; }
+  .rung { background: var(--bg-card); border: 1px solid var(--border); border-left: 3px solid var(--brand); border-radius: 12px; padding: 1.1rem 1.2rem; box-shadow: var(--shadow-sm); }
+  .rung .lvl { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--brand); font-weight: 600; }
+  .rung h4 { font-size: 1rem; margin: 0.3rem 0; }
+  .rung p { font-size: 0.86rem; color: var(--ink-muted); line-height: 1.5; }
+  .demo { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 1.4rem; box-shadow: var(--shadow-sm); margin: 2rem 0; }
+  .demo .row { display: flex; gap: .6rem; flex-wrap: wrap; margin: .8rem 0; align-items: center; }
+  .demo button.cta { border: 0; cursor: pointer; font: inherit; font-size: .9rem; padding: .6rem 1.1rem; }
+  .demo input { flex: 1; min-width: 240px; font-family: var(--mono); font-size: .82rem; padding: .6rem .8rem; border: 1px solid var(--border-strong); border-radius: 8px; }
+  .demo .out { font-family: var(--mono); font-size: .8rem; word-break: break-all; background: #0f172a; color: #4ade80; border-radius: 8px; padding: .7rem .9rem; margin-top: .4rem; min-height: 2.4rem; }
+  .demo .lbl { font-family: var(--mono); font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-dim); margin-top: .8rem; }
+  .demo .verdict { font-weight: 700; margin-top: .6rem; font-family: var(--display); }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <marker id="m-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f46e5"/></marker>
+  <marker id="m-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0d9488"/></marker>
+  <marker id="m-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker>
+  <marker id="m-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e11d48"/></marker>
+  <marker id="m-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#16a34a"/></marker>
+</defs></svg>
+
+<nav>
+  <div class="brand">
+    <svg viewBox="0 0 100 100" fill="none" aria-hidden="true"><rect x="28" y="44" width="44" height="38" rx="6" fill="#4f46e5"/><path d="M36 44V32a14 14 0 0 1 28 0v12" stroke="#0d9488" stroke-width="8"/></svg>
+    <span>OAuth + PKCE</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#what">0 · OAuth Recap</a></li>
+    <li><a href="#clients">1 · Server vs Client</a></li>
+    <li><a href="#problem">2 · The Problem</a></li>
+    <li><a href="#pkce">3 · PKCE Flow</a></li>
+    <li><a href="#demo">4 · Live Demo</a></li>
+    <li><a href="#benefits">5 · Benefits</a></li>
+    <li><a href="#staff">6 · Staff Notes</a></li>
+  </ul>
+</nav>
+<div class="progress-bar" id="progressBar"></div>
+
+<header class="hero">
+  <div class="eyebrow">Security Architecture · System Design</div>
+  <h1>OAuth 2.0 with PKCE<span class="h1-sub">Proof Key for Code Exchange — a secret that never has to be stored</span></h1>
+  <p class="subtitle">
+    Browsers, mobile apps and desktop apps cannot hide a <strong>client secret</strong>. PKCE replaces it with a
+    <strong>one-time, per-request proof</strong> generated on the fly — so a stolen authorization code is worthless to anyone but the app that asked for it.
+  </p>
+  <div class="cta-row">
+    <a class="cta primary" href="#what">▶ Start here</a>
+    <a class="cta ghost" href="#pkce">PKCE in 7 steps</a>
+    <a class="cta ghost" href="#demo">Try it live</a>
+    <a class="cta ghost" href="security-identity-flows.html">↗ Security &amp; Identity Flows</a>
+  </div>
+  <div class="session-info">
+    <div class="session-stat"><div class="number">43–128</div><div class="label">verifier chars</div></div>
+    <div class="session-stat"><div class="number">S256</div><div class="label">challenge method</div></div>
+    <div class="session-stat"><div class="number">0</div><div class="label">secrets stored</div></div>
+    <div class="session-stat"><div class="number">7636</div><div class="label">RFC</div></div>
+    <div class="session-stat"><div class="number">2.1</div><div class="label">makes it mandatory</div></div>
+  </div>
+</header>
+
+<!-- ============ 0 · OAUTH RECAP ============ -->
+<div class="section-divider fade-in" id="what">
+  <span class="level-pill lvl-beginner">Beginner</span>
+  <div class="section-number">00</div>
+  <h2>OAuth in 60 Seconds</h2>
+  <p>OAuth is <strong>delegated access</strong>: letting an app use your data on another service without giving it your password.
+  OpenID Connect (OIDC) sits on top and adds <em>who</em> you are, delivered as an ID token.</p>
+</div>
+
+<section class="fade-in">
+  <div class="analogy"><div class="a-emoji">🔑</div><div class="a-body"><h4>Analogy — the valet key</h4>
+    <p>A valet key starts the car but cannot open the boot or glovebox. OAuth hands an app a <strong>limited, revocable token</strong> instead of your master password.</p></div></div>
+
+  <div class="diagram-card">
+    <h4>Example · "Ghibli-style" photo app reading your Google Photos</h4>
+    <svg viewBox="0 0 820 190" role="img" aria-label="User asks the Ghibli app, which sends the user to Google Auth, receives a token and calls Google Photos">
+      <rect x="20" y="60" width="135" height="64" rx="12" fill="#eef2ff" stroke="#4f46e5"/><text x="87" y="88" text-anchor="middle" class="svg-text">🙂 User</text><text x="87" y="108" text-anchor="middle" class="svg-text-sm">resource owner</text>
+      <rect x="235" y="60" width="135" height="64" rx="12" fill="#0f172a" class="svg-pulse"/><text x="302" y="88" text-anchor="middle" class="svg-text-w">🎨 Ghibli App</text><text x="302" y="108" text-anchor="middle" class="svg-text-sm" style="fill:#94a3b8">client</text>
+      <rect x="450" y="60" width="135" height="64" rx="12" fill="#fff7ed" stroke="#d97706"/><text x="517" y="88" text-anchor="middle" class="svg-text">🔐 Google Auth</text><text x="517" y="108" text-anchor="middle" class="svg-text-sm">authorization server</text>
+      <rect x="665" y="60" width="135" height="64" rx="12" fill="#f0fdfa" stroke="#0d9488"/><text x="732" y="88" text-anchor="middle" class="svg-text">🖼️ Google Photos</text><text x="732" y="108" text-anchor="middle" class="svg-text-sm">resource server</text>
+      <path d="M155 82 H233" stroke="#4f46e5" stroke-width="2" marker-end="url(#m-b)"/><text x="195" y="74" text-anchor="middle" class="svg-text-sm">①</text>
+      <path d="M370 82 H448" stroke="#4f46e5" stroke-width="2" marker-end="url(#m-b)"/><text x="410" y="74" text-anchor="middle" class="svg-text-sm">②</text>
+      <path d="M448 108 H372" stroke="#d97706" stroke-width="2" marker-end="url(#m-a)"/><text x="410" y="128" text-anchor="middle" class="svg-text-sm">③</text>
+      <path d="M370 140 Q 520 190 665 124" stroke="#0d9488" stroke-width="2" fill="none" stroke-dasharray="5 4" marker-end="url(#m-t)"/><text x="530" y="176" text-anchor="middle" class="svg-text-sm">④ Bearer access_token</text>
+      <text x="410" y="30" text-anchor="middle" class="svg-text-sm">① "edit my photos" · ② redirect to authorize · ③ code → token after consent · ④ call the API</text>
+    </svg>
+  </div>
+
+  <div class="term-row">
+    <span class="term"><strong>Client</strong> app asking for access</span>
+    <span class="term"><strong>Authorization Server / IdP</strong> issues tokens</span>
+    <span class="term"><strong>Resource Server</strong> holds the data</span>
+    <span class="term"><strong>Auth Code</strong> short-lived, one-time</span>
+    <span class="term"><strong>Access Token</strong> the actual key</span>
+  </div>
+</section>
+
+<!-- ============ 1 · SERVER vs CLIENT ============ -->
+<div class="section-divider fade-in" id="clients">
+  <span class="level-pill lvl-beginner">Beginner → Mid</span>
+  <div class="section-number">01</div>
+  <h2>Server-Controlled vs Client-Controlled</h2>
+  <p>The flow has three critical steps: <strong>authorize → receive code on callback → exchange code at <code>/token</code></strong>.
+  Step 3 needs the client to <em>prove who it is</em>. Who can do that safely depends on where the code runs.</p>
+</div>
+
+<section class="fade-in">
+  <div class="cmp-grid">
+    <div class="cmp-card good">
+      <h4><span class="icon">🏢</span>Confidential client (backend)</h4>
+      <ul>
+        <li>Runs on a <strong>server you control</strong>.</li>
+        <li>Stores <code>client_secret</code> or a <strong>private key</strong> in a vault / encrypted store.</li>
+        <li>Authenticates at <code>/token</code> with secret, or a signed <strong>client-assertion JWT</strong> verified by an uploaded certificate.</li>
+        <li>Examples: Spring / Node / .NET web apps, BFFs.</li>
+      </ul>
+    </div>
+    <div class="cmp-card bad">
+      <h4><span class="icon">📱</span>Public client (SPA · mobile · desktop · IoT)</h4>
+      <ul>
+        <li>Code runs on the <strong>user's device</strong> — you do not control it.</li>
+        <li>Anything shipped is <strong>readable</strong>: view-source, decompile an APK, dump memory.</li>
+        <li>An embedded secret is <strong>not a secret</strong>.</li>
+        <li>Device may be compromised; other apps can listen for redirects.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 2 · PROBLEM ============ -->
+<div class="section-divider fade-in" id="problem">
+  <span class="level-pill lvl-inter">Intermediate</span>
+  <div class="section-number">02</div>
+  <h2>What Was Broken</h2>
+  <p>Two failed attempts to run OAuth from a public client — and the attack that remained.</p>
+</div>
+
+<section class="fade-in">
+  <div class="steps">
+    <div class="step"><div class="step-num">1</div><div>
+      <h4>Problem · there is nowhere to hide the secret</h4>
+      <p>The <code>/token</code> call needs <code>client_secret</code> or a private key. In an SPA or app binary it can be extracted, then used to impersonate your app.</p>
+      <div class="step-detail"><span class="lbl">// anyone can read this from the bundle</span><br>const CLIENT_SECRET = <span class="out">"s3cr3t-in-your-js-bundle"</span>;</div></div></div>
+    <div class="step"><div class="step-num">2</div><div>
+      <h4>Failed fix · the Implicit flow</h4>
+      <p>Drop step 3 entirely: return the <strong>access token directly in the redirect</strong> (<code>response_type=token</code>). No secret needed — but the token now lands in the URL, <strong>browser history, referrer headers, proxy logs</strong> and extensions, with no way to prove who is using it. Deprecated by the OAuth 2.0 Security BCP and removed in OAuth 2.1.</p>
+      <div class="step-detail"><span class="lbl">// token exposed in the address bar</span><br>https://yourapp.com/callback<span class="out">#access_token=eyJ0eXAi…&amp;token_type=Bearer</span></div></div></div>
+    <div class="step"><div class="step-num">3</div><div>
+      <h4>Remaining attack · authorization-code interception</h4>
+      <p>Even with the code flow, a public client's redirect (custom URI scheme, localhost port, leaked log) can be observed by <strong>malware or another app</strong>. With no client authentication, whoever presents the code first gets the tokens.</p></div></div>
+  </div>
+
+  <div class="diagram-card">
+    <h4>Same stolen code · without PKCE vs with PKCE</h4>
+    <svg viewBox="0 0 820 270" role="img" aria-label="Without PKCE the attacker exchanges the stolen code for tokens; with PKCE the exchange fails">
+      <rect x="20" y="20" width="380" height="235" rx="14" fill="#fff1f3" stroke="#e11d48"/><text x="210" y="46" text-anchor="middle" class="svg-text" style="fill:#e11d48">❌ Without PKCE</text>
+      <rect x="60" y="60" width="300" height="38" rx="8" fill="#0f172a"/><text x="210" y="84" text-anchor="middle" class="svg-text-w">😈 Malware copies ?code=AUTH_CODE</text>
+      <path d="M210 98 V132" stroke="#e11d48" stroke-width="2" marker-end="url(#m-r)"/><text x="222" y="120" class="svg-text-sm">POST /token  code</text>
+      <rect x="60" y="134" width="300" height="38" rx="8" fill="#fff" stroke="#94a3b8"/><text x="210" y="158" text-anchor="middle" class="svg-text">🔐 Code valid · nothing else to check</text>
+      <path d="M210 172 V204" stroke="#e11d48" stroke-width="2" marker-end="url(#m-r)"/>
+      <rect x="60" y="206" width="300" height="38" rx="8" fill="#e11d48"/><text x="210" y="230" text-anchor="middle" class="svg-text-w">💥 Attacker receives access token</text>
+      <rect x="420" y="20" width="380" height="235" rx="14" fill="#f0fdf4" stroke="#16a34a"/><text x="610" y="46" text-anchor="middle" class="svg-text" style="fill:#16a34a">✅ With PKCE</text>
+      <rect x="460" y="60" width="300" height="38" rx="8" fill="#0f172a"/><text x="610" y="84" text-anchor="middle" class="svg-text-w">😈 Malware copies ?code=AUTH_CODE</text>
+      <path d="M610 98 V132" stroke="#16a34a" stroke-width="2" marker-end="url(#m-g)"/><text x="622" y="120" class="svg-text-sm">POST /token  code + ❓ verifier</text>
+      <rect x="460" y="134" width="300" height="38" rx="8" fill="#fff" stroke="#94a3b8"/><text x="610" y="158" text-anchor="middle" class="svg-text">🔐 SHA256(verifier) ≠ stored challenge</text>
+      <path d="M610 172 V204" stroke="#16a34a" stroke-width="2" marker-end="url(#m-g)"/>
+      <rect x="460" y="206" width="300" height="38" rx="8" fill="#16a34a"/><text x="610" y="230" text-anchor="middle" class="svg-text-w">🛡️ 400 invalid_grant — attack fails</text>
+    </svg>
+  </div>
+</section>
+
+<!-- ============ 3 · PKCE FLOW ============ -->
+<div class="section-divider fade-in" id="pkce">
+  <span class="level-pill lvl-advanced">Advanced</span>
+  <div class="section-number">03</div>
+  <h2>PKCE — The Fix</h2>
+  <p>Instead of a long-lived secret stored on the device, the client invents a <strong>fresh random secret for every login</strong>, shows only its <em>hash</em> up front, and reveals the original at the end.</p>
+</div>
+
+<section class="fade-in">
+  <div class="analogy"><div class="a-emoji">🧥</div><div class="a-body"><h4>Analogy — coat-check padlock</h4>
+    <p>You hand over a <strong>locked padlock</strong> (the <code>code_challenge</code>) at the start and keep the <strong>key</strong> (the <code>code_verifier</code>). Anyone can see the padlock; only the holder of the key can collect the coat. A thief who grabs the ticket (auth code) has no key.</p></div></div>
+
+  <div class="diagram-card">
+    <h4>Authorization Code + PKCE · sequence</h4>
+    <svg viewBox="0 0 820 440" role="img" aria-label="Sequence diagram of authorization code flow with PKCE between app, browser and identity provider">
+      <rect x="50" y="8" width="160" height="38" rx="10" fill="#0f172a"/><text x="130" y="32" text-anchor="middle" class="svg-text-w">📱 Client App</text>
+      <rect x="330" y="8" width="160" height="38" rx="10" fill="#eef2ff" stroke="#4f46e5"/><text x="410" y="32" text-anchor="middle" class="svg-text">🌐 Browser / User</text>
+      <rect x="610" y="8" width="160" height="38" rx="10" fill="#fff7ed" stroke="#d97706"/><text x="690" y="32" text-anchor="middle" class="svg-text">🔐 Identity Provider</text>
+      <path d="M130 46V430M410 46V430M690 46V430" class="svg-edge" stroke-dasharray="3 5"/>
+
+      <rect x="20" y="62" width="250" height="48" rx="8" fill="#eef2ff" stroke="#4f46e5"/>
+      <text x="145" y="82" text-anchor="middle" class="svg-text" style="font-size:12px">① verifier = random(43–128 chars)</text>
+      <text x="145" y="99" text-anchor="middle" class="svg-text-sm">challenge = BASE64URL(SHA256(verifier))</text>
+
+      <path d="M130 150 H688" stroke="#4f46e5" stroke-width="2" marker-end="url(#m-b)"/>
+      <text x="410" y="142" text-anchor="middle" class="svg-text" style="font-size:12px">② GET /authorize  + code_challenge + method=S256</text>
+      <path d="M690 196 H412" stroke="#d97706" stroke-width="2" marker-end="url(#m-a)"/>
+      <text x="550" y="188" text-anchor="middle" class="svg-text" style="font-size:12px">③ login + consent</text>
+      <text x="550" y="212" text-anchor="middle" class="svg-text-sm">IdP stores challenge + method with the code</text>
+      <path d="M690 252 H132" stroke="#d97706" stroke-width="2" marker-end="url(#m-a)"/>
+      <text x="410" y="244" text-anchor="middle" class="svg-text" style="font-size:12px">④ 302 redirect_uri?code=AUTH_CODE&amp;state=…</text>
+      <path d="M130 304 H688" stroke="#4f46e5" stroke-width="2" marker-end="url(#m-b)"/>
+      <text x="410" y="296" text-anchor="middle" class="svg-text" style="font-size:12px">⑤ POST /token  code + code_verifier  (no secret)</text>
+
+      <rect x="540" y="322" width="270" height="44" rx="8" fill="#f0fdf4" stroke="#16a34a" class="svg-pulse"/>
+      <text x="675" y="342" text-anchor="middle" class="svg-text" style="font-size:12px;fill:#16a34a">⑥ SHA256(verifier) == challenge ?</text>
+      <text x="675" y="358" text-anchor="middle" class="svg-text-sm">same requester → issue tokens</text>
+      <path d="M690 400 H132" stroke="#0d9488" stroke-width="2" marker-end="url(#m-t)"/>
+      <text x="410" y="392" text-anchor="middle" class="svg-text" style="font-size:12px">⑦ access_token (+ id_token / refresh_token)</text>
+    </svg>
+  </div>
+
+  <h3>The three requests, in code</h3>
+  <div class="code-block"><div class="ctitle"><span class="dot" style="background:#f87171"></span><span class="dot" style="background:#fbbf24"></span><span class="dot" style="background:#4ade80"></span>PKCE requests (Microsoft identity platform shown)</div>
+<pre><span class="cm">// ① generate on the fly — keep verifier in memory / sessionStorage for this login only</span>
+<span class="kw">const</span> verifier  = base64url(crypto.getRandomValues(<span class="kw">new</span> <span class="cls">Uint8Array</span>(<span class="num">32</span>)));
+<span class="kw">const</span> challenge = base64url(<span class="kw">await</span> crypto.subtle.digest(<span class="str">'SHA-256'</span>, <span class="kw">new</span> <span class="cls">TextEncoder</span>().encode(verifier)));
+
+<span class="cm">// ② authorize — only the HASH leaves the app</span>
+GET https://login.microsoftonline.com/common/oauth2/v2.0/authorize
+  ?client_id=&lt;APP_ID&gt;&amp;response_type=<span class="str">code</span>&amp;redirect_uri=https://app.example.com/callback
+  &amp;scope=openid email&amp;state=&lt;random&gt;
+  &amp;<span class="dec">code_challenge</span>=&lt;challenge&gt;&amp;<span class="dec">code_challenge_method</span>=<span class="str">S256</span>
+
+<span class="cm">// ④ callback is unchanged</span>
+https://app.example.com/callback?code=&lt;AUTH_CODE&gt;&amp;state=&lt;same state&gt;
+
+<span class="cm">// ⑤ token — the ORIGINAL random string replaces client_secret</span>
+POST https://login.microsoftonline.com/common/oauth2/v2.0/token
+  client_id=&lt;APP_ID&gt;&amp;grant_type=<span class="str">authorization_code</span>&amp;code=&lt;AUTH_CODE&gt;
+  &amp;redirect_uri=https://app.example.com/callback&amp;<span class="dec">code_verifier</span>=&lt;verifier&gt;</pre></div>
+
+  <div class="pitfall tip"><h4>Note on the source article's token example</h4>
+    <p>The article shows <code>grant_type=client_credentials</code> and a <code>client_secret</code> in the PKCE token call. For a public client the grant is <code>authorization_code</code>, carrying the <code>code</code>, <code>redirect_uri</code> and <code>code_verifier</code> — and <strong>no secret</strong>. That is what is shown above.</p></div>
+</section>
+
+<!-- ============ 4 · DEMO ============ -->
+<div class="section-divider fade-in" id="demo">
+  <span class="level-pill lvl-inter">Hands-on</span>
+  <div class="section-number">04</div>
+  <h2>Try It — Real SHA-256 in Your Browser</h2>
+  <p>Generate a verifier and challenge, then play the IdP: paste a verifier and see whether it matches the stored challenge.</p>
+</div>
+
+<section class="fade-in">
+  <div class="demo">
+    <div class="row"><button class="cta primary" id="gen">① Generate verifier + challenge</button></div>
+    <div class="lbl">code_verifier — stays in the app (never sent to /authorize)</div><div class="out" id="v">—</div>
+    <div class="lbl">code_challenge = BASE64URL(SHA256(verifier)) — sent to /authorize, safe to expose</div><div class="out" id="c">—</div>
+    <div class="lbl">⑤ /token — present a verifier to the IdP (legit app: the original · attacker: any guess)</div>
+    <div class="row"><input id="guess" placeholder="paste code_verifier here…"><button class="cta ghost" id="useReal">Use real verifier</button><button class="cta ghost" id="useFake">Use attacker guess</button><button class="cta primary" id="chk">Exchange code</button></div>
+    <div class="verdict" id="res"></div>
+  </div>
+</section>
+
+<!-- ============ 5 · BENEFITS ============ -->
+<div class="section-divider fade-in" id="benefits">
+  <span class="level-pill lvl-advanced">Advanced</span>
+  <div class="section-number">05</div>
+  <h2>What PKCE Buys You</h2>
+</div>
+
+<section class="fade-in">
+  <div class="prim-grid">
+    <div class="prim-card c-indigo"><div class="prim-icon">🗝️</div><h4>No secret to store</h4><div class="prim-sub">per-login, in memory</div><p>The "secret" is born and dies with one login. Nothing to embed in source, ship in an APK or leak from a repo.</p></div>
+    <div class="prim-card c-rose"><div class="prim-icon">🛡️</div><h4>Stops code interception</h4><div class="prim-sub">proof of possession</div><p>A stolen auth code is useless without the verifier that never crossed the front channel.</p></div>
+    <div class="prim-card c-teal"><div class="prim-icon">🔗</div><h4>Binds request to response</h4><div class="prim-sub">same requester</div><p>The IdP confirms the app redeeming the code is the app that started the login.</p></div>
+    <div class="prim-card c-amber"><div class="prim-icon">🔒</div><h4>Hash is one-way</h4><div class="prim-sub">SHA-256 · 256-bit entropy</div><p>Seeing the challenge in URLs or logs does not reveal the verifier.</p></div>
+    <div class="prim-card c-sky"><div class="prim-icon">🚫</div><h4>Retires the implicit flow</h4><div class="prim-sub">tokens off the URL</div><p>Tokens travel only on the back channel, not browser history or referrers.</p></div>
+    <div class="prim-card c-green"><div class="prim-icon">➕</div><h4>Defence-in-depth for servers</h4><div class="prim-sub">also confidential clients</div><p>Adds protection against code injection and mix-up attacks even when a secret exists.</p></div>
+  </div>
+
+  <div class="cmp-table-wrap"><table class="cmp-table">
+    <thead><tr><th>Approach</th><th>Secret on device</th><th>Token in URL</th><th>Code theft useful?</th><th>Verdict</th></tr></thead>
+    <tbody>
+      <tr><td>Implicit flow</td><td><span class="badge green">None</span></td><td><span class="badge red">Yes</span></td><td><span class="badge red">Token directly exposed</span></td><td><span class="badge red">Deprecated</span></td></tr>
+      <tr><td>Code + embedded secret (public client)</td><td><span class="badge red">Extractable</span></td><td><span class="badge green">No</span></td><td><span class="badge red">Yes</span></td><td><span class="badge red">Insecure</span></td></tr>
+      <tr><td>Code + client secret (backend)</td><td><span class="badge green">Vaulted</span></td><td><span class="badge green">No</span></td><td><span class="badge amber">Needs secret</span></td><td><span class="badge green">Good</span></td></tr>
+      <tr><td>Code + PKCE (public client)</td><td><span class="badge green">None</span></td><td><span class="badge green">No</span></td><td><span class="badge green">No</span></td><td><span class="badge green">Recommended</span></td></tr>
+      <tr><td>Code + PKCE + secret (backend)</td><td><span class="badge green">Vaulted</span></td><td><span class="badge green">No</span></td><td><span class="badge green">No</span></td><td><span class="badge green">Best</span></td></tr>
+    </tbody></table></div>
+</section>
+
+<!-- ============ 6 · STAFF NOTES ============ -->
+<div class="section-divider fade-in" id="staff">
+  <span class="level-pill lvl-expert">Senior → Staff</span>
+  <div class="section-number">06</div>
+  <h2>Using It Well</h2>
+  <p><strong>When to use PKCE: always.</strong> Mandatory for SPAs, native mobile, desktop and IoT; an extra layer for server-side flows. OAuth 2.1 requires it for every authorization-code flow.</p>
+</div>
+
+<section class="fade-in">
+  <div class="pitfall-grid">
+    <div class="pitfall tip"><h4>Register the right app type</h4><p>Choose SPA / native / mobile at the IdP. It enables PKCE and stops expecting a client secret or certificate.</p></div>
+    <div class="pitfall tip"><h4>Always use S256</h4><p><code>plain</code> sends the verifier itself as the challenge — it only helps if the front channel is private. Reject <code>plain</code> at your IdP.</p></div>
+    <div class="pitfall tip"><h4>Generate with a CSPRNG</h4><p>Use <code>crypto.getRandomValues</code> / <code>SecureRandom</code>, never <code>Math.random()</code>. New verifier per request, never reused.</p></div>
+    <div class="pitfall"><h4>PKCE does not replace state or nonce</h4><p>Keep <code>state</code> for CSRF and <code>nonce</code> for ID-token replay. PKCE protects the code exchange only.</p></div>
+    <div class="pitfall"><h4>PKCE does not protect the token after issue</h4><p>XSS can still read tokens in <code>localStorage</code>. Prefer a BFF (cookie session), short expiry, refresh-token rotation, or sender-constrained tokens (DPoP).</p></div>
+    <div class="pitfall"><h4>Lock down redirect URIs</h4><p>Exact-match registration. On mobile prefer claimed HTTPS links (App Links / Universal Links) over custom schemes, and use the system browser — not an embedded WebView.</p></div>
+  </div>
+
+  <h3>The Maturity Ladder</h3>
+  <div class="ladder">
+    <div class="rung"><div class="lvl">Beginner</div><h4>Know the why</h4><p>Public clients can't keep secrets. PKCE = hash first, reveal later.</p></div>
+    <div class="rung"><div class="lvl">Mid</div><h4>Implement it</h4><p>Generate verifier, S256 challenge, state; swap <code>client_secret</code> for <code>code_verifier</code>.</p></div>
+    <div class="rung"><div class="lvl">Senior</div><h4>Close the gaps</h4><p>Enforce S256 at the IdP, exact redirect URIs, token storage strategy, refresh rotation.</p></div>
+    <div class="rung"><div class="lvl">Staff</div><h4>Set the standard</h4><p>Mandate code + PKCE org-wide, ban implicit, choose SPA-direct vs BFF, and plan for OAuth 2.1 / DPoP.</p></div>
+  </div>
+
+  <div class="big-quote"><span>The one-liner:</span> a client secret proves <em>who the app is</em> and has to be stored; a PKCE verifier proves <em>this request is the same one</em> and never has to be.</div>
+
+  <div class="usecase"><div class="uc-label">Conclusion</div>
+    <div class="uc-title">PKCE grew from a mobile patch into the default for modern authentication.</div>
+    <p>Necessary for every public client, valuable for every other — so use Authorization Code + PKCE everywhere.</p></div>
+</section>
+
+<footer>
+  <p>OAuth 2.0 with PKCE — a visual, system-design educational guide based on Dipak Kr Das's article. Snippets are illustrative, not production code.<br>
+  Related: <a href="security-identity-flows.html">Security &amp; Identity Flows</a> · <a href="microservices-patterns.html">Microservices Patterns</a></p>
+</footer>
+
+<script>
+const progressBar = document.getElementById('progressBar');
+window.addEventListener('scroll', () => { const h = document.documentElement; progressBar.style.width = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100 + '%'; });
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); }), { threshold: 0.08 });
+document.querySelectorAll('.fade-in').forEach(el => io.observe(el));
+const navLinks = document.querySelectorAll('nav .nav-links a'), dividers = document.querySelectorAll('.section-divider');
+window.addEventListener('scroll', () => { const y = window.scrollY + 120; let idx = 0; dividers.forEach((d, i) => { if (d.offsetTop <= y) idx = i; }); navLinks.forEach((a, i) => a.classList.toggle('active', i === idx)); });
+
+const $ = id => document.getElementById(id);
+const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const sha = async s => b64u(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
+let verifier = '', challenge = '';
+$('gen').onclick = async () => {
+  verifier = b64u(crypto.getRandomValues(new Uint8Array(32)));
+  challenge = await sha(verifier);
+  $('v').textContent = verifier; $('c').textContent = challenge; $('res').textContent = '';
+};
+$('useReal').onclick = () => { $('guess').value = verifier; };
+$('useFake').onclick = () => { $('guess').value = b64u(crypto.getRandomValues(new Uint8Array(32))); };
+$('chk').onclick = async () => {
+  const r = $('res');
+  if (!challenge) { r.style.color = '#d97706'; r.textContent = 'Generate a verifier first.'; return; }
+  const ok = (await sha($('guess').value.trim())) === challenge;
+  r.style.color = ok ? '#16a34a' : '#e11d48';
+  r.textContent = ok ? '✅ SHA256(verifier) matches the stored challenge → tokens issued.' : '❌ 400 invalid_grant — verifier does not match. Stolen code is useless.';
+};
+</script>
+</body>
+</html>
