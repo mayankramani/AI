@@ -837,6 +837,8 @@ footer ul.refs a:hover { color: var(--amber); }
     <span>Agentic RAG — Visual Deep Dive</span>
   </div>
   <ul class="nav-links">
+    <li><a href="../../index.html">← AI Hub</a></li>
+    <li class="guide-menu"><button type="button" aria-expanded="false">All AI Guides ▾</button><div class="guide-dropdown"><a href="rag-zero-to-hero.html">RAG</a><a href="knowledge-graph.html">Knowledge Graphs</a><a href="AgenticAI.html">Agentic AI</a><a href="agentic-rag-zero-to-hero.html">Agentic RAG</a><a href="MCP-zero-to-hero.html">MCP</a><a href="context-engineering-zero-to-hero.html">Context Engineering</a><a href="harness-engineering-zero-to-hero.html">Harness Engineering</a><a href="ai-native-sdlc-zero-to-hero.html">AI-Native SDLC</a></div></li>
     <li><a href="#what">What</a></li>
     <li><a href="#patterns">Patterns</a></li>
     <li><a href="#workflows">Workflows</a></li>
@@ -2855,6 +2857,42 @@ patTabs.forEach((tab, i) => {
     patTabsArr[next].click();
   });
 });
+</script>
+<script>
+document.querySelectorAll('.guide-menu > button').forEach(button => {
+  const menu = button.parentElement;
+  button.addEventListener('click', () => {
+    const open = menu.classList.toggle('open');
+    button.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+});
+document.addEventListener('click', event => {
+  if (!event.target.closest('.guide-menu')) {
+    document.querySelectorAll('.guide-menu.open').forEach(menu => {
+      menu.classList.remove('open');
+      menu.querySelector('button').setAttribute('aria-expanded', 'false');
+    });
+  }
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') {
+    document.querySelectorAll('.guide-menu.open').forEach(menu => {
+      menu.classList.remove('open');
+      menu.querySelector('button').setAttribute('aria-expanded', 'false');
+      menu.querySelector('button').focus();
+    });
+  }
+});
+const updateInternalNav = () => {
+  const dividers = [...document.querySelectorAll('.section-divider')];
+  const links = [...document.querySelectorAll('nav .nav-links a[href^="#"]')];
+  const y = window.scrollY + 140;
+  let activeId = '';
+  dividers.forEach(divider => { if (divider.offsetTop <= y) activeId = divider.id; });
+  links.forEach(link => link.classList.toggle('active', link.getAttribute('href') === '#' + activeId));
+};
+window.addEventListener('scroll', updateInternalNav, { passive: true });
+updateInternalNav();
 </script>
 </body>
 </html>

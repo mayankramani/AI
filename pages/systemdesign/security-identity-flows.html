@@ -56,7 +56,7 @@
   <div class="cta-row">
     <a class="cta primary" href="#flow">▶ Draw the login flow</a>
     <a class="cta ghost" href="#identity">Tokens &amp; JWT validation</a>
-    <a class="cta ghost" href="#drills">6 interview drills</a>
+    <a class="cta ghost" href="#drills">5 interview drills</a>
   </div>
   <div class="session-info">
     <div class="session-stat"><div class="number">4</div><div class="label">OAuth roles</div></div>
@@ -190,7 +190,7 @@
 <div class="section-divider fade-in" id="drills">
   <span class="level-pill lvl-expert">Practise</span>
   <div class="section-number">05</div>
-  <h2>6 Interview Drills</h2>
+  <h2>5 Interview Drills</h2>
   <p>Answer with the flow, the boundary, and the failure mode, not with a product name.</p>
 </div>
 <section class="fade-in">
@@ -205,7 +205,7 @@
   <a href="https://openid.net/specs/openid-connect-core-1_0.html">OIDC Core 1.0</a> ·
   <a href="https://datatracker.ietf.org/doc/html/rfc9700">OAuth 2.0 Security BCP (RFC 9700)</a> ·
   <a href="https://owasp.org/API-Security/">OWASP API Security Top 10</a><br>
-  Related: <a href="global-cms-website-design.html">Global CMS Website Design</a> · <a href="react-architecture-performance.html">React Architecture &amp; Performance</a></p>
+  Related: <a href="oauth-pkce-zero-to-hero.html">OAuth 2.0 with PKCE</a> · <a href="react-architecture-performance.html">React Architecture &amp; Performance</a></p>
 </footer>
 
 <script>
@@ -307,7 +307,7 @@ const order = await db.one(
 const SEC = [
  {k:`💉 XSS (cross-site scripting)`,
   a:`Attacker-controlled script runs in your origin. It can read the DOM, make requests as the user, and steal any token JavaScript can see.`,
-  d:`Rely on the framework's auto-escaping. Avoid <code>dangerouslySetInnerHTML</code>, or sanitise CMS rich text with DOMPurify. Validate URL schemes (block <code>javascript:</code>). Use a nonce-based CSP, Trusted Types and HttpOnly cookies.`,
+  d:`Rely on the framework's auto-escaping. Avoid <code>dangerouslySetInnerHTML</code>, or sanitise rich text with DOMPurify. Validate URL schemes (block <code>javascript:</code>). Use a nonce-based CSP, Trusted Types and HttpOnly cookies.`,
   v:`CSP violation reports, SAST rules for dangerous sinks, DAST scans.`},
  {k:`🎯 CSRF (cross-site request forgery)`,
   a:`A page on another site makes the browser send a state-changing request to your site. The browser attaches your cookie automatically.`,
@@ -373,11 +373,6 @@ const DRILLS = [
   'Put the ownership filter in the data access: <code>WHERE id = $1 AND customer_id = $2</code>. This includes exports, file downloads, search results and nested GraphQL resolvers.',
   'Deny by default, and return <code>404</code> so you don\'t reveal that the object exists. Keep rules in one shared policy library or engine.',
   'Run per-endpoint authorization checks with a second user\'s credentials. Keep audit logs and alert on scanning of sequential IDs. Unguessable IDs are an extra layer only.']],
- ['How would you secure CMS preview links?',[
-  'Default: preview needs <b>editor SSO</b>. A secret in the URL is not enough on its own.',
-  'Shareable links must be <b>signed</b> (HMAC or JWT with a server-side key), <b>short-lived</b> (minutes to an hour), <b>scoped</b> to one document and version, and revocable.',
-  'The preview route swaps the token for an HttpOnly draft-mode cookie and <b>redirects immediately</b>, so the token is removed from the URL, browser history, Referer headers and logs. Also set <code>Referrer-Policy: no-referrer</code>.',
-  'Respond with <code>Cache-Control: private, no-store</code> and <code>X-Robots-Tag: noindex</code>. Keep the CMS preview API token server-side only, and log every preview access.']],
  ['What happens when signing keys rotate?',[
   '<b>Planned rotation:</b> the IdP pre-publishes the new key in the JWKS, then starts signing with it. Tokens signed with the old key still validate until the old key is removed, after the longest token lifetime has passed.',
   '<b>At the API:</b> a token with a new <code>kid</code> misses the cache. The API refetches the JWKS once (rate-limited, with a cooldown), then validates. No user sees anything.',

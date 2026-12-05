@@ -54,7 +54,7 @@
   hydration, SEO, Core Web Vitals, and a profile → fix → measure exercise.</p>
   <div class="cta-row">
     <a class="cta primary" href="#pipeline">▶ Start with the pipeline</a>
-    <a class="cta ghost" href="#drills">7 interview drills</a>
+    <a class="cta ghost" href="#drills">5 interview drills</a>
     <a class="cta ghost" href="#lab">Profile lab</a>
     <a class="cta ghost" href="micro-frontends-zero-to-hero.html">↗ Micro-Frontends</a>
   </div>
@@ -169,7 +169,7 @@
 <div class="section-divider fade-in" id="drills">
   <span class="level-pill lvl-expert">Practise</span>
   <div class="section-number">04</div>
-  <h2>7 Interview Drills</h2>
+  <h2>5 Interview Drills</h2>
   <p>Strong answers begin with "what's the metric?" or "what's the cause?", not with the name of a hook.</p>
 </div>
 <section class="fade-in"><div id="drill-list"></div></section>
@@ -219,7 +219,7 @@
   <a href="https://react.dev/learn/lifecycle-of-reactive-effects">Lifecycle of Reactive Effects</a> ·
   <a href="https://react.dev/learn/you-might-not-need-an-effect">You Might Not Need an Effect</a> ·
   <a href="https://web.dev/articles/vitals">Web Vitals</a><br>
-  Related: <a href="micro-frontends-zero-to-hero.html">Micro-Frontends</a> · <a href="global-cms-website-design.html">Global CMS Website Design</a></p>
+  Related: <a href="micro-frontends-zero-to-hero.html">Micro-Frontends</a> · <a href="micro-frontend-communication.html">Cross-MFE Communication</a></p>
 </footer>
 
 <script>
@@ -353,16 +353,6 @@ const DRILLS = [
   '<b>Unnecessary:</b> cheap calculations, primitive props, or components that render cheaply. Memoisation has its own cost and makes code harder to read.',
   '<b>Breaks:</b> if any single prop is a new object or inline callback, <code>memo</code> does nothing.',
   'Prefer structural fixes first. The React Compiler can auto-memoise. Always measure before and after.']],
- ['Would you use micro-frontends for this platform? Why?',[
-  'Not by default. A public CMS site with a handful of teams fits a modular monorepo with route-level ownership.',
-  'Consider them when <b>release coordination across many teams</b> is the measured bottleneck, or to strangle a legacy app route by route.',
-  'If you do adopt them, split by route at the edge or compose on the server (for SEO), and share React as a singleton.',
-  'Name the cost: extra JS and LCP, UX drift, and operational overhead. Then say what metric would change your mind.']],
- ['How would you preserve CMS preview while using a decoupled frontend?',[
-  'The editor clicks Preview, the CMS calls <code>/api/preview?secret=…&amp;slug=…</code>, and that sets a signed <b>draft-mode cookie</b>.',
-  'In draft mode, the page renders on demand (bypassing SSG and the CDN) with <code>Cache-Control: private, no-store</code>, and fetches <b>draft</b> content using a server-only preview token.',
-  'Published and preview pages use the <b>same components</b>, so the preview matches what will go live. Live visual editing can use the CMS SDK or postMessage with content source maps.',
-  'Protect preview with auth plus <code>noindex</code>, and provide an exit route that clears the cookie.']],
  ['How do you keep shared UI components compatible across teams?',[
   'The <b>public API is the TypeScript types</b>. Prefer additive changes: new optional props and compound components. Never expose internal DOM structure or class names.',
   'Use semver with changesets. Deprecate first: show a dev-only warning, provide a codemod, and allow a migration window before removal.',

@@ -8,7 +8,7 @@ A unified, two-track learning hub covering **Distributed System Design** and **A
 
 | Track | Guides | Core Domains | Start Here |
 | :--- | :---: | :--- | :--- |
-| **Track A · System Design & Architecture** | **10** | Streaming (Kafka/RabbitMQ/SQS), Microservices, OpenSearch,, Micro-Frontends, React Performance, Security & OAuth PKCE | [**Microservices Design Patterns**](microservices-patterns.md) · [**Kafka — Zero to Hero**](kafka-zero-to-hero.md) |
+| **Track A · System Design & Architecture** | **10** | Streaming (Kafka/RabbitMQ/SQS), E-Commerce Architecture, Microservices, OpenSearch, Micro-Frontends, React Performance, Security & OAuth PKCE | [**Microservices Design Patterns**](microservices-patterns.md) · [**Kafka — Zero to Hero**](kafka-zero-to-hero.md) |
 | **Track B · Applied AI Engineering** | **8** | RAG, Knowledge Graphs, Agentic AI, Agentic RAG, MCP & WebMCP, Context Engineering, Harness Engineering, AI-Native SDLC | [**RAG — Zero to Hero**](rag-zero-to-hero.md) · [**MCP — Zero to Hero**](MCP-zero-to-hero.md) |
 
 ---
@@ -21,12 +21,12 @@ A unified, two-track learning hub covering **Distributed System Design** and **A
 | **2** | [**Kafka vs. RabbitMQ vs. SQS**](kafka-vs-rabbitmq-vs-sqs.md) | Messaging trade-offs across three models: distributed log (Kafka), routed broker (RabbitMQ), and managed queue (Amazon SQS), plus a decision tree and combined backbone-to-queue architecture. |
 | **3** | [**Microservices Design Patterns**](microservices-patterns.md) | 19 essential patterns across 5 categories: API Gateway, BFF, Service Discovery, Circuit Breaker, Bulkhead, Retry, Saga, Event Sourcing, CQRS, Database per Service, Sharding, Polyglot Persistence, Sidecar, Smart Endpoints/Dumb Pipes, Async Messaging, CDC, Strangler Fig, Shadow Deployment, and Stateless Services. |
 | **4** | [**OpenSearch — Zero to Hero**](opensearch-zero-to-hero.md) | Distributed Lucene search & analytics engine: indexes, shards (10–50 GB), replicas, 4 node roles, inverted index vs. SQL, k-NN vector & hybrid search, near real-time translog/refresh/flush, JVM heap vs. OS cache, RAM-resident indexing vs. Redis, and AWS Graviton. |
-
-| **5** | [**Micro-Frontends — Zero to Hero**](micro-frontends-zero-to-hero.md) | Vertical domain slicing for UIs: 6 composition patterns (Monorepo, iFrames, Web Components, Module Federation, Client & Server Composition), Build-time vs. Run-time trade-offs, Module Federation step-by-step, strangler migration, and maturity ladder. |
-| **6** | [**Cross Micro-Frontend Communication**](micro-frontend-communication.md) | 5 techniques for isolated MFEs to share state (Catalog → Cart): Props, Platform Storage (`localStorage`/`AsyncStorage`), Browser Custom Events, Custom Message Bus, and `postMessage` in iFrames. |
-| **7** | [**React — Architecture, Browser & Performance**](react-architecture-performance.md) | Browser-up mental models: Render vs. Commit vs. Paint vs. Effects, 10 core concepts, 6-rung state placement ladder, Core Web Vitals (LCP/INP/CLS), SSR/hydration/SEO/i18n/a11y, 7 interview drills, and a profile-fix-measure lab. |
-| **8** | [**Security — Draw the Flows, Defend the Boundaries**](security-identity-flows.md) | AuthN vs. AuthZ, 12-step Browser→BFF→IdP→API sequence, 12 identity concepts (OIDC, JWT validation, JWKS rotation, SAML, BFF sessions), 10 AppSec threats (XSS, CSRF, CORS, SQLi, SSRF, BOLA), 6 trust boundaries + STRIDE, and 6 interview drills. |
-| **9** | [**OAuth 2.0 with PKCE**](oauth-pkce-zero-to-hero.md) | RFC 7636 deep dive: confidential vs. public clients, why Implicit failed, authorization-code interception, 7-step PKCE (`code_verifier` + `S256` `code_challenge`) sequence, and OAuth 2.1 production practices. |
+| **5** | [**High-Throughput E-Commerce System Architecture**](e_commerce_system_architecture.md) | Distributed HLD, Redis atomic inventory reservations, TTL checkout sagas, polyglot persistence, sharding, progressive consistency, resilience, PCI-DSS controls, observability, analytics and flash-sale operations. |
+| **6** | [**Micro-Frontends — Zero to Hero**](micro-frontends-zero-to-hero.md) | Vertical domain slicing for UIs: 6 composition patterns (Monorepo, iFrames, Web Components, Module Federation, Client & Server Composition), Build-time vs. Run-time trade-offs, Module Federation step-by-step, strangler migration, and maturity ladder. |
+| **7** | [**Cross Micro-Frontend Communication**](micro-frontend-communication.md) | 5 techniques for isolated MFEs to share state (Catalog → Cart): Props, Platform Storage (`localStorage`/`AsyncStorage`), Browser Custom Events, Custom Message Bus, and `postMessage` in iFrames. |
+| **8** | [**React — Architecture, Browser & Performance**](react-architecture-performance.md) | Browser-up mental models: Render vs. Commit vs. Paint vs. Effects, 10 core concepts, 6-rung state placement ladder, Core Web Vitals (LCP/INP/CLS), SSR/hydration/SEO/i18n/a11y, 5 interview drills, and a profile-fix-measure lab. |
+| **9** | [**Security — Draw the Flows, Defend the Boundaries**](security-identity-flows.md) | AuthN vs. AuthZ, 12-step Browser→BFF→IdP→API sequence, 12 identity concepts (OIDC, JWT validation, JWKS rotation, SAML, BFF sessions), 10 AppSec threats (XSS, CSRF, CORS, SQLi, SSRF, BOLA), 6 trust boundaries + STRIDE, and 5 interview drills. |
+| **10** | [**OAuth 2.0 with PKCE**](oauth-pkce-zero-to-hero.md) | RFC 7636 deep dive: confidential vs. public clients, why Implicit failed, authorization-code interception, 7-step PKCE (`code_verifier` + `S256` `code_challenge`) sequence, and OAuth 2.1 production practices. |
 
 ### How the System Design Guides Connect
 
@@ -34,20 +34,16 @@ A unified, two-track learning hub covering **Distributed System Design** and **A
 flowchart LR
     subgraph Frontend["Frontend & Edge"]
         MFE["Micro-Frontends"] --> MFEC["Cross-MFE Comm"]        
-        MFE --> CMS
     end
 
     subgraph Security["Identity & Security"]
         PKCE["OAuth 2.0 + PKCE"] --> SEC["Security Flows & Boundaries"]
-        SEC --> CMS
     end
 
     subgraph Backend["Distributed Backend & Data"]
         MS["Microservices Patterns"] --> MSG["Kafka vs RabbitMQ vs SQS"]
         MSG --> KFK["Apache Kafka"]
-        OS["OpenSearch"] --> CMS
-        KFK --> CMS
-        MS --> CMS
+        OS["OpenSearch"]
     end
 ```
 

@@ -93,7 +93,7 @@ sequenceDiagram
 
 | Threat | Defence | Verification |
 | :--- | :--- | :--- |
-| **1. XSS** | Auto-escaping, DOMPurify for CMS rich text, block `javascript:` URLs, nonce CSP, Trusted Types, HttpOnly cookies | CSP violation reports, SAST, DAST |
+| **1. XSS** | Auto-escaping, DOMPurify for rich text, block `javascript:` URLs, nonce CSP, Trusted Types, HttpOnly cookies | CSP violation reports, SAST, DAST |
 | **2. CSRF** | `SameSite=Lax/Strict`, anti-CSRF token or custom header, `Origin`/`Sec-Fetch-Site` checks, no state changes on GET | Cross-origin form POST test |
 | **3. CORS** | Explicit origin allow-list, never `*` with credentials, reject `null`, omit CORS on same-origin BFF routes | Attacker-origin header test |
 | **4. SQL Injection** | Parameterised queries / ORM bindings, allow-list sort identifiers, least-privilege DB user | SAST taint rules, DB permission review |
@@ -125,13 +125,12 @@ flowchart LR
 | **D**enial of service | Exhausting resources | Rate limits, quotas, timeouts, caching |
 | **E**levation of privilege | Gaining unauthorised rights | Deny by default, least privilege, per-service checks |
 
-## 05. 6 Interview Drills
+## 05. 5 Interview Drills
 
 1. **Draw browser login → IdP → protected API:** Walk the 12-step BFF flow, separate front vs. back channel, and explain `state`, PKCE, `nonce`, `redirect_uri`, cookie flags, `aud`, and owner checks.
 2. **Why APIs must reject ID tokens:** `aud=client_id` (not the API), no delegated scopes, causes cross-app token confusion; require `aud=your-api` and `typ=at+jwt`.
 3. **Gateway auth vs. service authZ:** Gateway checks validity/rate limits/coarse scopes, but only the resource owner knows who owns order 123; internal traffic can bypass the gateway.
 4. **Preventing cross-customer access (BOLA):** Derive tenant/customer from the validated token, enforce `WHERE id = $1 AND customer_id = $2` across APIs/exports/search/GraphQL, return `404`.
-5. **Securing CMS preview links:** Require editor SSO by default; shareable links must be signed, short-lived, single-doc scoped; swap token for an HttpOnly draft cookie and redirect immediately (`Referrer-Policy: no-referrer`, `Cache-Control: private, no-store`, `X-Robots-Tag: noindex`).
-6. **Signing key rotation:** Pre-publish new key in JWKS → start signing → keep old key until max token expiry → remove. Rate-limit JWKS refetches on unknown `kid`; for compromised keys, remove immediately.
+5. **Signing key rotation:** Pre-publish new key in JWKS → start signing → keep old key until max token expiry → remove. Rate-limit JWKS refetches on unknown `kid`; for compromised keys, remove immediately.
 
 > **The rule:** Authenticate **once** at the edge of trust, then authorise **every request** at the resource that owns the data.

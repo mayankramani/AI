@@ -90,15 +90,13 @@ Start at rung 1 and move up only with a concrete reason. Avoid copying props int
 8. **Design Systems:** Tokens → primitives → components → patterns; semver + changesets, codemods, Storybook visual regression, CODEOWNERS.
 9. **Micro-Frontends:** Split by domain/route (not component), share React as singleton, use server composition when SEO matters.
 
-## 04. 7 Interview Drills
+## 04. 5 Interview Drills
 
 1. **Diagnose a slow product page:** Define metric from RUM/CrUX (LCP/INP/TTFB), split LCP into TTFB + load delay + load duration + render delay, repro with prod build + 4× CPU throttle + React Profiler, fix one cause, re-measure.
 2. **Why a component renders repeatedly:** Own state, parent re-render, changing context value object, subscribed store, changing `key`, or StrictMode (dev only). Fix structure (move state down, `children` pattern, split context) before `memo`.
 3. **When to avoid `useEffect`:** Derived values (compute in render), user events (event handler), resetting state (use `key`), data fetching (query library/loader), chaining state updates.
 4. **When memoization helps:** Profiler proves >~1 ms calculation, `memo` child with non-primitive props, or effect dependency. Useless on cheap work or if any single prop is an unstable object/callback.
-5. **Micro-frontends for a CMS site?** Not by default — use a modular monorepo unless multi-team release coordination is the measured bottleneck or strangling legacy routes.
-6. **Preserving CMS preview in a decoupled frontend:** `/api/preview?secret=...&slug=...` sets a signed draft-mode cookie → bypasses SSG/CDN with `Cache-Control: private, no-store` → fetches draft via server-only token using the same components → protected by auth + `noindex`.
-7. **Keeping shared UI components compatible:** TypeScript types are the public API; prefer additive optional props, semver + changesets, dev deprecation warnings + codemods, React as `peerDependency`, isolated CSS, Storybook visual diffs.
+5. **Keeping shared UI components compatible:** TypeScript types are the public API; prefer additive optional props, semver + changesets, dev deprecation warnings + codemods, React as `peerDependency`, isolated CSS, Storybook visual diffs.
 
 ## 05. Profile Lab: Find the Real Bottleneck
 

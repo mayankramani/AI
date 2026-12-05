@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>E-Commerce System Architecture — High Throughput &amp; Low Latency</title>
+<meta name="description" content="A visual beginner-to-staff guide to high-throughput, low-latency e-commerce architecture: HLD, checkout, inventory, sharding, resilience, security, observability, analytics and flash-sale operations.">
+<meta name="theme-color" content="#4f46e5">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23ffffff'/%3E%3Crect x='18' y='28' width='64' height='52' rx='8' fill='%234f46e5'/%3E%3Cpath d='M32 28a18 18 0 0 1 36 0' fill='none' stroke='%230d9488' stroke-width='8'/%3E%3Ccircle cx='50' cy='54' r='7' fill='%23ffffff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+.ecom-page .diagram-card h4{text-align:left}.ecom-page .caption{color:var(--ink-dim);font-size:.82rem;font-style:italic;margin-top:.75rem}
+.hld-controls,.flow-controls,.phase-controls{display:flex;flex-wrap:wrap;gap:.55rem;margin:1.2rem 0}
+.hld-node,.flow-step,.phase-btn{border:1px solid var(--border-strong);background:var(--bg-card);border-radius:10px;color:var(--ink);padding:.65rem .85rem;font-family:var(--mono);font-size:.76rem;cursor:pointer;transition:var(--transition)}
+.hld-node:hover,.hld-node.active,.flow-step:hover,.flow-step.active,.phase-btn:hover,.phase-btn.active{border-color:var(--brand);background:var(--brand-soft);color:var(--brand);transform:translateY(-2px)}
+.hld-detail,.flow-detail,.phase-detail{min-height:150px;background:var(--bg-card);border:1px solid var(--border);border-left:4px solid var(--brand);border-radius:12px;padding:1.2rem 1.35rem;box-shadow:var(--shadow-card)}
+.hld-detail h4,.flow-detail h4,.phase-detail h4{color:var(--brand);margin-bottom:.45rem}
+.hld-detail p,.flow-detail p,.phase-detail p{color:var(--ink-muted);font-size:.9rem}
+.hld-svg{overflow-x:auto}.hld-svg svg{min-width:850px}
+.hld-svg .node rect{transition:var(--transition)}.hld-svg .node:hover rect,.hld-svg .node.active rect{stroke:var(--brand);stroke-width:3;filter:drop-shadow(0 5px 8px rgba(79,70,229,.18))}
+.hld-svg .node{cursor:pointer}
+.capacity-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin:1.6rem 0}
+@media(max-width:900px){.capacity-grid{grid-template-columns:1fr 1fr}.hld-svg svg{min-width:760px}}
+@media(max-width:600px){.capacity-grid{grid-template-columns:1fr}}
+.capacity-card{background:var(--bg-card);border:1px solid var(--border);border-top:3px solid var(--brand);border-radius:12px;padding:1.15rem;box-shadow:var(--shadow-sm)}
+.capacity-card .k{font-family:var(--mono);font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-dim)}.capacity-card .v{font-family:var(--display);font-size:1.55rem;font-weight:800;color:var(--brand);margin:.25rem 0}.capacity-card p{font-size:.82rem;color:var(--ink-muted)}
+.math{font-family:var(--mono);background:var(--brand-soft);color:var(--brand);border-radius:8px;padding:.75rem 1rem;margin:.7rem 0;overflow-x:auto}
+.qa-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;margin:1.5rem 0}.qa-grid details{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:1rem 1.1rem}.qa-grid summary{cursor:pointer;font-family:var(--display);font-weight:700;color:var(--ink)}.qa-grid details p{padding-top:.75rem;color:var(--ink-muted);font-size:.9rem}
+@media(max-width:800px){.qa-grid{grid-template-columns:1fr}}
+.timeline{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin:1.5rem 0}.timeline article{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:1.2rem}.timeline article:first-child{border-top:3px solid var(--amber)}.timeline article:nth-child(2){border-top:3px solid var(--brand)}.timeline article:nth-child(3){border-top:3px solid var(--green)}.timeline .time{font-family:var(--mono);font-size:.7rem;color:var(--ink-dim)}.timeline h4{margin:.25rem 0}.timeline p{font-size:.88rem;color:var(--ink-muted)}
+@media(max-width:900px){.timeline{grid-template-columns:1fr}}
+.metric-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.9rem;margin:1.5rem 0}.metric-grid article{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:1rem}.metric-grid .metric-name{font-family:var(--display);font-weight:700}.metric-grid .metric-value{color:var(--brand);font-family:var(--mono);font-size:.85rem;margin:.35rem 0}.metric-grid p{font-size:.78rem;color:var(--ink-muted)}
+@media(max-width:900px){.metric-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.metric-grid{grid-template-columns:1fr}}
+.slo-note{background:var(--rose-soft);border:1px solid rgba(225,29,72,.22);border-left:4px solid var(--rose);border-radius:12px;padding:1rem 1.2rem;margin:1.3rem 0;color:var(--ink-muted)}
+</style>
+</head>
+<body class="ecom-page">
+<nav aria-label="Article navigation">
+  <div class="brand">
+    <svg viewBox="0 0 100 100" fill="none" aria-hidden="true"><rect x="18" y="28" width="64" height="52" rx="8" fill="#4f46e5"/><path d="M32 28a18 18 0 0 1 36 0" stroke="#0d9488" stroke-width="8" fill="none"/><circle cx="50" cy="54" r="7" fill="white"/></svg>
+    <span>E-Commerce Architecture — Zero to Hero</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="../../index.html">← Learning Hub</a></li>
+    <li><a href="#hld">HLD</a></li><li><a href="#components">Components</a></li><li><a href="#persistence">Persistence</a></li>
+    <li><a href="#checkout">Checkout</a></li><li><a href="#capacity">Capacity</a></li><li><a href="#sharding">Sharding</a></li>
+    <li><a href="#resilience">Resilience</a></li><li><a href="#load-balancing">Load Balancing</a></li><li><a href="#tradeoffs">Trade-offs</a></li><li><a href="#slo">SLOs</a></li>
+    <li><a href="#security">Security</a></li><li><a href="#analytics">Analytics</a></li><li><a href="#flash-sale">Flash Sale</a></li>
+  </ul>
+</nav>
+<div class="progress-bar" id="progressBar"></div>
+
+<header class="hero">
+  <div class="eyebrow">E-Commerce · Distributed Systems · Staff Architecture</div>
+  <h1>High-Throughput E-Commerce<span class="h1-sub">Low-latency architecture for browse, cart, checkout and flash sales</span></h1>
+  <p class="subtitle">A system must handle massive reads and sudden write spikes without overselling inventory or losing revenue. This guide turns the architecture into a simple Q&amp;A journey: <strong>what each layer does, why it is used, what breaks, and what trade-off we accept.</strong></p>
+  <div class="cta-row">
+    <a class="cta primary" href="#hld">▶ Start with the HLD</a>
+    <a class="cta ghost" href="#checkout">Explore checkout flow</a>
+    <a class="cta ghost" href="index.html">↗ System Design Hub</a>
+  </div>
+  <div class="session-info">
+    <div class="session-stat"><div class="number">50M</div><div class="label">Daily Active Users</div></div>
+    <div class="session-stat"><div class="number">115K</div><div class="label">Peak Read QPS</div></div>
+    <div class="session-stat"><div class="number">1.2K</div><div class="label">Flash-Sale TPS</div></div>
+    <div class="session-stat"><div class="number">0</div><div class="label">Allowed Oversells</div></div>
+  </div>
+</header>
+
+<main><div class="section-divider fade-in" id="hld">
+  <span class="level-pill lvl-beginner">Beginner</span><div class="section-number">01</div>
+  <h2>High-Level Architecture</h2>
+  <p>Separate global delivery, request ingress, domain services, caching, event streaming, storage and third-party systems. Each layer has a single traffic role.</p>
+</div>
+<section class="fade-in">
+  <div class="diagram-card">
+    <h4>Interactive request and event flow</h4>
+    <div class="hld-controls" id="hldControls">
+      <button class="hld-node" data-hld="client">Client</button><button class="hld-node" data-hld="edge">Edge &amp; Ingress</button>
+      <button class="hld-node" data-hld="services">Core Services</button><button class="hld-node" data-hld="cache">Redis</button>
+      <button class="hld-node" data-hld="kafka">Kafka</button><button class="hld-node" data-hld="data">Polyglot Data</button>
+      <button class="hld-node" data-hld="external">Payments &amp; Comms</button>
+    </div>
+    <div class="hld-svg">
+      <svg viewBox="0 0 1120 700" role="img" aria-label="E-commerce high-level architecture matching the source diagram">
+        <!-- Clients -->
+        <g class="node" data-node="client">
+          <rect x="20" y="90" width="140" height="62" rx="10" fill="#e1f5fe" stroke="#0284c7"/><text x="90" y="116" text-anchor="middle" class="svg-text">Web App</text><text x="90" y="137" text-anchor="middle" class="svg-text-sm">SPA / SSR</text>
+          <rect x="20" y="175" width="140" height="62" rx="10" fill="#e1f5fe" stroke="#0284c7"/><text x="90" y="201" text-anchor="middle" class="svg-text">Mobile Apps</text><text x="90" y="222" text-anchor="middle" class="svg-text-sm">iOS / Android</text>
+        </g>
+
+        <!-- Edge -->
+        <g class="node" data-node="edge">
+          <rect x="220" y="35" width="150" height="48" rx="9" fill="#fff7ed" stroke="#d97706"/><text x="295" y="64" text-anchor="middle" class="svg-text">Geo-DNS</text>
+          <rect x="220" y="98" width="150" height="48" rx="9" fill="#fff7ed" stroke="#d97706"/><text x="295" y="127" text-anchor="middle" class="svg-text">CDN</text>
+          <rect x="220" y="161" width="150" height="48" rx="9" fill="#fff7ed" stroke="#d97706"/><text x="295" y="190" text-anchor="middle" class="svg-text">WAF &amp; DDoS</text>
+          <rect x="220" y="224" width="150" height="48" rx="9" fill="#fff7ed" stroke="#d97706"/><text x="295" y="253" text-anchor="middle" class="svg-text">Global LB (L7)</text>
+          <rect x="220" y="287" width="150" height="58" rx="9" fill="#fff7ed" stroke="#d97706"/><text x="295" y="311" text-anchor="middle" class="svg-text">API Gateway</text><text x="295" y="332" text-anchor="middle" class="svg-text-sm">Auth · Limits · Route</text>
+        </g>
+
+        <!-- Services -->
+        <g class="node" data-node="services">
+          <rect x="440" y="35" width="210" height="310" rx="14" fill="#f0fdf4" stroke="#16a34a"/>
+          <text x="545" y="63" text-anchor="middle" class="svg-text" style="fill:#15803d">Core Microservices</text>
+          <rect x="460" y="82" width="170" height="32" rx="7" fill="#dcfce7" stroke="#16a34a"/><text x="545" y="103" text-anchor="middle" class="svg-text-sm">User &amp; Auth</text>
+          <rect x="460" y="122" width="170" height="32" rx="7" fill="#dcfce7" stroke="#16a34a"/><text x="545" y="143" text-anchor="middle" class="svg-text-sm">Product Catalog</text>
+          <rect x="460" y="162" width="170" height="32" rx="7" fill="#dcfce7" stroke="#16a34a"/><text x="545" y="183" text-anchor="middle" class="svg-text-sm">Search &amp; Recommendations</text>
+          <rect x="460" y="202" width="170" height="32" rx="7" fill="#dcfce7" stroke="#16a34a"/><text x="545" y="223" text-anchor="middle" class="svg-text-sm">Shopping Cart</text>
+          <rect x="460" y="242" width="170" height="32" rx="7" fill="#dcfce7" stroke="#16a34a"/><text x="545" y="263" text-anchor="middle" class="svg-text-sm">Inventory</text>
+          <rect x="460" y="282" width="170" height="48" rx="7" fill="#dcfce7" stroke="#16a34a"/><text x="545" y="301" text-anchor="middle" class="svg-text-sm">Order · Checkout</text><text x="545" y="319" text-anchor="middle" class="svg-text-sm">Payment · Notification</text>
+        </g>
+
+        <!-- Redis -->
+        <g class="node" data-node="cache">
+          <rect x="440" y="375" width="210" height="94" rx="12" fill="#fff1f3" stroke="#e11d48"/>
+          <text x="545" y="402" text-anchor="middle" class="svg-text" style="fill:#be123c">Distributed Redis</text>
+          <text x="545" y="425" text-anchor="middle" class="svg-text-sm">Catalog · Session · Cart</text>
+          <text x="545" y="447" text-anchor="middle" class="svg-text-sm">Atomic inventory Lua</text>
+        </g>
+
+        <!-- Kafka -->
+        <g class="node" data-node="kafka">
+          <rect x="710" y="70" width="150" height="92" rx="12" fill="#ede9fe" stroke="#7c3aed"/>
+          <text x="785" y="98" text-anchor="middle" class="svg-text" style="fill:#6d28d9">Apache Kafka</text>
+          <text x="785" y="122" text-anchor="middle" class="svg-text-sm">Order · Payment</text>
+          <text x="785" y="142" text-anchor="middle" class="svg-text-sm">Inventory Events</text>
+        </g>
+
+        <!-- Data -->
+        <g class="node" data-node="data">
+          <rect x="710" y="195" width="150" height="274" rx="12" fill="#eff6ff" stroke="#0284c7"/>
+          <text x="785" y="223" text-anchor="middle" class="svg-text" style="fill:#0369a1">Polyglot Data</text>
+          <rect x="730" y="244" width="110" height="32" rx="7" fill="#eef2ff" stroke="#4f46e5"/><text x="785" y="265" text-anchor="middle" class="svg-text-sm">PostgreSQL</text>
+          <rect x="730" y="284" width="110" height="32" rx="7" fill="#eef2ff" stroke="#4f46e5"/><text x="785" y="305" text-anchor="middle" class="svg-text-sm">Dynamo / Mongo</text>
+          <rect x="730" y="324" width="110" height="32" rx="7" fill="#eef2ff" stroke="#4f46e5"/><text x="785" y="345" text-anchor="middle" class="svg-text-sm">OpenSearch</text>
+          <rect x="730" y="364" width="110" height="32" rx="7" fill="#eef2ff" stroke="#4f46e5"/><text x="785" y="385" text-anchor="middle" class="svg-text-sm">S3 Media</text>
+          <rect x="730" y="404" width="110" height="32" rx="7" fill="#eef2ff" stroke="#4f46e5"/><text x="785" y="425" text-anchor="middle" class="svg-text-sm">Ledger / Spanner</text>
+        </g>
+
+        <!-- External -->
+        <g class="node" data-node="external">
+          <rect x="920" y="105" width="180" height="58" rx="10" fill="#f8fafc" stroke="#475569" stroke-dasharray="5 4"/><text x="1010" y="130" text-anchor="middle" class="svg-text">Payment Gateways</text><text x="1010" y="150" text-anchor="middle" class="svg-text-sm">Stripe / Adyen</text>
+          <rect x="920" y="185" width="180" height="58" rx="10" fill="#f8fafc" stroke="#475569" stroke-dasharray="5 4"/><text x="1010" y="210" text-anchor="middle" class="svg-text">Email / SMS / Push</text><text x="1010" y="230" text-anchor="middle" class="svg-text-sm">SES / Twilio / FCM</text>
+        </g>
+
+        <!-- Connections -->
+        <path d="M160 121 C190 121 190 59 220 59" class="svg-edge-active"/>
+        <path d="M160 206 C190 206 190 316 220 316" class="svg-edge-active"/>
+        <path d="M295 83 V98 M295 146 V161 M295 209 V224 M295 272 V287" class="svg-edge"/>
+        <path d="M370 316 C400 316 410 316 440 316" class="svg-edge-active"/>
+        <path d="M545 345 V375" class="svg-edge-teal"/>
+        <path d="M650 100 C680 100 690 100 710 100" class="svg-edge"/>
+        <path d="M650 260 C680 260 690 260 710 260" class="svg-edge"/>
+        <path d="M650 422 C680 422 690 422 710 422" class="svg-edge"/>
+        <path d="M860 116 C890 116 890 134 920 134" class="svg-edge-active"/>
+        <path d="M860 140 C890 140 890 214 920 214" class="svg-edge"/>
+        <path d="M785 162 C785 180 785 185 785 195" class="svg-edge-teal"/>
+
+        <!-- Summary legend -->
+        <rect x="20" y="520" width="1080" height="150" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
+        <text x="40" y="552" class="svg-text" style="fill:#475569">Synchronous request path</text>
+        <text x="40" y="578" class="svg-text-sm">Web / Mobile → Geo-DNS → CDN → WAF → Global LB → API Gateway → Services</text>
+        <text x="40" y="610" class="svg-text" style="fill:#475569">Cache and storage</text>
+        <text x="40" y="636" class="svg-text-sm">Redis serves hot catalog/cart/inventory state; PostgreSQL, MongoDB, OpenSearch and S3 hold domain data.</text>
+        <text x="575" y="552" class="svg-text" style="fill:#475569">Asynchronous event path</text>
+        <text x="575" y="578" class="svg-text-sm">Catalog CDC + Order / Payment / Inventory → Kafka → Search / Notifications / Reconciliation.</text>
+        <text x="575" y="610" class="svg-text" style="fill:#475569">Third-party integrations</text>
+        <text x="575" y="636" class="svg-text-sm">Payment gateways and communication providers are isolated outside the core service mesh.</text>
+      </svg>
+    </div>
+    <div class="hld-detail" id="hldDetail" aria-live="polite">
+      <h4>How to read the architecture</h4><p>Select a layer. The request path moves client → edge → domain service. Cache accelerates hot reads and Redis Lua protects inventory writes. Kafka decouples downstream work and data stores preserve domain-specific consistency.</p>
+    </div>
+  </div>
+
+</section>
+
+<div class="section-divider fade-in" id="components">
+  <span class="level-pill lvl-beginner">Beginner</span><div class="section-number">02</div>
+  <h2>Component Breakdown &amp; Design Decisions</h2>
+  <p>Every component exists to reduce latency, isolate failure or scale a different access pattern.</p>
+</div>
+<section class="fade-in">
+  <div class="cmp-table-wrap"><table class="cmp-table"><thead><tr><th>Layer</th><th>Component</th><th>Primary Responsibility</th><th>Scalability &amp; Low-Latency Strategy</th></tr></thead><tbody>
+    <tr><td>Edge</td><td><strong>CDN &amp; WAF</strong></td><td>Serve product images, JS/CSS, and block malicious traffic.</td><td>Cache static and semi-static catalog pages at edge points of presence, targeting under 50 ms.</td></tr>
+    <tr><td>Ingress</td><td><strong>API Gateway</strong></td><td>Request routing, JWT validation and rate limiting.</td><td>Token-bucket limiting protects downstream services during flash sales.</td></tr>
+    <tr><td>Catalog &amp; Search</td><td><strong>Catalog &amp; Search Services</strong></td><td>Product browsing, filtering and full-text search.</td><td>Read-heavy 99:1 workloads use Redis hot-item caching and search indexes synced through CDC.</td></tr>
+    <tr><td>Cart</td><td><strong>Shopping Cart Service</strong></td><td>High-frequency add/remove/update operations.</td><td>Redis Cluster with AOF/RDB persistence; sub-millisecond state and TTL-based guest-cart expiry.</td></tr>
+    <tr><td>Inventory</td><td><strong>Inventory Service</strong></td><td>Real-time stock tracking and reservation.</td><td>Redis Lua scripts perform atomic reservation and asynchronously synchronize with sharded PostgreSQL.</td></tr>
+    <tr><td>Checkout</td><td><strong>Order &amp; Payment Services</strong></td><td>Create checkout, charge payment and orchestrate commit or compensation.</td><td>Saga through Kafka and idempotency keys prevent duplicate charges.</td></tr>
+    <tr><td>Messaging</td><td><strong>Apache Kafka</strong></td><td>Decouple synchronous checkout from async workflows.</td><td>Absorb spikes and reliably deliver notification, analytics and reconciliation events.</td></tr>
+  </tbody></table></div>
+</section>
+
+<div class="section-divider fade-in" id="persistence">
+  <span class="level-pill lvl-inter">Intermediate</span><div class="section-number">03</div>
+  <h2>Polyglot Persistence &amp; Progressive Consistency</h2>
+  <p>Use the database that matches the access pattern, not one cross-domain database for every workload.</p>
+</div>
+<section class="fade-in">
+  <div class="cmp-table-wrap"><table class="cmp-table"><thead><tr><th>Domain</th><th>Primary Database</th><th>Acceleration</th><th>Consistency</th><th>Why</th></tr></thead><tbody>
+    <tr><td>Product Catalog</td><td>MongoDB / DynamoDB</td><td>Redis + CDN</td><td>Eventual</td><td>Polymorphic schemas, horizontal scale and 99:1 reads.</td></tr>
+    <tr><td>Inventory</td><td>Sharded PostgreSQL</td><td>Redis Lua</td><td>Strong / ACID</td><td>Rows and atomic reserve logic prevent overselling.</td></tr>
+    <tr><td>Pricing</td><td>PostgreSQL</td><td>Redis short TTL</td><td>Strong write / bounded read staleness</td><td>Exact decimal math, promo rules and audit trails.</td></tr>
+    <tr><td>Search</td><td>Elasticsearch / OpenSearch</td><td>Query cache</td><td>Eventual via CDC</td><td>Inverted indexes provide full-text, typo tolerance and faceted filtering.</td></tr>
+  </tbody></table></div>
+  <div class="prim-grid">
+    <div class="prim-card c-teal"><div class="prim-icon">🔗</div><h4>Logical Foreign Keys</h4><div class="prim-sub">no cross-DB joins</div><p>Services share immutable <code>sku_id</code> values. Integrity comes from CDC and the Transactional Outbox Pattern plus soft deletes.</p></div>
+    <div class="prim-card c-sky"><div class="prim-icon">🔎</div><h4>Search Consistency</h4><div class="prim-sub">eventual</div><p>Sync state transitions only. When stock is exhausted, demote or exclude results rather than updating every decrement.</p></div>
+    <div class="prim-card c-amber"><div class="prim-icon">📄</div><h4>Product Detail</h4><div class="prim-sub">near real-time</div><p>The BFF reads static catalog details and performs a live stock check against Inventory.</p></div>
+    <div class="prim-card c-green"><div class="prim-icon">💳</div><h4>Checkout Consistency</h4><div class="prim-sub">strong</div><p>The atomic reservation is the final gate; two users cannot buy the final unit.</p></div>
+  </div>
+</section>
+
+<div class="section-divider fade-in" id="checkout">
+  <span class="level-pill lvl-advanced">Advanced</span><div class="section-number">04</div>
+  <h2>Checkout &amp; Two-Phase TTL Reservation</h2>
+  <p>Never lock inventory when a shopper adds to cart. Cart hoarding and bot attacks can deny inventory to real buyers.</p>
+</div>
+<section class="fade-in">
+  <div class="flow-controls" id="flowControls">
+    <button class="flow-step active" data-flow="cart">1 · Add to Cart</button><button class="flow-step" data-flow="reserve">2 · Reserve Stock</button>
+    <button class="flow-step" data-flow="pay">3 · Submit Payment</button><button class="flow-step" data-flow="success">4 · Commit</button>
+    <button class="flow-step" data-flow="failure">5 · Fail / Retry</button><button class="flow-step" data-flow="expire">6 · Expire</button>
+  </div>
+  <div class="flow-detail" id="flowDetail" aria-live="polite"><h4>1 · Add to Cart — no inventory lock</h4><p>Cart Service stores <code>{sku_id, qty}</code> in Redis. Available and reserved quantities remain unchanged.</p></div>
+  <div class="diagram-card">
+    <h4>Reservation sequence</h4>
+    <svg viewBox="0 0 920 300" role="img" aria-label="User, cart, order, inventory, payment and Kafka checkout sequence">
+      <rect x="20" y="20" width="130" height="45" rx="8" fill="#e1f5fe" stroke="#0284c7"/><text x="85" y="48" text-anchor="middle" class="svg-text">User</text>
+      <rect x="185" y="20" width="130" height="45" rx="8" fill="#f0fdf4" stroke="#16a34a"/><text x="250" y="48" text-anchor="middle" class="svg-text">Cart / Order</text>
+      <rect x="350" y="20" width="150" height="45" rx="8" fill="#fff1f3" stroke="#e11d48"/><text x="425" y="48" text-anchor="middle" class="svg-text">Inventory + Redis</text>
+      <rect x="535" y="20" width="130" height="45" rx="8" fill="#fff7ed" stroke="#d97706"/><text x="600" y="48" text-anchor="middle" class="svg-text">Payment</text>
+      <rect x="700" y="20" width="130" height="45" rx="8" fill="#ede9fe" stroke="#7c3aed"/><text x="765" y="48" text-anchor="middle" class="svg-text">Kafka / Queue</text>
+      <g stroke="#94a3b8" stroke-dasharray="5 5"><path d="M85 65V280"/><path d="M250 65V280"/><path d="M425 65V280"/><path d="M600 65V280"/><path d="M765 65V280"/></g>
+      <path d="M85 105 H250" class="svg-edge-active"/><text x="168" y="96" text-anchor="middle" class="svg-text-sm">Add SKU</text>
+      <path d="M250 145 H425" class="svg-edge-active"/><text x="338" y="136" text-anchor="middle" class="svg-text-sm">TTL reserve</text>
+      <path d="M250 182 H600" class="svg-edge"/><text x="425" y="173" text-anchor="middle" class="svg-text-sm">Submit payment</text>
+      <path d="M600 220 H765" class="svg-edge-teal"/><text x="682" y="211" text-anchor="middle" class="svg-text-sm">Payment result</text>
+      <path d="M765 252 H425" class="svg-edge-teal"/><text x="595" y="243" text-anchor="middle" class="svg-text-sm">Commit / release</text>
+    </svg>
+  </div>
+  <h3>Handling edge cases</h3>
+  <div class="qa-grid">
+    <details open><summary>What if payment arrives after TTL expiry?</summary><p>The Order Service checks whether stock can be re-reserved. If the item sold out, Payment triggers a compensating refund and notifies the user.</p></details>
+    <details><summary>What about duplicate clicks or network retries?</summary><p>Checkout and payment require a client-generated UUID Idempotency Key stored in Redis/PostgreSQL. Retries return the original response instead of reserving twice or charging twice.</p></details>
+  </div>
+</section>
+
+<div class="section-divider fade-in" id="capacity">
+  <span class="level-pill lvl-inter">Intermediate</span><div class="section-number">05</div>
+  <h2>Capacity Estimation</h2>
+  <p>Size the hot reads and write contention first, then provision storage and bandwidth from the 5-year horizon.</p>
+</div>
+<section class="fade-in">
+  <div class="capacity-grid">
+    <div class="capacity-card"><div class="k">DAU</div><div class="v">50M</div><p>Daily active users</p></div>
+    <div class="capacity-card"><div class="k">Read / Write</div><div class="v">100:1</div><p>Catalog is a read-heavy domain.</p></div>
+    <div class="capacity-card"><div class="k">Orders</div><div class="v">5M/day</div><p>Average 2 items per order.</p></div>
+    <div class="capacity-card"><div class="k">Active SKUs</div><div class="v">50M</div><p>Catalog and inventory scale target.</p></div>
+  </div>
+  <h3>Traffic estimation</h3>
+  <div class="cmp-table-wrap"><table class="cmp-table"><thead><tr><th>Workload</th><th>Average</th><th>Normal 5× Peak</th><th>Flash-Sale 20× Peak</th></tr></thead><tbody>
+    <tr><td>Order / Checkout Writes</td><td>58 TPS</td><td>≈300 TPS</td><td><strong>≈1,200 TPS</strong> concentrated on hot SKUs</td></tr>
+    <tr><td>Catalog &amp; Search Reads</td><td>≈5,800 QPS</td><td>≈30,000 QPS</td><td><strong>≈115,000 QPS</strong></td></tr>
+  </tbody></table></div>
+  <div class="math">5,000,000 / 86,400 ≈ 58 TPS · 58 × 20 ≈ 1,200 TPS</div>
+  <div class="math">500,000,000 reads / 86,400 ≈ 5,800 QPS · ×20 ≈ 115,000 QPS</div>
+  <h3>5-year storage</h3>
+  <div class="cmp-table-wrap"><table class="cmp-table"><thead><tr><th>Domain</th><th>Record Size</th><th>Volume</th><th>Storage</th></tr></thead><tbody>
+    <tr><td>Product Catalog</td><td>10 KB</td><td>50M SKUs</td><td><strong>500 GB</strong></td></tr>
+    <tr><td>Product Media</td><td>500 KB / 5 images</td><td>50M SKUs</td><td><strong>25 TB</strong></td></tr>
+    <tr><td>Inventory</td><td>200 bytes</td><td>50M SKUs</td><td><strong>10 GB</strong></td></tr>
+    <tr><td>Orders</td><td>2 KB</td><td>9.1B orders</td><td><strong>18.2 TB</strong></td></tr>
+  </tbody></table></div>
+  <div class="big-quote">Inventory is small at 10 GB, but write contention dominates. Orders are 18.2 TB and require sharding plus cold-storage archiving.</div>
+  <h3>Redis and bandwidth sizing</h3>
+  <div class="steps">
+    <div class="step"><div class="step-num">1</div><div><h4>Hot catalog</h4><p>The 80/20 rule keeps 20% × 500 GB = 100 GB of catalog data hot.</p></div></div>
+    <div class="step"><div class="step-num">2</div><div><h4>Inventory &amp; pricing</h4><p>Provision 10 GB for inventory and 10 GB for pricing.</p></div></div>
+    <div class="step"><div class="step-num">3</div><div><h4>Redis cluster</h4><p>Provision roughly 350–400 GB including replication and 30% overhead.</p></div></div>
+  </div>
+  <p><strong>Peak bandwidth:</strong> 2.4 Gbps for catalog API responses. Media is 120 Gbps but should be fully offloaded to CDN.</p>
+</section>
+
+<div class="section-divider fade-in" id="sharding">
+  <span class="level-pill lvl-advanced">Advanced</span><div class="section-number">06</div>
+  <h2>Data Partitioning &amp; Sharding</h2>
+  <p>Choose a shard key that keeps the most common query on one shard and avoids concentrated hot-key writes.</p>
+</div>
+<section class="fade-in">
+  <div class="cmp-table-wrap"><table class="cmp-table"><thead><tr><th>Domain</th><th>Engine</th><th>Shard Key</th><th>Strategy</th><th>Why</th></tr></thead><tbody>
+    <tr><td>Product Catalog</td><td>MongoDB</td><td><code>product_id</code></td><td>Hashed</td><td>Prevents range hot spots and keeps PDP reads on one shard.</td></tr>
+    <tr><td>Inventory</td><td>PostgreSQL</td><td><code>sku_id</code></td><td>Consistent hash</td><td>Isolates stock locks per SKU.</td></tr>
+    <tr><td>Orders</td><td>PostgreSQL</td><td><code>user_id</code></td><td>Hash</td><td>Keeps each user's order history together.</td></tr>
+    <tr><td>Search</td><td>Elasticsearch</td><td><code>product_id</code></td><td>Default hash routing</td><td>Distributes documents and index segments.</td></tr>
+  </tbody></table></div>
+  <div class="qa-grid">
+    <details open><summary>How do we route order_id lookups if data is sharded by user_id?</summary><p>Embed shard_id, derived from user_id, in the 64-bit Snowflake order_id. Both user-history and direct-order queries route to one shard.</p></details>
+    <details><summary>How do we handle a viral SKU that concentrates writes?</summary><p>Split hot stock into logical buckets such as SKU_991#0 through SKU_991#9 and randomly route checkout requests across them. N buckets multiply write throughput by approximately N×.</p></details>
+    <details><summary>How do we manage 18.2 TB of orders?</summary><p>Use monthly partitions. Detach and archive partitions older than 12 months to cold object storage, keeping active indexes RAM-sized.</p></details>
+    <details><summary>What breaks if catalog search and inventory disagree?</summary><p>The search index is eventually consistent. Demote unavailable stock or reject at checkout; the atomic reservation remains the final authority.</p></details>
+  </div>
+</section>
+
+<div class="section-divider fade-in" id="resilience">
+  <span class="level-pill lvl-expert">Expert</span><div class="section-number">07</div>
+  <h2>Failure Modes &amp; Resilience</h2>
+  <p>Design for graceful degradation, retry recovery, cache/database faults and regional loss.</p>
+</div>
+<section class="fade-in">
+  <section data-tab-group>
+    <div class="tabstrip c4">
+      <button class="tab-btn active" data-tab="isolation"><span class="tb-icon">🧱</span>Isolation</button><button class="tab-btn" data-tab="async"><span class="tb-icon">📬</span>Async / DLQ</button>
+      <button class="tab-btn" data-tab="cache"><span class="tb-icon">⚡</span>Cache / DB</button><button class="tab-btn" data-tab="region"><span class="tb-icon">🌍</span>Multi-Region</button>
+    </div>
+    <div class="tab-panel active" id="isolation"><div class="panel-grid"><div class="panel-info"><h3>Failure isolation &amp; graceful degradation</h3><p>Put circuit breakers and bulkheads around non-critical work such as Recommendations, Reviews and Wishlist.</p><ul class="bullets"><li>If Recommendations fails, open the circuit and return cached Top Sellers.</li><li>Protect Catalog, Cart and Checkout as the critical path.</li><li>Priority load shedding keeps Checkout and Payment traffic alive during extreme spikes.</li></ul></div><div class="panel-visual"><div class="big-quote">When recommendations fail, the Product Page remains usable and checkout stays protected.</div></div></div></div>
+    <div class="tab-panel" id="async"><div class="panel-grid"><div class="panel-info"><h3>Retries and dead-letter queues</h3><p>Transient Payment Gateway timeouts and DB blips retry with exponential backoff and jitter.</p><ul class="bullets"><li>Jitter prevents synchronized retry storms.</li><li>Poison-pill Kafka messages go to a DLQ after max retries.</li><li>Alerts route to engineers; replay occurs after the defect is fixed.</li></ul></div><div class="panel-visual"><div class="big-quote">A bad message must not block the rest of a Kafka partition.</div></div></div></div>
+    <div class="tab-panel" id="cache"><div class="panel-grid"><div class="panel-info"><h3>Cache stampedes and database HA</h3><p>A hot SKU expiring in Redis can send thousands of requests to the database.</p><ul class="bullets"><li>Use request coalescing/singleflight or probabilistic early refresh.</li><li>Inventory and Order databases run in multiple AZs with synchronous replication.</li><li>RPO is zero and failover is automated.</li></ul></div><div class="panel-visual"><div class="big-quote">AZ loss must not lose committed orders or cause overselling.</div></div></div></div>
+    <div class="tab-panel" id="region"><div class="panel-grid"><div class="panel-info"><h3>Active-active reads, pinned writes</h3><p>Catalog, Search and CDN deploy active-active across regions through Geo-DNS and async replication.</p><ul class="bullets"><li>Browse latency stays below 50 ms.</li><li>Inventory and Orders pin writes to a primary region or fulfillment warehouse.</li><li>A full-region disaster fails over to a warm standby region.</li></ul></div><div class="panel-visual"><div class="big-quote">Strong checkout consistency is worth regional write pinning.</div></div></div></div>
+  </section>
+
+  <h3>Tiered load balancing</h3>
+  <div class="cmp-table-wrap"><table class="cmp-table"><thead><tr><th>Layer</th><th>Traffic</th><th>Pattern</th><th>Technology</th><th>Role</th></tr></thead><tbody>
+    <tr><td>Edge / External</td><td>Client → API Gateway</td><td>Shared edge LB / North-South</td><td>AWS ALB/NLB, Cloudflare, GCP LB</td><td>TLS, WAF, DDoS, global routing</td></tr>
+    <tr><td>Internal / Cluster</td><td>Gateway → Services / Service → Service</td><td>Per-service logical LB / East-West</td><td>Envoy, Istio/Linkerd, Cilium eBPF</td><td>Independent scaling, health, circuit breaking, mTLS</td></tr>
+  </tbody></table></div>
+</section><div class="section-divider fade-in" id="load-balancing">
+  <span class="level-pill lvl-expert">Expert</span><div class="section-number">08</div>
+  <h2>Tiered Load Balancing &amp; Service Mesh</h2>
+  <p>Use shared edge load balancing for North-South traffic and per-service logical load balancing for East-West traffic.</p>
+</div>
+<section class="fade-in">
+  <div class="cmp-table-wrap"><table class="cmp-table"><thead><tr><th>Layer</th><th>Traffic</th><th>Pattern</th><th>Technology</th><th>Primary Role</th></tr></thead><tbody>
+    <tr><td>Edge / External</td><td>Client → API Gateway</td><td>Shared edge LB / North-South</td><td>AWS ALB/NLB, Cloudflare, GCP Cloud LB</td><td>Centralizes TLS, WAF, DDoS protection and global rate limiting.</td></tr>
+    <tr><td>Internal / Cluster</td><td>Gateway → Services and Service → Service</td><td>Per-service logical LB / East-West</td><td>Envoy, Istio/Linkerd, Cilium eBPF</td><td>Independent scaling, health checks, circuit breaking and mTLS.</td></tr>
+  </tbody></table></div>
+  <div class="qa-grid">
+    <details open><summary>Why use shared load balancing at the edge?</summary><p>It centralizes public IPs, TLS certificates, WAF rules and global rate limiting without exposing internal services.</p></details>
+    <details><summary>Why use per-service logical load balancing internally?</summary><p>A 115,000-QPS catalog spike cannot starve checkout traffic. Per-service routing supports Least Connections for Checkout and Round Robin for Catalog while keeping a zero-extra-hop sidecar path.</p></details>
+  </div>
+  <p><strong>Dedicated Internal Cloud LBs:</strong> use them only across VPC or cluster boundaries, such as routing into an isolated PCI-DSS Payment cluster.</p>
+</section>
+<div class="section-divider fade-in" id="tradeoffs">
+  <span class="level-pill lvl-advanced">Advanced</span><div class="section-number">09</div>
+  <h2>Staff-Level Architectural Trade-Offs</h2>
+  <p>A staff-level design explicitly states what is gained, what is sacrificed and when the alternative should be chosen.</p>
+</div>
+<section class="fade-in">
+  <div class="cmp-table-wrap"><table class="cmp-table"><thead><tr><th>Decision Area</th><th>Chosen Approach</th><th>What We Gain</th><th>What We Sacrifice</th><th>Choose Alternative When</th></tr></thead><tbody>
+    <tr><td>Architecture</td><td><strong>Event-driven microservices</strong></td><td>Independent scaling, polyglot persistence, fault isolation and autonomous deployments.</td><td>Tracing complexity, network latency, eventual consistency and operations overhead.</td><td>Use a modular monolith for small teams and low traffic.</td></tr>
+    <tr><td>Consistency</td><td><strong>Progressive consistency</strong></td><td>Sub-50 ms search/browse and strong checkout guarantees.</td><td>Search can briefly show an item that the PDP marks out of stock.</td><td>Use strong consistency everywhere only for ultra-low-volume goods where stale UI is unacceptable.</td></tr>
+    <tr><td>Inventory locking</td><td><strong>Checkout TTL reservation</strong></td><td>Stops cart hoarding and bot denial of inventory.</td><td>A cart user can lose stock before checkout during a spike.</td><td>Use strict early locking for unique seats or appointments with short TTLs.</td></tr>
+    <tr><td>Data storage</td><td><strong>Polyglot persistence</strong></td><td>Optimizes catalog, inventory, search and cache access patterns.</td><td>No cross-domain SQL joins; CDC, Outbox and multi-DB operations become necessary.</td><td>Use PostgreSQL JSONB and full-text search below roughly 1,000 QPS.</td></tr>
+    <tr><td>Workflow</td><td><strong>Async Kafka Sagas</strong></td><td>Fast checkout, spike absorption and decoupled downstream work.</td><td>Harder debugging, out-of-order handling, idempotency and compensating refunds.</td><td>Use 2PC or monolithic transactions for simple low-throughput workflows in one database.</td></tr>
+  </tbody></table></div>
+</section>
+
+<div class="section-divider fade-in" id="slo">
+  <span class="level-pill lvl-expert">Expert</span><div class="section-number">10</div>
+  <h2>Observability, SLIs, SLOs &amp; Alerting</h2>
+  <p>Measure tail latency and revenue journeys, not averages or CPU thresholds alone.</p>
+</div>
+<section class="fade-in">
+  <div class="metric-grid">
+    <article><div class="metric-name">Search &amp; Browse</div><div class="metric-value">99.9% · p99 &lt;150 ms</div><p>CDC inventory-to-search lag below 2 seconds. Error budget ~43.2 minutes/month.</p></article>
+    <article><div class="metric-name">Product Detail</div><div class="metric-value">99.95% · p99 &lt;200 ms</div><p>Cache hit ratio above 95%. Error budget ~21.6 minutes/month.</p></article>
+    <article><div class="metric-name">Cart &amp; Reservation</div><div class="metric-value">99.99% · p99 &lt;250 ms</div><p>Oversell rate equals zero. Error budget ~4.3 minutes/month.</p></article>
+    <article><div class="metric-name">Checkout &amp; Payment</div><div class="metric-value">99.99% · p99 &lt;800 ms</div><p>Webhook reconciliation lag below 30 seconds. Error budget ~4.3 minutes/month.</p></article>
+  </div>
+  <div class="slo-note"><strong>Error-budget policy:</strong> exhausting a service's monthly budget freezes non-critical feature releases until reliability and root-cause fixes ship.</div>
+  <h3>The three pillars at high throughput</h3>
+  <div class="prim-grid">
+    <div class="prim-card c-indigo"><div class="prim-icon">📊</div><h4>Metrics</h4><div class="prim-sub">Prometheus / Mimir + Grafana</div><p>Track RED at the gateway and service mesh. Track USE on Redis, PostgreSQL connection pools/locks and Kafka consumer lag.</p></div>
+    <div class="prim-card c-teal"><div class="prim-icon">🧵</div><h4>Distributed Tracing</h4><div class="prim-sub">OpenTelemetry + Jaeger / Tempo</div><p>Propagate W3C traceparent and order_id correlation across HTTP, gRPC and Kafka. Tail-sample 100% of errors and requests above 500 ms; sample 0.5–1% of healthy traffic.</p></div>
+    <div class="prim-card c-sky"><div class="prim-icon">📝</div><h4>Structured Logging</h4><div class="prim-sub">OpenSearch / Loki</div><p>Emit JSON with trace_id, user_id, sku_id and order_id. Scrub cards, email addresses, tokens and PII before indexing.</p></div>
+  </div>
+  <h3>Symptom-based alerting</h3>
+  <div class="qa-grid">
+    <details open><summary>What should page on-call?</summary><p>Use multi-window SLO burn-rate alerts only when error-budget burn threatens the SLO, rather than CPU thresholds during healthy autoscaling.</p></details>
+    <details><summary>What business anomalies matter?</summary><p>Orders per minute dropping, payment decline-rate spikes that trigger PSP failover, and rising Kafka DLQ depth.</p></details>
+  </div>
+</section>
+
+<div class="section-divider fade-in" id="security">
+  <span class="level-pill lvl-expert">Expert</span><div class="section-number">11</div>
+  <h2>Security, Compliance &amp; Attack Mitigation</h2>
+  <p>Defense-in-depth means one bypassed control does not give an attacker the full system.</p>
+</div>
+<section class="fade-in">
+  <div class="cmp-table-wrap"><table class="cmp-table"><thead><tr><th>Attack Vector</th><th>Target</th><th>How We Stop It</th></tr></thead><tbody>
+    <tr><td>DDoS L3/L4 &amp; L7 floods</td><td>Edge / CDN</td><td>Anycast scrubbing and CDN absorption; WAF rate rules before origin.</td></tr>
+    <tr><td>Flash-sale bots &amp; hoarding</td><td>API Gateway</td><td>JA3/JA4 fingerprinting, behavioral telemetry, waiting rooms and IP/device/account/SKU rate limits.</td></tr>
+    <tr><td>SQL / NoSQL injection</td><td>App / DB</td><td>Parameterized queries, strict JSON schema validation and least-privilege database roles.</td></tr>
+    <tr><td>XSS / CSRF</td><td>Web / API</td><td>CSP, output encoding, HttpOnly/Secure/SameSite cookies and anti-CSRF state-change tokens.</td></tr>
+    <tr><td>Credential stuffing / ATO</td><td>Auth / Gateway</td><td>Adaptive MFA, leaked-password checks, Argon2id/bcrypt and sliding-window login limits.</td></tr>
+    <tr><td>Price / cart tampering</td><td>Order / Pricing</td><td>Never trust client prices or discounts; re-fetch authoritative prices and server-side coupon eligibility.</td></tr>
+    <tr><td>BOLA / IDOR</td><td>Microservices</td><td>Verify <code>order.user_id == jwt.sub</code> and use UUID or Snowflake identifiers instead of sequential IDs.</td></tr>
+  </tbody></table></div>
+  <h3>Payment security and PCI scope</h3>
+  <div class="prim-grid">
+    <div class="prim-card c-green"><div class="prim-icon">🔐</div><h4>Zero Card-Data Footprint</h4><div class="prim-sub">tokenization</div><p>PSP-hosted fields send PAN/CVV directly to Stripe or Adyen. Backend systems receive a payment token instead of raw card data.</p></div>
+    <div class="prim-card c-indigo"><div class="prim-icon">✅</div><h4>Webhook Verification</h4><div class="prim-sub">signed payment events</div><p>Verify HMAC-SHA256 signatures and timestamps before accepting PaymentSucceeded or PaymentFailed webhooks.</p></div>
+  </div>
+  <h3>Zero-trust internal network</h3>
+  <div class="steps">
+    <div class="step"><div class="step-num">1</div><div><h4>Encryption in transit</h4><p>External traffic uses TLS 1.3 and HSTS. Envoy/Istio service mesh uses mTLS and short-lived SPIFFE certificates internally.</p></div></div>
+    <div class="step"><div class="step-num">2</div><div><h4>Encryption at rest</h4><p>Databases, Kafka brokers and S3 buckets use AES-256 with KMS envelope encryption and automated key rotation. PII is field-encrypted and redacted from logs.</p></div></div>
+    <div class="step"><div class="step-num">3</div><div><h4>Secrets and supply chain</h4><p>Credentials live in Vault or Secrets Manager with rotation. CI scans container images, generates SBOMs and checks dependencies.</p></div></div>
+  </div>
+</section>
+
+<div class="section-divider fade-in" id="analytics">
+  <span class="level-pill lvl-inter">Intermediate</span><div class="section-number">12</div>
+  <h2>Analytics, Funnel Tracking &amp; Event Pipeline</h2>
+  <p>Analytical queries must not run against OLTP databases. Capture behavior and revenue as separate event sources and fan out to real-time and batch paths.</p>
+</div>
+<section class="fade-in">
+  <div class="diagram-card">
+    <h4>Dual-lane analytics architecture</h4>
+    <svg viewBox="0 0 920 270" role="img" aria-label="Client and service events flow through Kafka into real-time and warehouse analytics">
+      <rect x="20" y="40" width="150" height="70" rx="10" fill="#e1f5fe" stroke="#0284c7"/><text x="95" y="68" text-anchor="middle" class="svg-text">Client SDK</text><text x="95" y="90" text-anchor="middle" class="svg-text-sm">View · Search · Cart UI</text>
+      <rect x="20" y="155" width="150" height="70" rx="10" fill="#f0fdf4" stroke="#16a34a"/><text x="95" y="183" text-anchor="middle" class="svg-text">Core Services</text><text x="95" y="205" text-anchor="middle" class="svg-text-sm">Cart · Checkout · Order</text>
+      <rect x="220" y="95" width="150" height="75" rx="10" fill="#fff7ed" stroke="#d97706"/><text x="295" y="122" text-anchor="middle" class="svg-text">Collector / Kafka</text><text x="295" y="145" text-anchor="middle" class="svg-text-sm">Validate · Dedupe · Route</text>
+      <rect x="430" y="30" width="150" height="75" rx="10" fill="#ede9fe" stroke="#7c3aed"/><text x="505" y="58" text-anchor="middle" class="svg-text">Flink + ClickHouse</text><text x="505" y="80" text-anchor="middle" class="svg-text-sm">Seconds · Live dashboard</text>
+      <rect x="430" y="165" width="150" height="75" rx="10" fill="#f8fafc" stroke="#475569"/><text x="505" y="193" text-anchor="middle" class="svg-text">Lake + Warehouse</text><text x="505" y="215" text-anchor="middle" class="svg-text-sm">Minutes · BI · Exact reports</text>
+      <rect x="650" y="30" width="130" height="75" rx="10" fill="#eff6ff" stroke="#0284c7"/><text x="715" y="58" text-anchor="middle" class="svg-text">Grafana / Superset</text><text x="715" y="80" text-anchor="middle" class="svg-text-sm">Flash-sale views</text>
+      <rect x="650" y="165" width="130" height="75" rx="10" fill="#eff6ff" stroke="#0284c7"/><text x="715" y="193" text-anchor="middle" class="svg-text">Looker / Tableau</text><text x="715" y="215" text-anchor="middle" class="svg-text-sm">Funnel / Executive BI</text>
+      <path d="M170 75 C190 75 190 120 220 120" class="svg-edge-active"/><path d="M170 190 C190 190 190 150 220 150" class="svg-edge-active"/><path d="M370 120 C390 120 400 70 430 68" class="svg-edge-teal"/><path d="M370 150 C390 150 400 200 430 202" class="svg-edge"/><path d="M580 68 H650" class="svg-edge-teal"/><path d="M580 202 H650" class="svg-edge"/>
+    </svg>
+  </div>
+  <div class="cmp-table-wrap"><table class="cmp-table"><thead><tr><th>Event Type</th><th>Source</th><th>Examples</th><th>Why This Source?</th></tr></thead><tbody>
+    <tr><td>Behavioral / Clickstream</td><td>Client SDK → Collector</td><td>ProductViewed, SearchPerformed, CartDrawerOpened</td><td>Captures UI interactions that never reach backend databases.</td></tr>
+    <tr><td>Transactional / Revenue</td><td>Microservices → Kafka</td><td>ItemAddedToCart, CheckoutInitiated, OrderCompleted</td><td>Accurate, immune to ad blockers and the financial source of truth.</td></tr>
+  </tbody></table></div>
+  <div class="math">Cart-to-Order Conversion = (Unique Users with OrderCompleted / Unique Users with ItemAddedToCart) × 100</div>
+  <h3>Staff-level analytics edge cases</h3>
+  <div class="qa-grid">
+    <details open><summary>How do we stitch guest and logged-in funnels?</summary><p>Map anonymous_id to user_id in an Identity Graph table after login so guest browsing and checkout belong to one user funnel.</p></details>
+    <details><summary>Should unique users use exact COUNT(DISTINCT)?</summary><p>Use HyperLogLog sketches for sub-second live counts across 50M DAU. Run exact counting in the warehouse for financial reporting.</p></details>
+    <details><summary>How do we prevent mobile retries from double-counting?</summary><p>Standardize event envelopes with event_id and schema governance through Protobuf/Avro. Deduplicate event_id in Flink and dbt.</p></details>
+  </div>
+</section>
+
+<div class="section-divider fade-in" id="flash-sale">
+  <span class="level-pill lvl-expert">Expert</span><div class="section-number">13</div>
+  <h2>Self-Healing &amp; the 12 AM Flash-Sale Playbook</h2>
+  <p>Self-healing detects, isolates and recovers automatically. Flash sales also require deliberate pre-warming because reactive autoscaling is too slow.</p>
+</div>
+<section class="fade-in">
+  <h3>Self-healing architecture</h3>
+  <div class="prim-grid">
+    <div class="prim-card c-green"><div class="prim-icon">☸️</div><h4>Compute</h4><div class="prim-sub">Kubernetes</div><p>Liveness restarts deadlocked containers. Readiness removes unhealthy pods. HPA and Multi-AZ replicas replace capacity automatically.</p></div>
+    <div class="prim-card c-indigo"><div class="prim-icon">🔌</div><h4>Traffic</h4><div class="prim-sub">Mesh / Application</div><p>Circuit breakers open, serve fallbacks and probe Half-Open recovery. Bulkheads isolate thread and database pools.</p></div>
+    <div class="prim-card c-amber"><div class="prim-icon">🚀</div><h4>Deployment</h4><div class="prim-sub">Progressive delivery</div><p>Argo Rollouts or Flagger canary controllers abort and roll back when 5xx or p99 breach SLOs.</p></div>
+    <div class="prim-card c-teal"><div class="prim-icon">📬</div><h4>Data / Async</h4><div class="prim-sub">Kafka / workers</div><p>Failed messages route to DLQs and reconciliation workers replay them after downstream recovery.</p></div>
+  </div>
+  <h3>Notifications and large messages</h3>
+  <div class="qa-grid">
+    <details open><summary>RabbitMQ or Kafka for notifications?</summary><p>Use RabbitMQ for task queues needing complex routing, per-message ACK, retry and TTL. Use Kafka for durable event streaming, replay and multi-consumer fan-out.</p></details>
+    <details><summary>How do we send a 20 MB PDF or export?</summary><p>Use the Claim Check Pattern: upload the file to S3/GCS, publish a pointer message under 1 KB to RabbitMQ, and let the consumer stream the payload directly.</p></details>
+  </div>
+  <h3>12:00 AM drop playbook</h3>
+  <div class="timeline">
+    <article><div class="time">Before 11:30 PM</div><h4>Pre-Warm</h4><p>Scale pods 10–20×, pre-warm CDN and Redis catalog keys, and load inventory into Redis buckets SKU#0 through SKU#9.</p></article>
+    <article><div class="time">At 12:00 AM</div><h4>Shape Edge Traffic</h4><p>Meter users through a CDN Virtual Waiting Room at a sustainable Payment Gateway and Checkout rate.</p></article>
+    <article><div class="time">Protect Checkout</div><h4>Load Shedding</h4><p>Redis Lua rejects sold-out requests under 1 ms. Feature flags disable Recommendations, Reviews and Order History so Checkout receives capacity.</p></article>
+  </div>
+</section>
+
+<div class="section-divider fade-in" id="review">
+  <span class="level-pill lvl-beginner">Review</span><div class="section-number">14</div>
+  <h2>Quick Staff-Interview Questions</h2>
+  <p>Use these as a final architecture interview checklist. Every answer should explain the benefit and the cost.</p>
+</div>
+<section class="fade-in">
+  <div class="qa-grid">
+    <details open><summary>What happens if the last item has two checkout requests?</summary><p>The Inventory Service uses an atomic Redis Lua reserve or a database atomic decrement. Only one reservation succeeds and the other receives insufficient stock.</p></details>
+    <details><summary>Why not lock inventory on Add to Cart?</summary><p>It enables cart hoarding and bot denial of inventory. Reserve stock only at checkout with a TTL and compensating release.</p></details>
+    <details><summary>When should PostgreSQL replace MongoDB for catalog?</summary><p>For small-to-medium workloads below roughly 1,000 QPS when joins and JSONB full-text search are enough and operational simplicity matters.</p></details>
+    <details><summary>How do you prevent Kafka consumer duplicates?</summary><p>Use idempotency keys and durable deduplication state. Kafka can provide at-least-once delivery; the consumer makes replay safe.</p></details>
+    <details><summary>How does the system survive Redis failure?</summary><p>Hot-read traffic can degrade to databases/CDN; Cart can recover from persisted state; Inventory must fail safe and avoid oversell through the primary database.</p></details>
+    <details><summary>What does the final flash-sale architecture optimize?</summary><p>Revenue-critical checkout first, browse and non-critical features second, and exact inventory authority through Redis plus PostgreSQL reconciliation.</p></details>
+  </div>
+</section>
+</main>
+<footer>
+  <p>E-Commerce System Architecture ·
+  <a href="index.html"><strong>System Design Hub</strong></a> ·
+  <a href="kafka-zero-to-hero.html">Kafka</a> ·
+  <a href="microservices-patterns.html">Microservices</a> ·
+  <a href="opensearch-zero-to-hero.html">OpenSearch</a> ·
+  <a href="security-identity-flows.html">Security</a> ·
+  <a href="oauth-pkce-zero-to-hero.html">OAuth + PKCE</a></p>
+</footer>
+
+<script>
+const progressBar=document.getElementById('progressBar');
+window.addEventListener('scroll',()=>{const h=document.documentElement,d=h.scrollHeight-h.clientHeight;progressBar.style.width=(d>0?(h.scrollTop/d)*100:0)+'%'},{passive:true});
+const io=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting)entry.target.classList.add('visible')}),{threshold:.08});
+document.querySelectorAll('.fade-in').forEach(el=>io.observe(el));
+
+const hldDetails={
+  client:{title:'Client Layer',text:'Web SPA/SSR and iOS/Android apps make catalog, cart and checkout requests. Static media moves through CDN rather than through application services.'},
+  edge:{title:'Edge & Ingress',text:'Geo-DNS, CDN, WAF, Global Load Balancer and API Gateway absorb DDoS traffic, terminate TLS, validate JWTs, route requests and enforce rate limits.'},
+  services:{title:'Core Microservices',text:'User/Auth, Catalog, Search, Cart, Inventory, Order, Payment and Notification services run on auto-scaled Kubernetes pods and own bounded domains.'},
+  cache:{title:'Distributed Caching',text:'Redis accelerates product and session reads. Cart state and inventory reservations use Redis with TTL and atomic Lua scripts.'},
+  kafka:{title:'Event Streaming',text:'Kafka receives OrderCreated, PaymentSucceeded/Failed and StockReserved/Released events. It decouples checkout from notifications, analytics and reconciliation.'},
+  data:{title:'Polyglot Persistence',text:'PostgreSQL, MongoDB/DynamoDB, OpenSearch and S3 serve exact domain access patterns. No service performs cross-database SQL joins.'},
+  external:{title:'Third-Party Integrations',text:'Payment gateways charge cards and send webhooks. Email, SMS and push providers receive notifications through isolated channel flows.'}
+};
+function selectHld(key){
+  document.querySelectorAll('.hld-node,.hld-svg .node').forEach(el=>el.classList.toggle('active',(el.dataset.hld||el.dataset.node)==key));
+  const detail=hldDetails[key];document.getElementById('hldDetail').innerHTML='<h4>'+detail.title+'</h4><p>'+detail.text+'</p>';
+}
+document.querySelectorAll('.hld-node').forEach(button=>button.addEventListener('click',()=>selectHld(button.dataset.hld)));
+document.querySelectorAll('.hld-svg .node').forEach(node=>node.addEventListener('click',()=>selectHld(node.dataset.node)));
+
+const flowDetails={
+ cart:{title:'1 · Add to Cart — no inventory lock',text:'Cart Service stores {sku_id, qty} in Redis. Available and reserved quantities remain unchanged.'},
+ reserve:{title:'2 · Enter Checkout — soft reservation',text:'Inventory moves units from available_qty to reserved_qty for 10–15 minutes. Redis Lua performs the decrement/increment atomically.'},
+ pay:{title:'3 · Submit Payment — idempotent charge',text:'Payment receives OrderID and Idempotency-Key. The PSP charges once even if network retries repeat the request.'},
+ success:{title:'4 · Payment Succeeded — commit',text:'Payment publishes PaymentSucceeded. Order becomes CONFIRMED, Reservation is permanently deducted and Cart is cleared.'},
+ failure:{title:'5 · Payment Failed — release',text:'Payment publishes PaymentFailed. Order becomes FAILED and Inventory releases reserved stock back to available_qty.'},
+ expire:{title:'6 · TTL Expired — auto release',text:'A delayed Kafka event or reconciliation worker marks an unpaid order EXPIRED and adds reserved stock back to availability.'}
+};
+document.querySelectorAll('.flow-step').forEach(button=>button.addEventListener('click',()=>{
+  document.querySelectorAll('.flow-step').forEach(el=>el.classList.remove('active'));button.classList.add('active');
+  const detail=flowDetails[button.dataset.flow];document.getElementById('flowDetail').innerHTML='<h4>'+detail.title+'</h4><p>'+detail.text+'</p>';
+}));
+
+document.querySelectorAll('section[data-tab-group]').forEach(section=>{
+  const buttons=section.querySelectorAll('.tab-btn'),panels=section.querySelectorAll('.tab-panel');
+  buttons.forEach(button=>button.addEventListener('click',()=>{
+    buttons.forEach(el=>el.classList.remove('active'));panels.forEach(el=>el.classList.remove('active'));
+    button.classList.add('active');section.querySelector('#'+button.dataset.tab).classList.add('active');
+  }));
+});
+
+const navLinks=document.querySelectorAll('nav .nav-links a[href^="#"]'),dividers=document.querySelectorAll('.section-divider');
+window.addEventListener('scroll',()=>{
+  const y=window.scrollY+140;let activeId='';
+  dividers.forEach(divider=>{if(divider.offsetTop<=y)activeId=divider.id});
+  navLinks.forEach(link=>link.classList.toggle('active',link.getAttribute('href')==='#'+activeId));
+},{passive:true});
+</script>
+</body>
+</html>

@@ -59,6 +59,49 @@ nav .nav-links {
 }
 nav .nav-links::-webkit-scrollbar { display: none; }
 nav .nav-links li { flex-shrink: 0; }
+nav .nav-links li.guide-menu { position: relative; }
+nav .nav-links li.guide-menu > button {
+  border: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  padding: 8px 13px;
+  border-radius: 8px;
+  font: 500 0.8rem var(--font);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: var(--transition);
+}
+nav .nav-links li.guide-menu > button:hover,
+nav .nav-links li.guide-menu > button[aria-expanded="true"] {
+  color: var(--brand);
+  background: rgba(79,70,229,0.12);
+}
+.guide-dropdown {
+  display: none;
+  position: absolute;
+  top: calc(100% + 12px);
+  left: 0;
+  width: 260px;
+  max-height: min(70vh, 560px);
+  overflow-y: auto;
+  background: rgba(255,255,255,0.98);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  box-shadow: var(--shadow-lift);
+  padding: 0.5rem;
+}
+.guide-menu.open .guide-dropdown,
+.guide-menu:focus-within .guide-dropdown,
+.guide-menu:hover .guide-dropdown {
+  display: grid;
+}
+.guide-dropdown a {
+  display: block;
+  padding: 8px 10px !important;
+  border-radius: 8px;
+  font-size: 0.78rem !important;
+  white-space: normal !important;
+}
 nav .nav-links a {
   color: var(--ink-muted); text-decoration: none;
   padding: 8px 13px; border-radius: 8px;
@@ -386,7 +429,12 @@ footer a { color: var(--brand); text-decoration: none; }
 /* ===== MOBILE ===== */
 @media (max-width: 768px) {
   nav { padding: 0 0.75rem; }
-  nav .nav-links { display: none; }
+  nav .brand span { display: none; }
+  nav .nav-links { display: flex; }
+  nav .nav-links li:nth-child(n+3) { display: none; }
+  nav .nav-links li.guide-menu > button { padding: 6px 8px; }
+  nav .nav-links a { padding: 6px 8px; }
+  .guide-dropdown { position: fixed; top: 58px; left: 0.75rem; right: 0.75rem; width: auto; }
   section, .section-divider, .hero, footer { padding-left: 1.25rem; padding-right: 1.25rem; }
   h2 { font-size: 1.9rem; }
   .section-divider h2 { font-size: 2rem; }
