@@ -8,32 +8,15 @@
 <meta name="theme-color" content="#4f46e5">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="shared.css">
-<style>
-  .dc { background: var(--bg-card); border: 1px solid var(--border); border-left: 3px solid var(--brand); border-radius: 12px; margin: .8rem 0; box-shadow: var(--shadow-sm); }
-  .dc summary { cursor: pointer; padding: 1rem 1.2rem; font-family: var(--display); font-weight: 600; color: var(--ink); list-style: none; }
-  .dc summary::-webkit-details-marker { display: none; }
-  .dc summary::after { content: '+'; float: right; color: var(--brand); font-weight: 700; }
-  .dc[open] summary::after { content: '−'; }
-  .dn { font-family: var(--mono); color: var(--brand); margin-right: .7rem; font-size: .8rem; }
-  .chain { display: grid; grid-template-columns: 120px 1fr; gap: .6rem 1rem; padding: 0 1.2rem 1.2rem; margin: 0; }
-  .chain dt { font-family: var(--mono); font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: var(--teal); padding-top: .2rem; }
-  .chain dt.bug { color: var(--rose); }
-  .chain dd { margin: 0; font-size: .9rem; color: var(--ink-muted); line-height: 1.55; min-width: 0; }
-  .mini { background: #0f172a; color: #e2e8f0; font-family: var(--mono); font-size: .78rem; line-height: 1.6; padding: .7rem .9rem; border-radius: 8px; overflow-x: auto; margin: 0; }
-  .qa { padding: 0 1.2rem 1.2rem 2.6rem; color: var(--ink-muted); font-size: .9rem; line-height: 1.65; }
-  .ladder { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1rem; margin: 2rem 0; }
-  .rung { background: var(--bg-card); border: 1px solid var(--border); border-left: 3px solid var(--rose); border-radius: 12px; padding: 1rem 1.1rem; box-shadow: var(--shadow-sm); }
-  .rung .lvl { font-family: var(--mono); font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; color: var(--rose); font-weight: 600; }
-  .rung h4 { font-size: 1rem; margin: .3rem 0; } .rung p { font-size: .85rem; color: var(--ink-muted); line-height: 1.5; }
-  #seq text { font-family: var(--mono); font-size: 10px; fill: var(--ink); }
-  @media (max-width: 600px) { .chain { grid-template-columns: 1fr; } }
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=Inter:wght@300;400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="../shared.css">
+<link rel="stylesheet" href="security-identity-flows.page.css">
+<link rel="stylesheet" href="../inline-styles.css">
 </head>
 <body>
 
-<nav>
+<nav aria-label="Main navigation">
   <div class="brand"><span>🔐 Security Flows</span></div>
   <ul class="nav-links">
     <li><a href="#who">0 · AuthN vs AuthZ</a></li>
@@ -114,7 +97,7 @@
       <g id="lanes"></g><g id="seq"></g>
     </svg>
     <div class="scroll-hint">swipe to explore</div>
-    <div class="caption"><b style="color:#4f46e5">Purple</b> = front channel: it passes through the browser, so the user and any extensions can see it. <b style="color:#0d9488">Teal</b> = back channel: server to server, where the tokens live.</div>
+    <div class="caption"><b class="u-style-01b1367c47">Purple</b> = front channel: it passes through the browser, so the user and any extensions can see it. <b class="u-style-ccc55c6333">Teal</b> = back channel: server to server, where the tokens live.</div>
   </div>
   <div class="cmp-table-wrap"><table class="cmp-table">
     <thead><tr><th>Check in the flow</th><th>What it stops</th></tr></thead>
@@ -229,8 +212,8 @@ const SEQ = [
 ];
 document.getElementById('lanes').innerHTML = HEAD.map(([k, n, r]) =>
   `<rect x="${X[k]-80}" y="10" width="160" height="44" rx="8" fill="#eef2ff" stroke="#4f46e5"/>
-   <text x="${X[k]}" y="29" text-anchor="middle" class="svg-text" style="font-size:12px">${n}</text>
-   <text x="${X[k]}" y="45" text-anchor="middle" class="svg-text-sm" style="font-size:9px">${r}</text>
+   <text x="${X[k]}" y="29" text-anchor="middle" class="svg-text u-style-6cb285c61d">${n}</text>
+   <text x="${X[k]}" y="45" text-anchor="middle" class="svg-text-sm u-style-fb2957a37e">${r}</text>
    <line x1="${X[k]}" y1="54" x2="${X[k]}" y2="535" stroke="#cbd5e1" stroke-dasharray="4 4"/>`).join('');
 document.getElementById('seq').innerHTML = SEQ.map(([f, t, l, back], i) => {
   const y = 85 + i * 38, c = back ? '#0d9488' : '#4f46e5', label = esc(l);
@@ -401,5 +384,6 @@ window.addEventListener('scroll', () => {
   navLinks.forEach((a, i) => a.classList.toggle('active', i === idx));
 });
 </script>
+<script src="../navigation.js" defer></script>
 </body>
 </html>

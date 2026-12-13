@@ -22,82 +22,16 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="pages/AI/shared.css">
-<style>
-/* ===== TOP SEGREGATED TRACK SWITCHER (AI vs SYSTEM DESIGN) ===== */
-.hub-switcher { max-width: 1140px; margin: 5.5rem auto 0; padding: 0 3rem; }
-.hub-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
-.hub-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 1.4rem 1.6rem; display: flex; flex-direction: column; gap: 0.75rem; box-shadow: var(--shadow-card); position: relative; overflow: hidden; transition: var(--transition); }
-.hub-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; }
-.hub-card.ai-track::before { background: linear-gradient(90deg, var(--brand), var(--teal)); }
-.hub-card.sd-track::before { background: linear-gradient(90deg, #0d9488, #f59e0b); }
-.hub-card:hover { transform: translateY(-3px); border-color: var(--brand); box-shadow: var(--shadow-lift); }
-.hub-card .track-kicker { font-family: var(--mono); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em; color: var(--brand); display: flex; justify-content: space-between; align-items: center; }
-.hub-card.sd-track .track-kicker { color: #0d9488; }
-.hub-card h2 { font-size: 1.45rem; margin: 0; color: var(--ink); line-height: 1.2; }
-.hub-card p { font-size: 0.9rem; color: var(--text-muted); margin: 0; line-height: 1.5; }
-.hub-links { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.2rem; }
-.hub-links a { font-family: var(--mono); font-size: 0.72rem; color: var(--text-muted); background: var(--bg-tint, rgba(79,70,229,0.06)); border: 1px solid var(--border); padding: 4px 9px; border-radius: 6px; text-decoration: none; transition: var(--transition); }
-.hub-links a:hover { color: var(--brand); border-color: var(--brand); background: var(--brand-soft); }
-.hub-card .hub-cta { margin-top: auto; display: inline-flex; align-items: center; gap: 8px; padding: 0.65rem 1.15rem; border-radius: 10px; font-family: var(--display); font-weight: 600; font-size: 0.88rem; text-decoration: none; align-self: flex-start; transition: var(--transition); }
-.hub-card.ai-track .hub-cta { background: var(--brand-soft); color: var(--brand); border: 1px solid rgba(79,70,229,0.28); }
-.hub-card.ai-track .hub-cta:hover { background: var(--brand); color: #fff; }
-.hub-card.sd-track .hub-cta { background: linear-gradient(135deg, #0d9488, #0284c7); color: #fff; box-shadow: 0 6px 18px rgba(13,148,136,0.28); }
-.hub-card.sd-track .hub-cta:hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgba(13,148,136,0.38); }
-@media (max-width: 900px) { .hub-grid { grid-template-columns: 1fr; } .hub-switcher { padding: 0 1.25rem; margin-top: 4.8rem; } }
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=Inter:wght@300;400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
 
-/* ===== LEARNING-PATH TIMELINE ===== */
-.path-timeline { position: relative; padding: 2rem 0 1rem 0; margin: 2rem 0; }
-.path-timeline::before { content: ''; position: absolute; left: 22px; top: 0; bottom: 0; width: 2px; background: linear-gradient(180deg, var(--brand), var(--teal)); opacity: 0.5; }
-.path-step { display: grid; grid-template-columns: 60px 1fr; gap: 1.2rem; position: relative; margin-bottom: 1.5rem; }
-.path-step .dot { width: 44px; height: 44px; border-radius: 50%; background: var(--bg-card); border: 2px solid var(--yellow); display: flex; align-items: center; justify-content: center; font-family: var(--display); font-weight: 800; color: var(--yellow); font-size: 1.1rem; z-index: 2; box-shadow: 0 0 16px rgba(79,70,229,0.2); }
-.path-step .body { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 1.1rem 1.3rem; }
-.path-step .body h4 { color: var(--yellow); font-size: 1.05rem; margin-bottom: 0.3rem; }
-.path-step .body p { font-size: 0.9rem; color: var(--text-muted); line-height: 1.55; }
-.path-step .body .badge-row { display: flex; gap: 0.4rem; margin-top: 0.6rem; flex-wrap: wrap; }
-
-/* ===== DECK TILES ===== */
-.deck-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.4rem; margin: 2rem 0; }
-.deck-tile { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 1.8rem 1.7rem; display: flex; flex-direction: column; transition: var(--transition); text-decoration: none; color: inherit; position: relative; overflow: hidden; }
-.deck-tile::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, var(--brand), var(--teal)); opacity: 0.8; }
-.deck-tile:hover { transform: translateY(-4px); border-color: var(--brand); box-shadow: var(--shadow-lift); }
-.deck-tile .deck-num { font-family: var(--mono); font-size: 0.72rem; color: var(--text-dim); letter-spacing: 0.15em; text-transform: uppercase; }
-.deck-tile h3 { color: var(--yellow); margin-top: 0.4rem; margin-bottom: 0.4rem; font-size: 1.6rem; }
-.deck-tile .tagline { color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1rem; }
-.deck-tile .deck-meta { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; }
-.deck-tile .meta-pill { background: var(--brand-soft); color: var(--brand); font-family: var(--mono); font-size: 0.7rem; padding: 3px 9px; border-radius: 4px; }
-.deck-tile ul.section-list { list-style: none; margin: 0.8rem 0 1.2rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.3rem 0.8rem; }
-.deck-tile ul.section-list li { font-size: 0.82rem; }
-.deck-tile ul.section-list a { color: var(--text-muted); text-decoration: none; display: block; padding: 4px 0 4px 14px; position: relative; border-radius: 4px; transition: color 0.2s; }
-.deck-tile ul.section-list a::before { content: '▸'; color: var(--jd-green-bright); position: absolute; left: 0; font-weight: 700; font-size: 0.7rem; top: 5px; }
-.deck-tile ul.section-list a:hover { color: var(--yellow); }
-.deck-tile .open-btn { margin-top: auto; align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; background: var(--brand-soft); color: var(--brand); border: 1px solid rgba(79,70,229,0.3); padding: 0.55rem 1rem; border-radius: 8px; font-family: var(--display); font-weight: 600; font-size: 0.85rem; text-decoration: none; transition: var(--transition); }
-.deck-tile .open-btn:hover { background: var(--brand); color: #fff; }
-@media (max-width: 600px) { .deck-tile ul.section-list { grid-template-columns: 1fr; } }
-
-/* ===== GLOSSARY ===== */
-.glossary { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin: 2rem 0; }
-.glossary-item { background: var(--bg-card); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 10px; padding: 1rem 1.2rem; }
-.glossary-item h5 { font-family: var(--display); color: var(--yellow); font-size: 0.95rem; margin-bottom: 0.3rem; }
-.glossary-item h5 code { font-size: 0.75rem; color: var(--text-dim); margin-left: 0.4rem; font-weight: 400; }
-.glossary-item p { font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; }
-
-/* ===== FAQ ACCORDION ===== */
-.faq { margin: 1.5rem 0; }
-.faq details { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 0.9rem 1.1rem; margin-bottom: 0.7rem; transition: border-color 0.2s; }
-.faq details[open] { border-color: rgba(79,70,229,0.3); }
-.faq summary { cursor: pointer; font-family: var(--display); color: var(--text); font-weight: 600; font-size: 0.95rem; list-style: none; display: flex; justify-content: space-between; align-items: center; }
-.faq summary::-webkit-details-marker { display: none; }
-.faq summary::after { content: '+'; color: var(--yellow); font-size: 1.3rem; font-weight: 300; transition: transform 0.2s; }
-.faq details[open] summary::after { transform: rotate(45deg); }
-.faq details p { color: var(--text-muted); font-size: 0.9rem; margin-top: 0.7rem; line-height: 1.6; }
-</style>
+<link rel="stylesheet" href="pages/shared.css">
+<link rel="stylesheet" href="index.page.css">
+<link rel="stylesheet" href="pages/inline-styles.css">
 </head>
 <body>
 
 <!-- ===== NAV ===== -->
-<nav>
+<nav aria-label="Main navigation">
   <div class="brand">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
       <circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>
@@ -105,7 +39,7 @@
     Applied AI &amp; System Design Hub
   </div>
   <ul class="nav-links">
-    <li><a href="pages/systemdesign/index.html" style="color:#0d9488;font-weight:700;background:rgba(13,148,136,0.1)">🏗 System Design Hub ↗</a></li>
+    <li><a href="pages/systemdesign/index.html" class="u-style-de3c4740c4">🏗 System Design Hub ↗</a></li>
     <li><a href="#start">AI Start</a></li>
     <li><a href="#ai-ml">AI &amp; ML</a></li>
     <li><a href="#path">Learning Path</a></li>
@@ -172,7 +106,7 @@
 </div>
 
 <!-- ===== HERO ===== -->
-<header class="hero" id="start" style="min-height:60vh;padding-top:3.5rem;">
+<header class="hero u-style-a6f2e39b88" id="start">
   <h1>Applied AI<span class="h1-sub">Engineering Field Guide</span></h1>
   <p class="subtitle">
     A guided tour through modern AI, from the absolute basics of machine learning
@@ -302,7 +236,7 @@
     <div class="path-step">
       <div class="dot">1</div>
       <div class="body">
-        <h4>Start with <a href="pages/AI/rag-zero-to-hero.html" style="color:var(--yellow);">RAG — Zero to Hero</a></h4>
+        <h4>Start with <a href="pages/AI/rag-zero-to-hero.html" class="u-style-e1cb4ac591">RAG — Zero to Hero</a></h4>
         <p>RAG (Retrieval-Augmented Generation) is the foundation. You'll learn embeddings, chunking, vector
         databases, re-ranking, and how an LLM is grounded against real documents. Concrete and visual.</p>
         <div class="badge-row">
@@ -315,7 +249,7 @@
     <div class="path-step">
       <div class="dot">2</div>
       <div class="body">
-        <h4>Then read <a href="pages/AI/MCP-zero-to-hero.html" style="color:var(--yellow);">MCP — Zero to Hero</a></h4>
+        <h4>Then read <a href="pages/AI/MCP-zero-to-hero.html" class="u-style-e1cb4ac591">MCP — Zero to Hero</a></h4>
         <p>The Model Context Protocol is the open standard (Anthropic, Nov 2024) for connecting LLMs to
         data, tools, and prompts — the "USB-C port for AI apps".</p>
         <div class="badge-row">
@@ -328,7 +262,7 @@
     <div class="path-step">
       <div class="dot">3</div>
       <div class="body">
-        <h4>Meet the agent in <a href="pages/AI/AgenticAI.html" style="color:var(--yellow);">Agentic AI — Beyond Generative AI</a></h4>
+        <h4>Meet the agent in <a href="pages/AI/AgenticAI.html" class="u-style-e1cb4ac591">Agentic AI — Beyond Generative AI</a></h4>
         <p>Learn what an agent actually <em>is</em>: the anatomy of an AI agent, the Perceive → Reason → Act → Learn loop, agent types, and Python implementations.</p>
         <div class="badge-row">
           <span class="badge yellow">≈ 50–60 min</span>
@@ -340,7 +274,7 @@
     <div class="path-step">
       <div class="dot">4</div>
       <div class="body">
-        <h4>Finish with <a href="pages/AI/agentic-rag-zero-to-hero.html" style="color:var(--yellow);">Agentic RAG — Zero to Hero</a></h4>
+        <h4>Finish with <a href="pages/AI/agentic-rag-zero-to-hero.html" class="u-style-e1cb4ac591">Agentic RAG — Zero to Hero</a></h4>
         <p>Combine retrieval (RAG) with autonomous reasoning, planning, tool-use, memory stacks, and end-to-end ADW (Agentic Document Workflows).</p>
         <div class="badge-row">
           <span class="badge yellow">≈ 60–75 min</span>
@@ -352,7 +286,7 @@
     <div class="path-step">
       <div class="dot">+</div>
       <div class="body">
-        <h4>Bonus — <a href="pages/AI/context-engineering-zero-to-hero.html" style="color:var(--yellow);">Context Engineering</a> &amp; <a href="pages/AI/harness-engineering-zero-to-hero.html" style="color:var(--yellow);">Harness Engineering</a></h4>
+        <h4>Bonus — <a href="pages/AI/context-engineering-zero-to-hero.html" class="u-style-e1cb4ac591">Context Engineering</a> &amp; <a href="pages/AI/harness-engineering-zero-to-hero.html" class="u-style-e1cb4ac591">Harness Engineering</a></h4>
         <p>Master attention budgets, context rot, compaction, stop-hook back-pressure, progressive disclosure, sub-agent firewalls, and the Smart vs. Dumb Zone.</p>
         <div class="badge-row">
           <span class="badge yellow">≈ 30–40 min each</span>
@@ -363,7 +297,7 @@
     <div class="path-step">
       <div class="dot">+</div>
       <div class="body">
-        <h4>Bonus — <a href="pages/AI/ai-native-sdlc-zero-to-hero.html" style="color:var(--yellow);">AI-Native SDLC — Zero to Hero</a></h4>
+        <h4>Bonus — <a href="pages/AI/ai-native-sdlc-zero-to-hero.html" class="u-style-e1cb4ac591">AI-Native SDLC — Zero to Hero</a></h4>
         <p>The committed-artifact chain (intent.md → spec.md → plan.md → PR), all six stages rebuilt, governance ladders, adoption order, and metrics.</p>
         <div class="badge-row">
           <span class="badge yellow">≈ 35–45 min</span>
@@ -386,7 +320,7 @@
 
 <section class="fade-in">
   <div class="deck-grid">
-    <a class="deck-tile" href="pages/AI/rag-zero-to-hero.html">
+    <div class="deck-tile">
       <span class="deck-num">DECK 01 / 04</span>
       <h3>RAG — Zero to Hero</h3>
       <p class="tagline">Embeddings · chunking · vector DBs · hybrid search · re-ranking · semantic caching · pitfalls.</p>
@@ -407,8 +341,8 @@
         <li><a href="pages/AI/rag-zero-to-hero.html#example">09 · Worked example</a></li>
         <li><a href="pages/AI/rag-zero-to-hero.html#pitfalls">10 · Production pitfalls</a></li>
       </ul>
-      <span class="open-btn">Open RAG deck →</span>
-    </a>
+      <a class="open-btn" href="pages/AI/rag-zero-to-hero.html">Open RAG deck →</a>
+</div>
   </div>
 </section>
 
@@ -423,7 +357,7 @@
 
 <section class="fade-in">
   <div class="deck-grid">
-    <a class="deck-tile" href="pages/AI/MCP-zero-to-hero.html">
+    <div class="deck-tile">
       <span class="deck-num">DECK 02 / 04</span>
       <h3>MCP — Zero to Hero</h3>
       <p class="tagline">Host · Client · Server · Tools · Resources · Prompts · WebMCP · 2026 RC.</p>
@@ -448,8 +382,8 @@
         <li><a href="pages/AI/MCP-zero-to-hero.html#pitfalls">13 · Production pitfalls</a></li>
         <li><a href="pages/AI/MCP-zero-to-hero.html#next">14 · 2026-07-28 RC</a></li>
       </ul>
-      <span class="open-btn">Open MCP deck →</span>
-    </a>
+      <a class="open-btn" href="pages/AI/MCP-zero-to-hero.html">Open MCP deck →</a>
+</div>
   </div>
 </section>
 
@@ -464,7 +398,7 @@
 
 <section class="fade-in">
   <div class="deck-grid">
-    <a class="deck-tile" href="pages/AI/AgenticAI.html">
+    <div class="deck-tile">
       <span class="deck-num">DECK 03 / 04</span>
       <h3>Agentic AI — Beyond Generative AI</h3>
       <p class="tagline">Agent anatomy · Perceive→Reason→Act→Learn · agent types · ReAct · RAG agents in Python.</p>
@@ -485,8 +419,8 @@
         <li><a href="pages/AI/AgenticAI.html#demo">09 · RAG-backed agent demo</a></li>
         <li><a href="pages/AI/AgenticAI.html#future">10 · Why the buzz &amp; what's next</a></li>
       </ul>
-      <span class="open-btn">Open Agentic AI deck →</span>
-    </a>
+      <a class="open-btn" href="pages/AI/AgenticAI.html">Open Agentic AI deck →</a>
+</div>
   </div>
 </section>
 
@@ -501,7 +435,7 @@
 
 <section class="fade-in">
   <div class="deck-grid">
-    <a class="deck-tile" href="pages/AI/agentic-rag-zero-to-hero.html">
+    <div class="deck-tile">
       <span class="deck-num">DECK 04 / 04</span>
       <h3>Agentic RAG — Zero to Hero</h3>
       <p class="tagline">Reflection · planning · tool-use · multi-agent · memory · workflows · ADW.</p>
@@ -520,8 +454,8 @@
         <li><a href="pages/AI/agentic-rag-zero-to-hero.html#apps">07 · Industry use cases</a></li>
         <li><a href="pages/AI/agentic-rag-zero-to-hero.html#example">08 · Worked example — ADW</a></li>
       </ul>
-      <span class="open-btn">Open Agentic RAG deck →</span>
-    </a>
+      <a class="open-btn" href="pages/AI/agentic-rag-zero-to-hero.html">Open Agentic RAG deck →</a>
+</div>
     <a class="deck-tile" href="pages/AI/knowledge-graph.html">
       <span class="deck-num">AI COMPANION / BEGINNER TO STAFF</span>
       <h3>Knowledge Graphs</h3>
@@ -543,6 +477,47 @@
 </div>
 
 <section class="fade-in">
+  <figure class="learning-diagram">
+    <figcaption id="ai-landscape-caption">A practical map of the Applied AI guides</figcaption>
+    <svg viewBox="0 0 960 300" role="img" aria-labelledby="ai-landscape-title ai-landscape-description">
+      <title id="ai-landscape-title">How the Applied AI concepts build on one another</title>
+      <desc id="ai-landscape-description">A language model gains trusted knowledge through retrieval augmented generation. Model Context Protocol connects it to tools and data. Agentic AI plans and acts, while Agentic RAG combines iterative retrieval with that agent loop.</desc>
+      <defs>
+        <marker id="ai-flow-arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+          <path d="M0 0 10 5 0 10z" class="diagram-arrowhead"/>
+        </marker>
+      </defs>
+      <path d="M170 150h22v-60h20m-20 60v60h20" class="diagram-connector" marker-end="url(#ai-flow-arrow)"/>
+      <path d="M380 92c30 0 28 58 48 58m-48 58c30 0 28-58 48-58" class="diagram-connector" marker-end="url(#ai-flow-arrow)"/>
+      <path d="M665 150h55" class="diagram-connector" marker-end="url(#ai-flow-arrow)"/>
+      <g class="diagram-node">
+        <rect x="10" y="103" width="160" height="94" rx="14"/>
+        <text x="90" y="137" text-anchor="middle" class="diagram-title">LLM</text>
+        <text x="90" y="163" text-anchor="middle" class="diagram-copy">Generates answers</text>
+      </g>
+      <g class="diagram-node diagram-node-teal">
+        <rect x="212" y="43" width="168" height="94" rx="14"/>
+        <text x="296" y="77" text-anchor="middle" class="diagram-title">RAG</text>
+        <text x="296" y="103" text-anchor="middle" class="diagram-copy">Retrieves trusted context</text>
+      </g>
+      <g class="diagram-node diagram-node-amber">
+        <rect x="212" y="163" width="168" height="94" rx="14"/>
+        <text x="296" y="197" text-anchor="middle" class="diagram-title">MCP</text>
+        <text x="296" y="223" text-anchor="middle" class="diagram-copy">Connects tools and data</text>
+      </g>
+      <g class="diagram-node diagram-node-violet">
+        <rect x="428" y="103" width="238" height="94" rx="14"/>
+        <text x="547" y="137" text-anchor="middle" class="diagram-title">Agentic AI</text>
+        <text x="547" y="163" text-anchor="middle" class="diagram-copy">Plans, decides, and acts</text>
+      </g>
+      <g class="diagram-node diagram-node-blue">
+        <rect x="720" y="103" width="230" height="94" rx="14"/>
+        <text x="835" y="137" text-anchor="middle" class="diagram-title">Agentic RAG</text>
+        <text x="835" y="163" text-anchor="middle" class="diagram-copy">Combines retrieval with agent loops</text>
+      </g>
+    </svg>
+    <p class="diagram-note">The guides are complementary: retrieval grounds answers, MCP standardizes connections, and agent loops decide when to use them.</p>
+  </figure>
   <div class="cmp-table-wrap">
     <table class="cmp-table">
       <thead>
@@ -633,5 +608,6 @@ const io = new IntersectionObserver((entries) => {
 }, { threshold: 0.08 });
 document.querySelectorAll('.fade-in').forEach(el => io.observe(el));
 </script>
+<script src="pages/navigation.js" defer></script>
 </body>
 </html>

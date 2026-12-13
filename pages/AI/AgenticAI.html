@@ -17,13 +17,15 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="shared.css">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=Inter:wght@300;400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="../shared.css">
+<link rel="stylesheet" href="../inline-styles.css">
 </head>
 <body>
 
 <!-- ===== NAV ===== -->
-<nav>
+<nav aria-label="Main navigation">
   <div class="brand">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
       <circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>
@@ -568,7 +570,7 @@
   </div>
 
   <div class="code-block">
-    <div class="ctitle"><span class="dot" style="background:#ef5350"></span><span class="dot" style="background:#ffde00"></span><span class="dot" style="background:#66bb6a"></span> agent.py — the core perceive→reason→act→learn loop</div>
+    <div class="ctitle"><span class="dot u-style-3b252824dd"></span><span class="dot u-style-790e043975"></span><span class="dot u-style-9bcff95bda"></span> agent.py — the core perceive→reason→act→learn loop</div>
     <pre><span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass
 
 <span class="dec">@dataclass</span>
@@ -612,7 +614,7 @@
   which one to call — this is the heart of <strong>tool / function calling</strong>.</p>
 
   <div class="code-block">
-    <div class="ctitle"><span class="dot" style="background:#ef5350"></span><span class="dot" style="background:#ffde00"></span><span class="dot" style="background:#66bb6a"></span> wire_tools.py</div>
+    <div class="ctitle"><span class="dot u-style-3b252824dd"></span><span class="dot u-style-790e043975"></span><span class="dot u-style-9bcff95bda"></span> wire_tools.py</div>
     <pre><span class="cm"># --- define a couple of tools the agent is allowed to call ---</span>
 <span class="kw">def</span> <span class="fn">web_search</span>(args):
     <span class="kw">return</span> search_api.query(args[<span class="str">"q"</span>])[:<span class="num">3</span>]
@@ -760,7 +762,7 @@ agent.run(<span class="str">"Find this week's AI news and email a summary to dev
   No framework needed — just a prompt contract and a small parser.</p>
 
   <div class="code-block">
-    <div class="ctitle"><span class="dot" style="background:#ef5350"></span><span class="dot" style="background:#ffde00"></span><span class="dot" style="background:#66bb6a"></span> react.py</div>
+    <div class="ctitle"><span class="dot u-style-3b252824dd"></span><span class="dot u-style-790e043975"></span><span class="dot u-style-9bcff95bda"></span> react.py</div>
     <pre><span class="kw">import</span> json
 
 REACT_PROMPT = <span class="str">"""You can use tools. Always answer in this format:
@@ -824,7 +826,7 @@ Final: &lt;the answer&gt;"""</span>
   prompting.</p>
 
   <div class="code-block">
-    <div class="ctitle"><span class="dot" style="background:#ef5350"></span><span class="dot" style="background:#ffde00"></span><span class="dot" style="background:#66bb6a"></span> graph.py</div>
+    <div class="ctitle"><span class="dot u-style-3b252824dd"></span><span class="dot u-style-790e043975"></span><span class="dot u-style-9bcff95bda"></span> graph.py</div>
     <pre><span class="kw">from</span> langgraph.graph <span class="kw">import</span> StateGraph, END
 
 <span class="kw">class</span> <span class="cls">State</span>(<span class="cls">TypedDict</span>):
@@ -873,7 +875,7 @@ app.invoke({<span class="str">"goal"</span>: <span class="str">"Reconcile Q2 inv
 
 <section class="fade-in">
   <div class="code-block">
-    <div class="ctitle"><span class="dot" style="background:#ef5350"></span><span class="dot" style="background:#ffde00"></span><span class="dot" style="background:#66bb6a"></span> travel_buddy.py — a grounded RAG agent</div>
+    <div class="ctitle"><span class="dot u-style-3b252824dd"></span><span class="dot u-style-790e043975"></span><span class="dot u-style-9bcff95bda"></span> travel_buddy.py — a grounded RAG agent</div>
     <pre><span class="cm"># 1. INDEX — embed documents into a vector store (one-time, build step)</span>
 docs   = load_pdf(<span class="str">"delhi_tourism.pdf"</span>)
 chunks = split(docs, size=<span class="num">800</span>, overlap=<span class="num">120</span>)
@@ -1034,5 +1036,6 @@ const updateInternalNav = () => {
 window.addEventListener('scroll', updateInternalNav, { passive: true });
 updateInternalNav();
 </script>
+<script src="../navigation.js" defer></script>
 </body>
 </html>

@@ -17,13 +17,15 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="shared.css">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=Inter:wght@300;400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="../shared.css">
+<link rel="stylesheet" href="../inline-styles.css">
 </head>
 <body>
 
 <!-- ===== NAV ===== -->
-<nav>
+<nav aria-label="Main navigation">
   <div class="brand">
     <svg viewBox="0 0 100 100" fill="none" aria-hidden="true">
       <circle cx="34" cy="30" r="9" fill="#4f46e5"/>
@@ -144,9 +146,9 @@
 
       <!-- Kafka core -->
       <rect x="320" y="60" width="180" height="120" rx="16" fill="#0f172a" class="svg-pulse"/>
-      <text x="410" y="105" text-anchor="middle" class="svg-text-w" style="font-size:16px">Apache Kafka</text>
-      <text x="410" y="128" text-anchor="middle" style="fill:#94a3b8;font-family:var(--mono);font-size:11px">ordered event log</text>
-      <text x="410" y="150" text-anchor="middle" style="fill:#34d399;font-family:var(--mono);font-size:11px">durable · distributed</text>
+      <text x="410" y="105" text-anchor="middle" class="svg-text-w u-style-1444c6eaca">Apache Kafka</text>
+      <text x="410" y="128" text-anchor="middle" class="u-style-71679c09fc">ordered event log</text>
+      <text x="410" y="150" text-anchor="middle" class="u-style-59064f7f6c">durable · distributed</text>
 
       <!-- Consumers -->
       <rect x="656" y="30" width="150" height="40" rx="8" fill="#f0fdfa" stroke="#0d9488"/>
@@ -225,7 +227,7 @@
   </div>
 
   <div class="cmp-grid">
-    <div class="diagram-card compact" style="margin:0">
+    <div class="diagram-card compact u-style-1169661891">
       <h4>❌ Without Kafka — Spaghetti</h4>
       <svg viewBox="0 0 380 300" role="img" aria-label="Many-to-many tangled connections without Kafka">
         <!-- left services -->
@@ -249,11 +251,11 @@
           <path d="M120 187 L260 47"/><path d="M120 187 L260 117"/><path d="M120 187 L260 187"/><path d="M120 187 L260 257"/>
           <path d="M120 257 L260 47"/><path d="M120 257 L260 117"/><path d="M120 257 L260 187"/><path d="M120 257 L260 257"/>
         </g>
-        <text x="190" y="295" text-anchor="middle" style="fill:#e11d48;font-family:var(--mono);font-size:11px;font-weight:600">16 fragile point-to-point links</text>
+        <text x="190" y="295" text-anchor="middle" class="u-style-5ad4e90134">16 fragile point-to-point links</text>
       </svg>
     </div>
 
-    <div class="diagram-card compact" style="margin:0">
+    <div class="diagram-card compact u-style-1169661891">
       <h4>✅ With Kafka — Hub</h4>
       <svg viewBox="0 0 380 300" role="img" aria-label="Star topology with Kafka in the middle">
         <!-- left services -->
@@ -266,7 +268,7 @@
         <!-- hub -->
         <rect x="150" y="120" width="80" height="64" rx="12" fill="#0f172a" class="svg-pulse"/>
         <text x="190" y="148" text-anchor="middle" class="svg-text-w">Kafka</text>
-        <text x="190" y="166" text-anchor="middle" style="fill:#34d399;font-family:var(--mono);font-size:9px">hub</text>
+        <text x="190" y="166" text-anchor="middle" class="u-style-699e4becd8">hub</text>
         <!-- right services -->
         <g>
           <rect x="268" y="30" width="92" height="34" rx="7" fill="#f0fdfa" stroke="#0d9488"/><text x="314" y="52" text-anchor="middle" class="svg-text-sm">Service E</text>
@@ -285,7 +287,7 @@
           <path d="M230 158 C250 165 260 175 268 187" class="svg-edge-teal"/>
           <path d="M230 170 C250 180 260 230 268 257" class="svg-edge-teal"/>
         </g>
-        <text x="190" y="295" text-anchor="middle" style="fill:#4f46e5;font-family:var(--mono);font-size:11px;font-weight:600">8 links · add a service = 1 link</text>
+        <text x="190" y="295" text-anchor="middle" class="u-style-7996665070">8 links · add a service = 1 link</text>
       </svg>
     </div>
   </div>
@@ -322,7 +324,7 @@
 
       <!-- topic -->
       <rect x="320" y="80" width="180" height="100" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
-      <text x="410" y="120" text-anchor="middle" class="svg-text" style="fill:#b45309">📨 Topic</text>
+      <text x="410" y="120" text-anchor="middle" class="svg-text u-style-3e119f88a2">📨 Topic</text>
       <text x="410" y="142" text-anchor="middle" class="svg-text-sm">"payments"</text>
       <text x="410" y="162" text-anchor="middle" class="svg-text-sm">named channel</text>
 
@@ -466,7 +468,7 @@
       <div class="panel-visual">
         <svg viewBox="0 0 300 180" width="100%" role="img" aria-label="Producer broker consumer">
           <rect x="10" y="70" width="80" height="44" rx="9" fill="#eef2ff" stroke="#4f46e5"/><text x="50" y="97" text-anchor="middle" class="svg-text-sm">Producer</text>
-          <rect x="115" y="60" width="70" height="64" rx="11" fill="#fff7ed" stroke="#d97706"/><text x="150" y="90" text-anchor="middle" class="svg-text" style="fill:#b45309">🔀</text><text x="150" y="108" text-anchor="middle" class="svg-text-sm">Broker</text>
+          <rect x="115" y="60" width="70" height="64" rx="11" fill="#fff7ed" stroke="#d97706"/><text x="150" y="90" text-anchor="middle" class="svg-text u-style-3e119f88a2">🔀</text><text x="150" y="108" text-anchor="middle" class="svg-text-sm">Broker</text>
           <rect x="210" y="70" width="80" height="44" rx="9" fill="#f0fdfa" stroke="#0d9488"/><text x="250" y="97" text-anchor="middle" class="svg-text-sm">Consumer</text>
           <path d="M90 92 H115" class="svg-edge-active"/>
           <path d="M185 92 H210" class="svg-edge-teal"/>
@@ -491,10 +493,10 @@
       <div class="panel-visual">
         <svg viewBox="0 0 300 190" width="100%" role="img" aria-label="Cluster of three brokers">
           <rect x="20" y="20" width="260" height="150" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="5 4"/>
-          <text x="150" y="40" text-anchor="middle" class="svg-text-sm" style="fill:#475569">Kafka Cluster</text>
-          <rect x="40" y="60" width="64" height="86" rx="9" fill="#0f172a"/><text x="72" y="108" text-anchor="middle" class="svg-text-w" style="font-size:11px">Broker 1</text>
-          <rect x="118" y="60" width="64" height="86" rx="9" fill="#0f172a"/><text x="150" y="108" text-anchor="middle" class="svg-text-w" style="font-size:11px">Broker 2</text>
-          <rect x="196" y="60" width="64" height="86" rx="9" fill="#0f172a"/><text x="228" y="108" text-anchor="middle" class="svg-text-w" style="font-size:11px">Broker 3</text>
+          <text x="150" y="40" text-anchor="middle" class="svg-text-sm u-style-a7e0e05f51">Kafka Cluster</text>
+          <rect x="40" y="60" width="64" height="86" rx="9" fill="#0f172a"/><text x="72" y="108" text-anchor="middle" class="svg-text-w u-style-11a508128d">Broker 1</text>
+          <rect x="118" y="60" width="64" height="86" rx="9" fill="#0f172a"/><text x="150" y="108" text-anchor="middle" class="svg-text-w u-style-11a508128d">Broker 2</text>
+          <rect x="196" y="60" width="64" height="86" rx="9" fill="#0f172a"/><text x="228" y="108" text-anchor="middle" class="svg-text-w u-style-11a508128d">Broker 3</text>
         </svg>
       </div>
     </div>
@@ -516,7 +518,7 @@
       <div class="panel-visual">
         <svg viewBox="0 0 300 180" width="100%" role="img" aria-label="Topic with messages">
           <rect x="30" y="55" width="240" height="70" rx="11" fill="#fff7ed" stroke="#d97706"/>
-          <text x="150" y="48" text-anchor="middle" class="svg-text-sm" style="fill:#b45309">Topic: "orders"</text>
+          <text x="150" y="48" text-anchor="middle" class="svg-text-sm u-style-3e119f88a2">Topic: "orders"</text>
           <rect x="46" y="75" width="34" height="30" rx="5" fill="#fde68a"/><text x="63" y="95" text-anchor="middle" class="svg-text-sm">m0</text>
           <rect x="86" y="75" width="34" height="30" rx="5" fill="#fde68a"/><text x="103" y="95" text-anchor="middle" class="svg-text-sm">m1</text>
           <rect x="126" y="75" width="34" height="30" rx="5" fill="#fde68a"/><text x="143" y="95" text-anchor="middle" class="svg-text-sm">m2</text>
@@ -542,7 +544,7 @@
       </div>
       <div class="panel-visual">
         <svg viewBox="0 0 300 190" width="100%" role="img" aria-label="Topic split into three partitions">
-          <text x="150" y="24" text-anchor="middle" class="svg-text-sm" style="fill:#b45309">Topic "orders" → 3 partitions</text>
+          <text x="150" y="24" text-anchor="middle" class="svg-text-sm u-style-3e119f88a2">Topic "orders" → 3 partitions</text>
           <rect x="30" y="40" width="240" height="34" rx="7" fill="#eef2ff" stroke="#4f46e5"/><text x="44" y="62" class="svg-text-sm">P0</text><text x="150" y="62" text-anchor="middle" class="svg-text-sm">m0 · m3 · m6 →</text>
           <rect x="30" y="84" width="240" height="34" rx="7" fill="#f0fdfa" stroke="#0d9488"/><text x="44" y="106" class="svg-text-sm">P1</text><text x="150" y="106" text-anchor="middle" class="svg-text-sm">m1 · m4 · m7 →</text>
           <rect x="30" y="128" width="240" height="34" rx="7" fill="#fff7ed" stroke="#d97706"/><text x="44" y="150" class="svg-text-sm">P2</text><text x="150" y="150" text-anchor="middle" class="svg-text-sm">m2 · m5 · m8 →</text>
@@ -571,8 +573,8 @@
           <rect x="116" y="60" width="44" height="40" rx="6" fill="#dcfce7" stroke="#16a34a"/><text x="138" y="85" text-anchor="middle" class="svg-text-sm">2</text>
           <rect x="164" y="60" width="44" height="40" rx="6" fill="#dcfce7" stroke="#16a34a"/><text x="186" y="85" text-anchor="middle" class="svg-text-sm">3</text>
           <rect x="212" y="60" width="44" height="40" rx="6" fill="#fef9c3" stroke="#d97706" stroke-width="2"/><text x="234" y="85" text-anchor="middle" class="svg-text-sm">4 ⤺</text>
-          <text x="234" y="125" text-anchor="middle" class="svg-text-sm" style="fill:#d97706">resume here</text>
-          <text x="42" y="40" text-anchor="middle" class="svg-text-sm" style="fill:#16a34a">already read</text>
+          <text x="234" y="125" text-anchor="middle" class="svg-text-sm u-style-d6137ce145">resume here</text>
+          <text x="42" y="40" text-anchor="middle" class="svg-text-sm u-style-acccff3add">already read</text>
         </svg>
       </div>
     </div>
@@ -617,15 +619,15 @@
           <li>Historically, Kafka used <strong>ZooKeeper</strong> to coordinate brokers and track cluster state.</li>
           <li>It manages broker membership, leader election, topic/partition metadata, and configs.</li>
           <li>Think of it as the <strong>manager</strong> of your brokers.</li>
-          <li><strong>Modern Kafka (KRaft mode)</strong> replaces ZooKeeper with a built-in Raft quorum — fewer moving parts. More in the <a href="#expert" style="color:var(--brand)">Expert</a> section.</li>
+          <li><strong>Modern Kafka (KRaft mode)</strong> replaces ZooKeeper with a built-in Raft quorum — fewer moving parts. More in the <a href="#expert" class="u-style-7483d9ded8">Expert</a> section.</li>
         </ul>
       </div>
       <div class="panel-visual">
         <svg viewBox="0 0 300 190" width="100%" role="img" aria-label="ZooKeeper coordinating brokers">
-          <rect x="100" y="20" width="100" height="40" rx="9" fill="#ede9fe" stroke="#7c3aed"/><text x="150" y="45" text-anchor="middle" class="svg-text" style="fill:#6d28d9">🦓 ZooKeeper</text>
-          <rect x="30" y="120" width="64" height="44" rx="8" fill="#0f172a"/><text x="62" y="147" text-anchor="middle" class="svg-text-w" style="font-size:10px">Broker 1</text>
-          <rect x="118" y="120" width="64" height="44" rx="8" fill="#0f172a"/><text x="150" y="147" text-anchor="middle" class="svg-text-w" style="font-size:10px">Broker 2</text>
-          <rect x="206" y="120" width="64" height="44" rx="8" fill="#0f172a"/><text x="238" y="147" text-anchor="middle" class="svg-text-w" style="font-size:10px">Broker 3</text>
+          <rect x="100" y="20" width="100" height="40" rx="9" fill="#ede9fe" stroke="#7c3aed"/><text x="150" y="45" text-anchor="middle" class="svg-text u-style-0b188e3498">🦓 ZooKeeper</text>
+          <rect x="30" y="120" width="64" height="44" rx="8" fill="#0f172a"/><text x="62" y="147" text-anchor="middle" class="svg-text-w u-style-0d5be05fd9">Broker 1</text>
+          <rect x="118" y="120" width="64" height="44" rx="8" fill="#0f172a"/><text x="150" y="147" text-anchor="middle" class="svg-text-w u-style-0d5be05fd9">Broker 2</text>
+          <rect x="206" y="120" width="64" height="44" rx="8" fill="#0f172a"/><text x="238" y="147" text-anchor="middle" class="svg-text-w u-style-0d5be05fd9">Broker 3</text>
           <path d="M140 60 L62 120" class="svg-edge"/>
           <path d="M150 60 V120" class="svg-edge"/>
           <path d="M160 60 L238 120" class="svg-edge"/>
@@ -662,7 +664,7 @@
       <text x="90" y="153" text-anchor="middle" class="svg-text-sm">key = userId</text>
 
       <rect x="230" y="110" width="150" height="56" rx="10" fill="#ede9fe" stroke="#7c3aed"/>
-      <text x="305" y="134" text-anchor="middle" class="svg-text" style="fill:#6d28d9">hash(key)</text>
+      <text x="305" y="134" text-anchor="middle" class="svg-text u-style-0b188e3498">hash(key)</text>
       <text x="305" y="153" text-anchor="middle" class="svg-text-sm">% partitions</text>
 
       <!-- partitions -->
@@ -735,18 +737,18 @@
       <rect x="30" y="60" width="180" height="36" rx="7" fill="#eef2ff" stroke="#4f46e5"/><text x="120" y="84" text-anchor="middle" class="svg-text-sm">Partition 0</text>
       <rect x="30" y="132" width="180" height="36" rx="7" fill="#f0fdfa" stroke="#0d9488"/><text x="120" y="156" text-anchor="middle" class="svg-text-sm">Partition 1</text>
       <rect x="30" y="204" width="180" height="36" rx="7" fill="#fff7ed" stroke="#d97706"/><text x="120" y="228" text-anchor="middle" class="svg-text-sm">Partition 2</text>
-      <text x="120" y="40" text-anchor="middle" class="svg-text" style="fill:#475569">Topic "orders"</text>
+      <text x="120" y="40" text-anchor="middle" class="svg-text u-style-a7e0e05f51">Topic "orders"</text>
 
       <!-- group A (billing) -->
       <rect x="330" y="30" width="200" height="110" rx="12" fill="#f8fafc" stroke="#4f46e5" stroke-dasharray="5 4"/>
-      <text x="430" y="50" text-anchor="middle" class="svg-text-sm" style="fill:#4f46e5">Group: billing (scales work)</text>
+      <text x="430" y="50" text-anchor="middle" class="svg-text-sm u-style-4f5cf3b16b">Group: billing (scales work)</text>
       <rect x="350" y="62" width="76" height="30" rx="6" fill="#eef2ff" stroke="#4f46e5"/><text x="388" y="82" text-anchor="middle" class="svg-text-sm">C1</text>
       <rect x="434" y="62" width="76" height="30" rx="6" fill="#eef2ff" stroke="#4f46e5"/><text x="472" y="82" text-anchor="middle" class="svg-text-sm">C2</text>
       <rect x="392" y="100" width="76" height="30" rx="6" fill="#eef2ff" stroke="#4f46e5"/><text x="430" y="120" text-anchor="middle" class="svg-text-sm">C3</text>
 
       <!-- group B (analytics) -->
       <rect x="330" y="170" width="200" height="90" rx="12" fill="#f8fafc" stroke="#0d9488" stroke-dasharray="5 4"/>
-      <text x="430" y="190" text-anchor="middle" class="svg-text-sm" style="fill:#0d9488">Group: analytics (own copy)</text>
+      <text x="430" y="190" text-anchor="middle" class="svg-text-sm u-style-621ecc1580">Group: analytics (own copy)</text>
       <rect x="370" y="202" width="120" height="34" rx="6" fill="#f0fdfa" stroke="#0d9488"/><text x="430" y="224" text-anchor="middle" class="svg-text-sm">Consumer X</text>
 
       <!-- edges: each partition to one consumer in group A -->
@@ -810,18 +812,18 @@
 
       <!-- leader -->
       <rect x="240" y="30" width="200" height="76" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2" class="svg-pulse"/>
-      <text x="340" y="60" text-anchor="middle" class="svg-text" style="fill:#15803d">👑 Leader — Broker 1</text>
+      <text x="340" y="60" text-anchor="middle" class="svg-text u-style-1ee505bf59">👑 Leader — Broker 1</text>
       <text x="340" y="82" text-anchor="middle" class="svg-text-sm">Partition 0 (writable)</text>
 
       <!-- followers -->
       <rect x="240" y="150" width="200" height="50" rx="10" fill="#f0fdfa" stroke="#0d9488"/>
-      <text x="340" y="180" text-anchor="middle" class="svg-text" style="fill:#0f766e">Follower — Broker 2</text>
+      <text x="340" y="180" text-anchor="middle" class="svg-text u-style-578835ada8">Follower — Broker 2</text>
       <rect x="240" y="214" width="200" height="50" rx="10" fill="#f0fdfa" stroke="#0d9488"/>
-      <text x="340" y="244" text-anchor="middle" class="svg-text" style="fill:#0f766e">Follower — Broker 3</text>
+      <text x="340" y="244" text-anchor="middle" class="svg-text u-style-578835ada8">Follower — Broker 3</text>
 
       <!-- ISR label -->
       <rect x="500" y="120" width="290" height="120" rx="12" fill="#fff7ed" stroke="#d97706" stroke-dasharray="5 4"/>
-      <text x="645" y="148" text-anchor="middle" class="svg-text" style="fill:#b45309">In-Sync Replicas (ISR)</text>
+      <text x="645" y="148" text-anchor="middle" class="svg-text u-style-3e119f88a2">In-Sync Replicas (ISR)</text>
       <text x="645" y="172" text-anchor="middle" class="svg-text-sm">Leader + caught-up followers</text>
       <text x="645" y="196" text-anchor="middle" class="svg-text-sm">acks=all waits for the whole ISR</text>
       <text x="645" y="220" text-anchor="middle" class="svg-text-sm">Leader dies → a follower is promoted</text>
@@ -921,23 +923,23 @@
     <h4>Where the Offset Commit Happens Decides Everything</h4>
     <svg viewBox="0 0 820 200" role="img" aria-label="Order of process and commit defines delivery semantics">
       <!-- at most once -->
-      <text x="20" y="40" class="svg-text" style="fill:#e11d48">At-most-once</text>
+      <text x="20" y="40" class="svg-text u-style-bff72e9ddb">At-most-once</text>
       <rect x="180" y="20" width="120" height="34" rx="7" fill="#fff1f3" stroke="#e11d48"/><text x="240" y="42" text-anchor="middle" class="svg-text-sm">commit offset</text>
       <rect x="330" y="20" width="120" height="34" rx="7" fill="#f8fafc" stroke="#475569"/><text x="390" y="42" text-anchor="middle" class="svg-text-sm">process</text>
       <path d="M300 37 H330" class="svg-edge"/>
-      <text x="520" y="42" class="svg-text-sm" style="fill:#e11d48">crash between = message lost</text>
+      <text x="520" y="42" class="svg-text-sm u-style-bff72e9ddb">crash between = message lost</text>
 
       <!-- at least once -->
-      <text x="20" y="110" class="svg-text" style="fill:#0284c7">At-least-once</text>
+      <text x="20" y="110" class="svg-text u-style-b4aef04b70">At-least-once</text>
       <rect x="180" y="90" width="120" height="34" rx="7" fill="#eff6ff" stroke="#0284c7"/><text x="240" y="112" text-anchor="middle" class="svg-text-sm">process</text>
       <rect x="330" y="90" width="120" height="34" rx="7" fill="#eff6ff" stroke="#0284c7"/><text x="390" y="112" text-anchor="middle" class="svg-text-sm">commit offset</text>
       <path d="M300 107 H330" class="svg-edge"/>
-      <text x="520" y="112" class="svg-text-sm" style="fill:#0284c7">crash between = re-read (dup)</text>
+      <text x="520" y="112" class="svg-text-sm u-style-b4aef04b70">crash between = re-read (dup)</text>
 
       <!-- exactly once -->
-      <text x="20" y="180" class="svg-text" style="fill:#16a34a">Exactly-once</text>
+      <text x="20" y="180" class="svg-text u-style-acccff3add">Exactly-once</text>
       <rect x="180" y="160" width="270" height="34" rx="7" fill="#f0fdf4" stroke="#16a34a"/><text x="315" y="182" text-anchor="middle" class="svg-text-sm">process + commit in one transaction</text>
-      <text x="520" y="182" class="svg-text-sm" style="fill:#16a34a">all-or-nothing = no loss, no dup</text>
+      <text x="520" y="182" class="svg-text-sm u-style-acccff3add">all-or-nothing = no loss, no dup</text>
     </svg>
   </div>
 
@@ -1175,16 +1177,16 @@
       <rect x="20" y="160" width="120" height="38" rx="8" fill="#eef2ff" stroke="#4f46e5"/><text x="80" y="184" text-anchor="middle" class="svg-text-sm">IoT Devices</text>
 
       <!-- connect in -->
-      <rect x="190" y="90" width="90" height="58" rx="9" fill="#ede9fe" stroke="#7c3aed"/><text x="235" y="115" text-anchor="middle" class="svg-text-sm" style="fill:#6d28d9">Kafka</text><text x="235" y="132" text-anchor="middle" class="svg-text-sm" style="fill:#6d28d9">Connect</text>
+      <rect x="190" y="90" width="90" height="58" rx="9" fill="#ede9fe" stroke="#7c3aed"/><text x="235" y="115" text-anchor="middle" class="svg-text-sm u-style-0b188e3498">Kafka</text><text x="235" y="132" text-anchor="middle" class="svg-text-sm u-style-0b188e3498">Connect</text>
 
       <!-- kafka core -->
-      <rect x="330" y="60" width="150" height="120" rx="14" fill="#0f172a" class="svg-pulse"/><text x="405" y="105" text-anchor="middle" class="svg-text-w">Kafka</text><text x="405" y="126" text-anchor="middle" style="fill:#94a3b8;font-family:var(--mono);font-size:10px">topics · partitions</text><text x="405" y="146" text-anchor="middle" style="fill:#34d399;font-family:var(--mono);font-size:10px">KRaft · RF=3</text>
+      <rect x="330" y="60" width="150" height="120" rx="14" fill="#0f172a" class="svg-pulse"/><text x="405" y="105" text-anchor="middle" class="svg-text-w">Kafka</text><text x="405" y="126" text-anchor="middle" class="u-style-3653a997ec">topics · partitions</text><text x="405" y="146" text-anchor="middle" class="u-style-2c317e14ca">KRaft · RF=3</text>
 
       <!-- streams -->
-      <rect x="330" y="210" width="150" height="50" rx="10" fill="#f0fdfa" stroke="#0d9488"/><text x="405" y="235" text-anchor="middle" class="svg-text-sm" style="fill:#0f766e">Kafka Streams</text><text x="405" y="251" text-anchor="middle" class="svg-text-sm">join · window · agg</text>
+      <rect x="330" y="210" width="150" height="50" rx="10" fill="#f0fdfa" stroke="#0d9488"/><text x="405" y="235" text-anchor="middle" class="svg-text-sm u-style-578835ada8">Kafka Streams</text><text x="405" y="251" text-anchor="middle" class="svg-text-sm">join · window · agg</text>
 
       <!-- connect out -->
-      <rect x="540" y="90" width="90" height="58" rx="9" fill="#ede9fe" stroke="#7c3aed"/><text x="585" y="115" text-anchor="middle" class="svg-text-sm" style="fill:#6d28d9">Kafka</text><text x="585" y="132" text-anchor="middle" class="svg-text-sm" style="fill:#6d28d9">Connect</text>
+      <rect x="540" y="90" width="90" height="58" rx="9" fill="#ede9fe" stroke="#7c3aed"/><text x="585" y="115" text-anchor="middle" class="svg-text-sm u-style-0b188e3498">Kafka</text><text x="585" y="132" text-anchor="middle" class="svg-text-sm u-style-0b188e3498">Connect</text>
 
       <!-- sinks -->
       <rect x="680" y="40" width="120" height="38" rx="8" fill="#f0fdfa" stroke="#0d9488"/><text x="740" y="64" text-anchor="middle" class="svg-text-sm">Data Lake / S3</text>
@@ -1206,7 +1208,7 @@
   </div>
 
   <div class="code-block">
-    <div class="ctitle"><span class="dot" style="background:#f472b6"></span><span class="dot" style="background:#fbbf24"></span><span class="dot" style="background:#34d399"></span>&nbsp;&nbsp;kafka_streams_wordcount.java — stateful stream processing</div>
+    <div class="ctitle"><span class="dot u-style-9af0f165cd"></span><span class="dot u-style-b1858abd49"></span><span class="dot u-style-b4767ff323"></span>&nbsp;&nbsp;kafka_streams_wordcount.java — stateful stream processing</div>
 <pre><span class="cm">// Read a stream, count words in real time, write results back to Kafka</span>
 <span class="cls">StreamsBuilder</span> builder = <span class="kw">new</span> <span class="cls">StreamsBuilder</span>();
 
@@ -1273,7 +1275,7 @@ lines
      SENIOR-ENGINEER DEEP-DIVE BANNER
 ============================================================ -->
 <section class="fade-in">
-  <div class="big-quote" style="border-left-color:var(--rose)">
+  <div class="big-quote u-style-44b41a0ea4">
     <span>Senior Engineer Deep Dive.</span> You know the components. Now master the seven hard problems that
     decide whether a Kafka platform survives production: rebalancing, offsets, the controller, schema
     evolution, retention, security, and observability.
@@ -1329,7 +1331,7 @@ lines
     <div class="diagram-scroll">
       <svg viewBox="0 0 860 300" role="img" aria-label="Before and after adding a partition and rebalancing consumers">
         <!-- BEFORE -->
-        <text x="160" y="30" text-anchor="middle" class="svg-text" style="fill:#475569">BEFORE · 2 partitions</text>
+        <text x="160" y="30" text-anchor="middle" class="svg-text u-style-a7e0e05f51">BEFORE · 2 partitions</text>
         <rect x="30" y="55" width="110" height="34" rx="7" fill="#eef2ff" stroke="#4f46e5"/><text x="85" y="77" text-anchor="middle" class="svg-text-sm">P0</text>
         <rect x="30" y="105" width="110" height="34" rx="7" fill="#f0fdfa" stroke="#0d9488"/><text x="85" y="127" text-anchor="middle" class="svg-text-sm">P1</text>
         <rect x="180" y="55" width="110" height="34" rx="7" fill="#f8fafc" stroke="#475569"/><text x="235" y="77" text-anchor="middle" class="svg-text-sm">Consumer 1</text>
@@ -1339,14 +1341,14 @@ lines
 
         <!-- REBALANCE burst -->
         <rect x="330" y="70" width="180" height="120" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2" class="svg-pulse"/>
-        <text x="420" y="105" text-anchor="middle" class="svg-text" style="fill:#b45309">⚖️ REBALANCE</text>
+        <text x="420" y="105" text-anchor="middle" class="svg-text u-style-3e119f88a2">⚖️ REBALANCE</text>
         <text x="420" y="128" text-anchor="middle" class="svg-text-sm">brief stop-the-world</text>
         <text x="420" y="148" text-anchor="middle" class="svg-text-sm">partitions revoked</text>
         <text x="420" y="168" text-anchor="middle" class="svg-text-sm">+ reassigned</text>
         <path d="M290 100 C310 110 315 120 330 125" class="svg-edge"/>
 
         <!-- AFTER -->
-        <text x="700" y="30" text-anchor="middle" class="svg-text" style="fill:#475569">AFTER · 3 partitions</text>
+        <text x="700" y="30" text-anchor="middle" class="svg-text u-style-a7e0e05f51">AFTER · 3 partitions</text>
         <rect x="560" y="45" width="100" height="30" rx="7" fill="#eef2ff" stroke="#4f46e5"/><text x="610" y="65" text-anchor="middle" class="svg-text-sm">P0</text>
         <rect x="560" y="92" width="100" height="30" rx="7" fill="#f0fdfa" stroke="#0d9488"/><text x="610" y="112" text-anchor="middle" class="svg-text-sm">P1</text>
         <rect x="560" y="139" width="100" height="30" rx="7" fill="#fef9c3" stroke="#d97706"/><text x="610" y="159" text-anchor="middle" class="svg-text-sm">P2 (new)</text>
@@ -1357,7 +1359,7 @@ lines
         <path d="M660 107 H710" class="svg-edge-teal"/>
         <path d="M660 154 H710" class="svg-edge-active"/>
         <path d="M510 130 C535 140 545 150 560 154" class="svg-edge"/>
-        <text x="430" y="230" text-anchor="middle" class="svg-text-sm" style="fill:#e11d48">⚠ During the rebalance, consumption pauses — and the new P2 starts empty until fresh data arrives.</text>
+        <text x="430" y="230" text-anchor="middle" class="svg-text-sm u-style-bff72e9ddb">⚠ During the rebalance, consumption pauses — and the new P2 starts empty until fresh data arrives.</text>
       </svg>
     </div>
     <div class="scroll-hint">swipe to explore</div>
@@ -1416,14 +1418,14 @@ lines
         <rect x="250" y="60" width="180" height="120" rx="14" fill="#0f172a" class="svg-pulse"/>
         <text x="340" y="100" text-anchor="middle" class="svg-text-w">Partition log</text>
         <g>
-          <rect x="268" y="120" width="28" height="28" rx="4" fill="#334155"/><text x="282" y="139" text-anchor="middle" style="fill:#94a3b8;font-family:var(--mono);font-size:10px">0</text>
-          <rect x="300" y="120" width="28" height="28" rx="4" fill="#334155"/><text x="314" y="139" text-anchor="middle" style="fill:#94a3b8;font-family:var(--mono);font-size:10px">1</text>
-          <rect x="332" y="120" width="28" height="28" rx="4" fill="#1e293b" stroke="#34d399"/><text x="346" y="139" text-anchor="middle" style="fill:#34d399;font-family:var(--mono);font-size:10px">2</text>
-          <rect x="364" y="120" width="28" height="28" rx="4" fill="#334155"/><text x="378" y="139" text-anchor="middle" style="fill:#94a3b8;font-family:var(--mono);font-size:10px">3</text>
+          <rect x="268" y="120" width="28" height="28" rx="4" fill="#334155"/><text x="282" y="139" text-anchor="middle" class="u-style-3653a997ec">0</text>
+          <rect x="300" y="120" width="28" height="28" rx="4" fill="#334155"/><text x="314" y="139" text-anchor="middle" class="u-style-3653a997ec">1</text>
+          <rect x="332" y="120" width="28" height="28" rx="4" fill="#1e293b" stroke="#34d399"/><text x="346" y="139" text-anchor="middle" class="u-style-2c317e14ca">2</text>
+          <rect x="364" y="120" width="28" height="28" rx="4" fill="#334155"/><text x="378" y="139" text-anchor="middle" class="u-style-3653a997ec">3</text>
         </g>
 
         <rect x="520" y="80" width="280" height="90" rx="12" fill="#fff7ed" stroke="#d97706" stroke-dasharray="5 4"/>
-        <text x="660" y="108" text-anchor="middle" class="svg-text" style="fill:#b45309">__consumer_offsets</text>
+        <text x="660" y="108" text-anchor="middle" class="svg-text u-style-3e119f88a2">__consumer_offsets</text>
         <text x="660" y="130" text-anchor="middle" class="svg-text-sm">internal compacted topic</text>
         <text x="660" y="150" text-anchor="middle" class="svg-text-sm">group → topic → partition → offset</text>
 
@@ -1468,7 +1470,7 @@ lines
   </div>
 
   <div class="code-block">
-    <div class="ctitle"><span class="dot" style="background:#f472b6"></span><span class="dot" style="background:#fbbf24"></span><span class="dot" style="background:#34d399"></span>&nbsp;&nbsp;exactly_once_consumer.java — read-committed + manual commit</div>
+    <div class="ctitle"><span class="dot u-style-9af0f165cd"></span><span class="dot u-style-b1858abd49"></span><span class="dot u-style-b4767ff323"></span>&nbsp;&nbsp;exactly_once_consumer.java — read-committed + manual commit</div>
 <pre><span class="cm">// Exactly-once consumer: control offsets explicitly, read only committed data</span>
 props.<span class="fn">put</span>(<span class="str">"enable.auto.commit"</span>,  <span class="str">"false"</span>);          <span class="cm">// we commit, not Kafka</span>
 props.<span class="fn">put</span>(<span class="str">"isolation.level"</span>,    <span class="str">"read_committed"</span>);  <span class="cm">// skip aborted txns</span>
@@ -1510,33 +1512,33 @@ props.<span class="fn">put</span>(<span class="str">"isolation.level"</span>,   
     <div class="diagram-scroll">
       <svg viewBox="0 0 860 300" role="img" aria-label="ZooKeeper-based controller versus KRaft controller quorum">
         <!-- ZK era -->
-        <text x="210" y="28" text-anchor="middle" class="svg-text" style="fill:#6d28d9">Legacy · ZooKeeper</text>
-        <rect x="120" y="44" width="180" height="40" rx="9" fill="#ede9fe" stroke="#7c3aed"/><text x="210" y="69" text-anchor="middle" class="svg-text" style="fill:#6d28d9">🦓 ZooKeeper ensemble</text>
-        <rect x="120" y="110" width="180" height="40" rx="9" fill="#dcfce7" stroke="#16a34a"/><text x="210" y="135" text-anchor="middle" class="svg-text" style="fill:#15803d">👑 Controller (a broker)</text>
-        <rect x="40" y="190" width="80" height="44" rx="8" fill="#0f172a"/><text x="80" y="217" text-anchor="middle" class="svg-text-w" style="font-size:10px">Broker 1</text>
-        <rect x="170" y="190" width="80" height="44" rx="8" fill="#0f172a"/><text x="210" y="217" text-anchor="middle" class="svg-text-w" style="font-size:10px">Broker 2</text>
-        <rect x="300" y="190" width="80" height="44" rx="8" fill="#0f172a"/><text x="340" y="217" text-anchor="middle" class="svg-text-w" style="font-size:10px">Broker 3</text>
+        <text x="210" y="28" text-anchor="middle" class="svg-text u-style-0b188e3498">Legacy · ZooKeeper</text>
+        <rect x="120" y="44" width="180" height="40" rx="9" fill="#ede9fe" stroke="#7c3aed"/><text x="210" y="69" text-anchor="middle" class="svg-text u-style-0b188e3498">🦓 ZooKeeper ensemble</text>
+        <rect x="120" y="110" width="180" height="40" rx="9" fill="#dcfce7" stroke="#16a34a"/><text x="210" y="135" text-anchor="middle" class="svg-text u-style-1ee505bf59">👑 Controller (a broker)</text>
+        <rect x="40" y="190" width="80" height="44" rx="8" fill="#0f172a"/><text x="80" y="217" text-anchor="middle" class="svg-text-w u-style-0d5be05fd9">Broker 1</text>
+        <rect x="170" y="190" width="80" height="44" rx="8" fill="#0f172a"/><text x="210" y="217" text-anchor="middle" class="svg-text-w u-style-0d5be05fd9">Broker 2</text>
+        <rect x="300" y="190" width="80" height="44" rx="8" fill="#0f172a"/><text x="340" y="217" text-anchor="middle" class="svg-text-w u-style-0d5be05fd9">Broker 3</text>
         <path d="M210 84 V110" class="svg-edge"/>
         <path d="M190 150 L80 190" class="svg-edge-active"/>
         <path d="M210 150 V190" class="svg-edge-active"/>
         <path d="M230 150 L340 190" class="svg-edge-active"/>
-        <text x="210" y="262" text-anchor="middle" class="svg-text-sm" style="fill:#475569">metadata in ZK · controller elected via ZK</text>
+        <text x="210" y="262" text-anchor="middle" class="svg-text-sm u-style-a7e0e05f51">metadata in ZK · controller elected via ZK</text>
 
         <!-- divider -->
         <line x1="430" y1="40" x2="430" y2="270" stroke="#cbd5e1" stroke-dasharray="4 4"/>
 
         <!-- KRaft era -->
-        <text x="650" y="28" text-anchor="middle" class="svg-text" style="fill:#b45309">Modern · KRaft</text>
+        <text x="650" y="28" text-anchor="middle" class="svg-text u-style-3e119f88a2">Modern · KRaft</text>
         <rect x="540" y="44" width="220" height="56" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2" class="svg-pulse"/>
-        <text x="650" y="68" text-anchor="middle" class="svg-text" style="fill:#b45309">🗳️ Controller quorum</text>
+        <text x="650" y="68" text-anchor="middle" class="svg-text u-style-3e119f88a2">🗳️ Controller quorum</text>
         <text x="650" y="88" text-anchor="middle" class="svg-text-sm">Raft consensus · metadata log</text>
-        <rect x="490" y="190" width="80" height="44" rx="8" fill="#0f172a"/><text x="530" y="217" text-anchor="middle" class="svg-text-w" style="font-size:10px">Broker 1</text>
-        <rect x="610" y="190" width="80" height="44" rx="8" fill="#0f172a"/><text x="650" y="217" text-anchor="middle" class="svg-text-w" style="font-size:10px">Broker 2</text>
-        <rect x="730" y="190" width="80" height="44" rx="8" fill="#0f172a"/><text x="770" y="217" text-anchor="middle" class="svg-text-w" style="font-size:10px">Broker 3</text>
+        <rect x="490" y="190" width="80" height="44" rx="8" fill="#0f172a"/><text x="530" y="217" text-anchor="middle" class="svg-text-w u-style-0d5be05fd9">Broker 1</text>
+        <rect x="610" y="190" width="80" height="44" rx="8" fill="#0f172a"/><text x="650" y="217" text-anchor="middle" class="svg-text-w u-style-0d5be05fd9">Broker 2</text>
+        <rect x="730" y="190" width="80" height="44" rx="8" fill="#0f172a"/><text x="770" y="217" text-anchor="middle" class="svg-text-w u-style-0d5be05fd9">Broker 3</text>
         <path d="M580 100 L530 190" class="svg-edge-teal"/>
         <path d="M650 100 V190" class="svg-edge-teal"/>
         <path d="M720 100 L770 190" class="svg-edge-teal"/>
-        <text x="650" y="262" text-anchor="middle" class="svg-text-sm" style="fill:#475569">no external system · metadata as a Kafka log</text>
+        <text x="650" y="262" text-anchor="middle" class="svg-text-sm u-style-a7e0e05f51">no external system · metadata as a Kafka log</text>
       </svg>
     </div>
     <div class="scroll-hint">swipe to explore</div>
@@ -1586,25 +1588,25 @@ props.<span class="fn">put</span>(<span class="str">"isolation.level"</span>,   
     <div class="diagram-scroll">
       <svg viewBox="0 0 820 280" role="img" aria-label="Backward, forward and full schema compatibility">
         <!-- backward -->
-        <text x="30" y="40" class="svg-text" style="fill:#16a34a">Backward</text>
+        <text x="30" y="40" class="svg-text u-style-acccff3add">Backward</text>
         <rect x="150" y="20" width="150" height="36" rx="8" fill="#eef2ff" stroke="#4f46e5"/><text x="225" y="43" text-anchor="middle" class="svg-text-sm">NEW schema (producer)</text>
         <rect x="380" y="20" width="150" height="36" rx="8" fill="#f0fdfa" stroke="#0d9488"/><text x="455" y="43" text-anchor="middle" class="svg-text-sm">OLD consumer reads ✓</text>
         <path d="M300 38 H380" class="svg-edge-active"/>
-        <text x="560" y="43" class="svg-text-sm" style="fill:#16a34a">new data readable by old code</text>
+        <text x="560" y="43" class="svg-text-sm u-style-acccff3add">new data readable by old code</text>
 
         <!-- forward -->
-        <text x="30" y="120" class="svg-text" style="fill:#0284c7">Forward</text>
+        <text x="30" y="120" class="svg-text u-style-b4aef04b70">Forward</text>
         <rect x="150" y="100" width="150" height="36" rx="8" fill="#eff6ff" stroke="#0284c7"/><text x="225" y="123" text-anchor="middle" class="svg-text-sm">OLD schema (producer)</text>
         <rect x="380" y="100" width="150" height="36" rx="8" fill="#f0fdfa" stroke="#0d9488"/><text x="455" y="123" text-anchor="middle" class="svg-text-sm">NEW consumer reads ✓</text>
         <path d="M300 118 H380" class="svg-edge-teal"/>
-        <text x="560" y="123" class="svg-text-sm" style="fill:#0284c7">consumers can upgrade first</text>
+        <text x="560" y="123" class="svg-text-sm u-style-b4aef04b70">consumers can upgrade first</text>
 
         <!-- full -->
-        <text x="30" y="200" class="svg-text" style="fill:#b45309">Full</text>
+        <text x="30" y="200" class="svg-text u-style-3e119f88a2">Full</text>
         <rect x="150" y="180" width="150" height="36" rx="8" fill="#fff7ed" stroke="#d97706"/><text x="225" y="203" text-anchor="middle" class="svg-text-sm">EITHER side new</text>
         <rect x="380" y="180" width="150" height="36" rx="8" fill="#fff7ed" stroke="#d97706"/><text x="455" y="203" text-anchor="middle" class="svg-text-sm">EITHER side reads ✓</text>
         <path d="M300 198 H380" class="svg-edge-active"/>
-        <text x="560" y="203" class="svg-text-sm" style="fill:#b45309">both evolve independently</text>
+        <text x="560" y="203" class="svg-text-sm u-style-3e119f88a2">both evolve independently</text>
 
         <rect x="150" y="240" width="520" height="30" rx="7" fill="#f8fafc" stroke="#cbd5e1"/>
         <text x="410" y="260" text-anchor="middle" class="svg-text-sm">Schema Registry rejects any change that violates the configured rule — before it ever ships</text>
@@ -1650,7 +1652,7 @@ props.<span class="fn">put</span>(<span class="str">"isolation.level"</span>,   
   </div>
 
   <div class="code-block">
-    <div class="ctitle"><span class="dot" style="background:#f472b6"></span><span class="dot" style="background:#fbbf24"></span><span class="dot" style="background:#34d399"></span>&nbsp;&nbsp;user.avsc — adding a field the safe way (with a default)</div>
+    <div class="ctitle"><span class="dot u-style-9af0f165cd"></span><span class="dot u-style-b1858abd49"></span><span class="dot u-style-b4767ff323"></span>&nbsp;&nbsp;user.avsc — adding a field the safe way (with a default)</div>
 <pre>{
   <span class="str">"type"</span>: <span class="str">"record"</span>,
   <span class="str">"name"</span>: <span class="str">"User"</span>,
@@ -1700,7 +1702,7 @@ props.<span class="fn">put</span>(<span class="str">"isolation.level"</span>,   
     <h4>Log Compaction — Keep Only the Latest Value Per Key</h4>
     <div class="diagram-scroll">
       <svg viewBox="0 0 820 230" role="img" aria-label="Before and after log compaction">
-        <text x="210" y="34" text-anchor="middle" class="svg-text" style="fill:#475569">BEFORE — every update kept</text>
+        <text x="210" y="34" text-anchor="middle" class="svg-text u-style-a7e0e05f51">BEFORE — every update kept</text>
         <g>
           <rect x="30" y="55" width="70" height="44" rx="6" fill="#eef2ff" stroke="#4f46e5"/><text x="65" y="76" text-anchor="middle" class="svg-text-sm">k1</text><text x="65" y="91" text-anchor="middle" class="svg-text-sm">v1</text>
           <rect x="106" y="55" width="70" height="44" rx="6" fill="#f0fdfa" stroke="#0d9488"/><text x="141" y="76" text-anchor="middle" class="svg-text-sm">k2</text><text x="141" y="91" text-anchor="middle" class="svg-text-sm">v1</text>
@@ -1709,9 +1711,9 @@ props.<span class="fn">put</span>(<span class="str">"isolation.level"</span>,   
           <rect x="334" y="55" width="70" height="44" rx="6" fill="#eef2ff" stroke="#4f46e5"/><text x="369" y="76" text-anchor="middle" class="svg-text-sm">k1</text><text x="369" y="91" text-anchor="middle" class="svg-text-sm">v3</text>
         </g>
 
-        <text x="455" y="80" text-anchor="middle" class="svg-text" style="fill:#b45309">compact →</text>
+        <text x="455" y="80" text-anchor="middle" class="svg-text u-style-3e119f88a2">compact →</text>
 
-        <text x="640" y="34" text-anchor="middle" class="svg-text" style="fill:#475569">AFTER — newest per key</text>
+        <text x="640" y="34" text-anchor="middle" class="svg-text u-style-a7e0e05f51">AFTER — newest per key</text>
         <g>
           <rect x="520" y="55" width="80" height="44" rx="6" fill="#f0fdfa" stroke="#0d9488"/><text x="560" y="76" text-anchor="middle" class="svg-text-sm">k2</text><text x="560" y="91" text-anchor="middle" class="svg-text-sm">v1</text>
           <rect x="606" y="55" width="80" height="44" rx="6" fill="#fff7ed" stroke="#d97706"/><text x="646" y="76" text-anchor="middle" class="svg-text-sm">k3</text><text x="646" y="91" text-anchor="middle" class="svg-text-sm">v1</text>
@@ -1719,7 +1721,7 @@ props.<span class="fn">put</span>(<span class="str">"isolation.level"</span>,   
         </g>
         <path d="M404 80 H440" class="svg-edge-active"/>
         <path d="M470 80 H510" class="svg-edge-teal"/>
-        <text x="410" y="150" text-anchor="middle" class="svg-text-sm" style="fill:#475569">k1's older v1 &amp; v2 are discarded; the latest v3 survives — perfect for changelogs &amp; current-state topics</text>
+        <text x="410" y="150" text-anchor="middle" class="svg-text-sm u-style-a7e0e05f51">k1's older v1 &amp; v2 are discarded; the latest v3 survives — perfect for changelogs &amp; current-state topics</text>
       </svg>
     </div>
     <div class="scroll-hint">swipe to explore</div>
@@ -1756,23 +1758,23 @@ props.<span class="fn">put</span>(<span class="str">"isolation.level"</span>,   
 
         <!-- layer 1 -->
         <rect x="200" y="60" width="120" height="100" rx="12" fill="#f0fdfa" stroke="#0d9488"/>
-        <text x="260" y="92" text-anchor="middle" class="svg-text" style="fill:#0f766e">🔒 TLS</text>
+        <text x="260" y="92" text-anchor="middle" class="svg-text u-style-578835ada8">🔒 TLS</text>
         <text x="260" y="112" text-anchor="middle" class="svg-text-sm">encrypt</text>
         <text x="260" y="128" text-anchor="middle" class="svg-text-sm">in transit</text>
         <!-- layer 2 -->
         <rect x="340" y="60" width="120" height="100" rx="12" fill="#ede9fe" stroke="#7c3aed"/>
-        <text x="400" y="92" text-anchor="middle" class="svg-text" style="fill:#6d28d9">🪪 SASL/SSL</text>
+        <text x="400" y="92" text-anchor="middle" class="svg-text u-style-0b188e3498">🪪 SASL/SSL</text>
         <text x="400" y="112" text-anchor="middle" class="svg-text-sm">authenticate</text>
         <text x="400" y="128" text-anchor="middle" class="svg-text-sm">who are you?</text>
         <!-- layer 3 -->
         <rect x="480" y="60" width="120" height="100" rx="12" fill="#fff7ed" stroke="#d97706"/>
-        <text x="540" y="92" text-anchor="middle" class="svg-text" style="fill:#b45309">📋 ACLs</text>
+        <text x="540" y="92" text-anchor="middle" class="svg-text u-style-3e119f88a2">📋 ACLs</text>
         <text x="540" y="112" text-anchor="middle" class="svg-text-sm">authorize</text>
         <text x="540" y="128" text-anchor="middle" class="svg-text-sm">may you?</text>
 
         <rect x="650" y="80" width="150" height="60" rx="12" fill="#0f172a"/>
         <text x="725" y="106" text-anchor="middle" class="svg-text-w">Kafka topics</text>
-        <text x="725" y="125" text-anchor="middle" style="fill:#34d399;font-family:var(--mono);font-size:10px">protected</text>
+        <text x="725" y="125" text-anchor="middle" class="u-style-2c317e14ca">protected</text>
 
         <path d="M150 110 H200" class="svg-edge-active"/>
         <path d="M320 110 H340" class="svg-edge-active"/>
@@ -1839,24 +1841,24 @@ props.<span class="fn">put</span>(<span class="str">"isolation.level"</span>,   
       <svg viewBox="0 0 820 220" role="img" aria-label="Kafka brokers expose JMX, scraped by Prometheus, visualized in Grafana">
         <rect x="20" y="70" width="150" height="80" rx="12" fill="#0f172a"/>
         <text x="95" y="104" text-anchor="middle" class="svg-text-w">Kafka brokers</text>
-        <text x="95" y="124" text-anchor="middle" style="fill:#34d399;font-family:var(--mono);font-size:10px">expose JMX</text>
+        <text x="95" y="124" text-anchor="middle" class="u-style-2c317e14ca">expose JMX</text>
 
         <rect x="230" y="80" width="140" height="60" rx="10" fill="#eef2ff" stroke="#4f46e5"/>
         <text x="300" y="106" text-anchor="middle" class="svg-text">JMX Exporter</text>
         <text x="300" y="125" text-anchor="middle" class="svg-text-sm">metrics endpoint</text>
 
         <rect x="430" y="80" width="140" height="60" rx="10" fill="#fff7ed" stroke="#d97706"/>
-        <text x="500" y="106" text-anchor="middle" class="svg-text" style="fill:#b45309">Prometheus</text>
+        <text x="500" y="106" text-anchor="middle" class="svg-text u-style-3e119f88a2">Prometheus</text>
         <text x="500" y="125" text-anchor="middle" class="svg-text-sm">scrape + store</text>
 
         <rect x="630" y="80" width="160" height="60" rx="10" fill="#f0fdfa" stroke="#0d9488"/>
-        <text x="710" y="106" text-anchor="middle" class="svg-text" style="fill:#0f766e">Grafana</text>
+        <text x="710" y="106" text-anchor="middle" class="svg-text u-style-578835ada8">Grafana</text>
         <text x="710" y="125" text-anchor="middle" class="svg-text-sm">dashboards + alerts</text>
 
         <path d="M170 110 H230" class="svg-edge-active"/>
         <path d="M370 110 H430" class="svg-edge-active"/>
         <path d="M570 110 H630" class="svg-edge-teal"/>
-        <text x="410" y="185" text-anchor="middle" class="svg-text-sm" style="fill:#475569">Kafka Manager &amp; Control Center add UI views of topics, brokers, and consumer groups</text>
+        <text x="410" y="185" text-anchor="middle" class="svg-text-sm u-style-a7e0e05f51">Kafka Manager &amp; Control Center add UI views of topics, brokers, and consumer groups</text>
       </svg>
     </div>
     <div class="scroll-hint">swipe to explore</div>
@@ -1949,5 +1951,6 @@ window.addEventListener('scroll', () => {
   navLinks.forEach((a, i) => a.classList.toggle('active', i === activeIdx));
 });
 </script>
+<script src="../navigation.js" defer></script>
 </body>
 </html>

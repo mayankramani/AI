@@ -6,13 +6,15 @@
 <title>MCP — Model Context Protocol · Zero to Hero | AI Innovation Summit 2026</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="shared.css">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=Inter:wght@300;400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="../shared.css">
+<link rel="stylesheet" href="../inline-styles.css">
 </head>
 <body>
 
 <!-- ===== NAV ===== -->
-<nav>
+<nav aria-label="Main navigation">
   <div class="brand">
     <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h10v2H4z"/></svg>
     <span>MCP — Model Context Protocol · Zero to Hero</span>
@@ -91,7 +93,7 @@
     </div>
   </div>
 
-  <h3 style="margin-top:2rem;">Before MCP vs With MCP — the integration math</h3>
+  <h3 class="u-style-6e58ee35af">Before MCP vs With MCP — the integration math</h3>
   <div class="cmp-grid">
     <div class="cmp-card bad">
       <h4><span class="icon">🕸</span>Before MCP — the N × M tangle</h4>
@@ -1356,7 +1358,7 @@
   </div>
 
   <h3>Two APIs — Declarative for forms, Imperative for everything else</h3>
-  <div class="prim-grid" style="grid-template-columns: 1fr 1fr;">
+  <div class="prim-grid u-style-80ed4165e7">
     <div class="prim-card resource">
       <span class="ctrl">declarative</span>
       <div class="prim-icon">📋</div>
@@ -1471,7 +1473,7 @@
   </div>
 
   <h3>Security model — two trust boundaries, one user consent loop</h3>
-  <div class="prim-grid" style="grid-template-columns: 1fr 1fr;">
+  <div class="prim-grid u-style-80ed4165e7">
     <div class="prim-card resource">
       <div class="prim-icon">🛡</div>
       <h4>Boundary 1 — registration</h4>
@@ -1749,7 +1751,7 @@
       <line x1="860" y1="100" x2="755" y2="130" stroke="#4f46e5" stroke-width="1.4" stroke-dasharray="3 2" marker-end="url(#arrN)" opacity="0.7"/>
       <line x1="860" y1="100" x2="905" y2="130" stroke="#4f46e5" stroke-width="1.4" stroke-dasharray="3 2" marker-end="url(#arrN)" opacity="0.7"/>
       <text x="555" y="215" class="svg-text-sm" fill="#0d9488">✓ any instance handles any request · scales like normal HTTP</text>
-      <text x="555" y="232" class="svg-text-sm" fill="#0d9488">✓ protocol version + capabilities travel <em>per request</em></text>
+      <text x="555" y="232" class="svg-text-sm" fill="#0d9488">✓ protocol version + capabilities travel per request</text>
     </svg>
   </div>
 
@@ -1997,5 +1999,6 @@ const updateInternalNav = () => {
 window.addEventListener('scroll', updateInternalNav, { passive: true });
 updateInternalNav();
 </script>
+<script src="../navigation.js" defer></script>
 </body>
 </html>

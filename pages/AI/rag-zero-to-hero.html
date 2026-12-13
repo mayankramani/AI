@@ -1,5 +1,4 @@
-<!-- ===== FILE START: pages/AI/rag-zero-to-hero.html ===== -->
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -7,13 +6,15 @@
 <title>Simple RAG — A Visual Deep Dive | AI Innovation Summit 2026</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="shared.css">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=Inter:wght@300;400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="../shared.css">
+<link rel="stylesheet" href="../inline-styles.css">
 </head>
 <body>
 
 <!-- ===== NAV ===== -->
-<nav>
+<nav aria-label="Main navigation">
   <div class="brand">
     <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L1 9l4 1.5V18l7 4 7-4v-7.5L23 9 12 2zm0 2.3L19.5 9 12 12.7 4.5 9 12 4.3z"/></svg>
     <span>Simple RAG — Visual Deep Dive</span>
@@ -90,7 +91,7 @@
     </div>
   </div>
 
-  <h3 style="margin-top:2rem;">LLM-only vs LLM + RAG — side by side</h3>
+  <h3 class="u-style-6e58ee35af">LLM-only vs LLM + RAG — side by side</h3>
   <div class="cmp-grid">
     <div class="cmp-card bad">
       <h4><span class="icon">🧠</span>LLM alone (parametric memory only)</h4>
@@ -1470,7 +1471,7 @@ answer = llm(<span class="fn">prompt</span>(query, <span class="fn">hyde_retriev
     </table>
   </div>
 
-  <h3 style="margin-top:2rem;">A production hybrid query (OpenSearch DSL)</h3>
+  <h3 class="u-style-6e58ee35af">A production hybrid query (OpenSearch DSL)</h3>
 <pre class="code-block"><span class="cm">// Single query that combines BM25 + dense kNN with RRF</span>
 {
   <span class="str">"size"</span>: <span class="num">10</span>,
@@ -1500,7 +1501,7 @@ answer = llm(<span class="fn">prompt</span>(query, <span class="fn">hyde_retriev
 
 <section class="fade-in">
   <h3>The research-paper analogy</h3>
-  <p style="color:var(--text-muted); font-size:1rem; max-width:760px;">Writing a research paper, you first pull <em>every</em> source
+  <p class="u-style-df0257a2b0">Writing a research paper, you first pull <em>every</em> source
   the library catalog returns for your topic. That's <strong>retrieval</strong>. Then you sit down and
   critically read each one — checking credibility, depth, fit — and pick the handful you'll actually
   cite. That second pass is <strong>re-ranking</strong>. The LLM only sees the chosen few.</p>
@@ -1587,8 +1588,8 @@ answer = llm(<span class="fn">prompt</span>(query, <span class="fn">hyde_retriev
   </div>
 
   <!-- Impact stats -->
-  <h3 style="margin-top:2rem;">Why bother? The measured impact</h3>
-  <div class="session-info" style="margin-top:1.25rem;">
+  <h3 class="u-style-6e58ee35af">Why bother? The measured impact</h3>
+  <div class="session-info u-style-a847778823">
     <div class="session-stat"><div class="number">70%→95%</div><div class="label">Answer accuracy (legal RAG)</div></div>
     <div class="session-stat"><div class="number">+40%</div><div class="label">Citation precision (academic)</div></div>
     <div class="session-stat"><div class="number">-23%</div><div class="label">End-to-end latency (less context = faster LLM)</div></div>
@@ -1596,7 +1597,7 @@ answer = llm(<span class="fn">prompt</span>(query, <span class="fn">hyde_retriev
     <div class="session-stat"><div class="number">-30%</div><div class="label">Hallucinations</div></div>
   </div>
 
-  <h3 style="margin-top:2rem;">Why basic retrieval alone falls short</h3>
+  <h3 class="u-style-6e58ee35af">Why basic retrieval alone falls short</h3>
   <div class="fail-grid">
     <div class="fail-q">
       <div class="qnum">1</div>
@@ -1624,7 +1625,7 @@ answer = llm(<span class="fn">prompt</span>(query, <span class="fn">hyde_retriev
 <!-- 5-tab Reranker explorer -->
 <section class="fade-in" data-tab-group="rrk">
   <h3>The five reranker families</h3>
-  <p style="color:var(--text-muted); font-size:1rem;">Each trades latency, cost, and quality differently. Click through:</p>
+  <p class="u-style-f7ad7c37ed">Each trades latency, cost, and quality differently. Click through:</p>
 
   <div class="tabstrip c5" role="tablist">
     <button class="tab-btn active" data-tab="rrk-bm25"><span class="tb-icon">🔤</span>BM25 (Lexical)</button>
@@ -2117,7 +2118,7 @@ top3 = ranker.<span class="fn">rerank</span>(<span class="fn">RerankRequest</spa
     </table>
   </div>
 
-  <div class="usecase" style="margin-top:1.5rem;">
+  <div class="usecase u-style-2a01802927">
     <div class="uc-label">The decision tree in one sentence</div>
     <div class="uc-title">FlashRank for chat · Cohere for prod · Cross-encoder for self-hosted quality · LLM-as-judge for offline eval.</div>
     <p>Almost every production RAG team starts with Cohere's managed API to prove value, then graduates to a self-hosted <code>bge-reranker-base</code> cross-encoder once cost/latency matters. Use LLM-as-judge to <em>label</em> a few thousand queries, then distill those labels into the cheap cross-encoder you actually serve.</p>
@@ -2131,7 +2132,7 @@ top3 = ranker.<span class="fn">rerank</span>(<span class="fn">RerankRequest</spa
   <div class="section-number">11</div>
   <h2>Semantic Caching — short circuiting the pipeline</h2>
   <p>Cache semantically equivalent queries (and tool results) so you avoid repeated embedding, retrieval, and LLM calls for paraphrased requests.</p>
-  <p style="color:var(--text-muted); max-width:760px;">
+  <p class="u-style-467a464493">
     "Semantic caching replaces the exact string key with a meaning based key. Instead of asking 'is this input identical to a stored input?', it asks 'is this input similar enough in meaning to a stored input?'" 
   </p>
 </div>
@@ -2185,22 +2186,22 @@ top3 = ranker.<span class="fn">rerank</span>(<span class="fn">RerankRequest</spa
     </svg>
   </div>
 
-  <h3 style="margin-top:1.25rem;">How it works (short)</h3>
+  <h3 class="u-style-a847778823">How it works (short)</h3>
   <ul>
     <li>Embed the incoming query with the same model used for ingestion.</li>
     <li>Search the **semantic_cache** OpenSearch index for the nearest vector; if similarity ≥ threshold → return cached response instantly.</li>
     <li>On miss → run full RAG, then insert the triple <code>{vector, response, timestamp}</code> into OpenSearch for future hits.</li>
   </ul>
 
-  <div class="usecase" style="margin-top:1rem;">
+  <div class="usecase u-style-0cf8f93b0e">
     <div class="uc-label">Why this saves money</div>
     <div class="uc-title">Intercept paraphrases before they trigger an LLM call</div>
-    <p class="subtitle" style="margin-top:0.5rem; color:var(--text-muted); max-width:760px;">
+    <p class="subtitle u-style-41cbb03bd6">
       The semantic cache short-circuits the expensive steps (retrieval, prompt assembly, LLM invocation) for repeated or paraphrased queries — especially valuable when a large fraction of traffic are near-duplicates. 
     </p>
   </div>
 
-  <h3 style="margin-top:1rem;">OpenSearch-friendly pseudocode (Python)</h3>
+  <h3 class="u-style-0cf8f93b0e">OpenSearch-friendly pseudocode (Python)</h3>
   <pre class="code-block"><span class="cm"># OpenSearch semantic cache: index 'semantic_cache' with a dense_vector field 'vec' and a 'response' text field.</span>
 <span class="kw">import</span> time, numpy as np
 <span class="kw">from</span> opensearchpy <span class="kw">import</span> OpenSearch
@@ -2243,7 +2244,7 @@ THRESH = 0.88
     client.index(index="semantic_cache", body=doc, refresh=True)
   </pre>
 
-  <h3 style="margin-top:1rem;">OpenSearch notes & best practices</h3>
+  <h3 class="u-style-0cf8f93b0e">OpenSearch notes & best practices</h3>
   <ul>
     <li><strong>Index design:</strong> use a dedicated `semantic_cache` index with a `dense_vector` field (kNN) and a `ts` timestamp for TTL/ILM policies.</li>
     <li><strong>Similarity:</strong> OpenSearch kNN returns nearest neighbors; compute cosine similarity client-side (or use script_score) and apply your threshold.</li>
@@ -2252,9 +2253,9 @@ THRESH = 0.88
     <li><strong>Tool cache:</strong> store tool-call inputs as normalized keys and tool outputs as cached payloads in the same index (or a separate `tool_cache` index) to short-circuit agent tool calls.</li>
   </ul>
 
-  <div class="pitfall" style="margin-top:1rem;">
+  <div class="pitfall u-style-0cf8f93b0e">
     <h4>Quick checklist before caching</h4>
-    <p class="subtitle" style="color:var(--text-muted);">Is the answer independent of the user? Is it stable within TTL? Does the query contain personal identifiers? If any answer is no → bypass the cache.</p>
+    <p class="subtitle u-style-b8e0b1fa55">Is the answer independent of the user? Is it stable within TTL? Does the query contain personal identifiers? If any answer is no → bypass the cache.</p>
   </div>
 </section>
 
@@ -2611,7 +2612,6 @@ const updateInternalNav = () => {
 window.addEventListener('scroll', updateInternalNav, { passive: true });
 updateInternalNav();
 </script>
+<script src="../navigation.js" defer></script>
 </body>
 </html>
-
-<!-- ===== FILE END: pages/AI/rag-zero-to-hero.html ===== -->

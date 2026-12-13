@@ -12,35 +12,16 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="shared.css">
-<style>
-.path-timeline { position: relative; padding: 1.5rem 0 0.5rem; margin: 1.5rem 0; }
-.path-timeline::before { content: ''; position: absolute; left: 22px; top: 0; bottom: 0; width: 2px; background: linear-gradient(180deg, #0d9488, #4f46e5); opacity: 0.5; }
-.path-step { display: grid; grid-template-columns: 60px 1fr; gap: 1.2rem; position: relative; margin-bottom: 1.35rem; }
-.path-step .dot { width: 44px; height: 44px; border-radius: 50%; background: var(--bg-card); border: 2px solid #0d9488; display: flex; align-items: center; justify-content: center; font-family: var(--display); font-weight: 800; color: #0d9488; font-size: 1.05rem; z-index: 2; }
-.path-step .body { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 1.1rem 1.3rem; }
-.path-step .body h4 { color: var(--ink); font-size: 1.05rem; margin-bottom: 0.3rem; }
-.path-step .body p { font-size: 0.9rem; color: var(--ink-muted, var(--text-muted)); line-height: 1.55; }
-.path-step .body .badge-row { display: flex; gap: 0.4rem; margin-top: 0.6rem; flex-wrap: wrap; }
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=Inter:wght@300;400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
 
-.deck-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.4rem; margin: 1.8rem 0; }
-.deck-tile { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 1.7rem 1.6rem; display: flex; flex-direction: column; transition: var(--transition); text-decoration: none; color: inherit; position: relative; overflow: hidden; box-shadow: var(--shadow-sm); }
-.deck-tile::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, #0d9488, #4f46e5); }
-.deck-tile:hover { transform: translateY(-4px); border-color: #0d9488; box-shadow: var(--shadow-lift); }
-.deck-tile .deck-num { font-family: var(--mono); font-size: 0.72rem; color: var(--ink-dim, var(--text-dim)); letter-spacing: 0.14em; text-transform: uppercase; }
-.deck-tile h3 { color: var(--ink); margin-top: 0.4rem; margin-bottom: 0.45rem; font-size: 1.45rem; }
-.deck-tile .tagline { color: var(--ink-muted, var(--text-muted)); font-size: 0.92rem; margin-bottom: 1rem; line-height: 1.55; }
-.deck-tile .deck-meta { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 1rem; }
-.deck-tile .meta-pill { background: var(--brand-soft); color: var(--brand); font-family: var(--mono); font-size: 0.7rem; padding: 3px 9px; border-radius: 4px; }
-.deck-tile .open-btn { margin-top: auto; align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; background: rgba(13,148,136,0.1); color: #0d9488; border: 1px solid rgba(13,148,136,0.3); padding: 0.5rem 1rem; border-radius: 8px; font-family: var(--display); font-weight: 600; font-size: 0.85rem; }
-.deck-tile:hover .open-btn { background: #0d9488; color: #fff; }
-</style>
+<link rel="stylesheet" href="../shared.css">
+<link rel="stylesheet" href="index.page.css">
+<link rel="stylesheet" href="../inline-styles.css">
 </head>
 <body>
 
 <!-- ===== NAV ===== -->
-<nav>
+<nav aria-label="Main navigation">
   <div class="brand">
     <svg viewBox="0 0 100 100" fill="none" aria-hidden="true">
       <rect x="20" y="24" width="18" height="52" rx="4" fill="#4f46e5"/>
@@ -50,7 +31,7 @@
     <span>System Design — Zero to Hero Hub</span>
   </div>
   <ul class="nav-links">
-    <li><a href="../../index.html" style="color:#4f46e5;font-weight:700;background:rgba(79,70,229,0.1)">← Applied AI Hub</a></li>
+    <li><a href="../../index.html" class="u-style-afdcf63ff1">← Applied AI Hub</a></li>
     <li><a href="#path">Learning Path</a></li>
     <li><a href="#distributed">Messaging &amp; Distributed</a></li>
     <li><a href="#search-web">Search &amp; Global Scale</a></li>
@@ -83,6 +64,54 @@
     <div class="session-stat"><div class="number">Staff</div><div class="label">Interview Depth</div></div>
   </div>
 </header>
+
+<section class="fade-in">
+  <figure class="learning-diagram">
+    <figcaption id="system-design-map-caption">A systems view: user requests cross shared boundaries and reach focused platform capabilities</figcaption>
+    <svg viewBox="0 0 960 280" role="img" aria-labelledby="system-design-map-title system-design-map-description">
+      <title id="system-design-map-title">System Design topics grouped by their role in a product architecture</title>
+      <desc id="system-design-map-description">A product request enters through the edge and identity layer, reaches domain services, and uses messaging, search, and frontend composition as supporting capabilities. Security and identity protect each boundary.</desc>
+      <defs>
+        <marker id="system-flow-arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+          <path d="M0 0 10 5 0 10z" class="diagram-arrowhead"/>
+        </marker>
+      </defs>
+      <path d="M170 125h50m175 0h50m175 0h50v-66h50m-50 66h50" class="diagram-connector" marker-end="url(#system-flow-arrow)"/>
+      <path d="M532 168v22h-50v13" class="diagram-connector" marker-end="url(#system-flow-arrow)"/>
+      <g class="diagram-node">
+        <rect x="10" y="82" width="160" height="86" rx="14"/>
+        <text x="90" y="117" text-anchor="middle" class="diagram-title">Product request</text>
+        <text x="90" y="142" text-anchor="middle" class="diagram-copy">Web and mobile users</text>
+      </g>
+      <g class="diagram-node diagram-node-teal">
+        <rect x="220" y="82" width="175" height="86" rx="14"/>
+        <text x="307" y="117" text-anchor="middle" class="diagram-title">Edge + identity</text>
+        <text x="307" y="142" text-anchor="middle" class="diagram-copy">Gateway · OAuth · BFF</text>
+      </g>
+      <g class="diagram-node diagram-node-violet">
+        <rect x="445" y="82" width="175" height="86" rx="14"/>
+        <text x="532" y="117" text-anchor="middle" class="diagram-title">Domain services</text>
+        <text x="532" y="142" text-anchor="middle" class="diagram-copy">Own business capabilities</text>
+      </g>
+      <g class="diagram-node diagram-node-blue">
+        <rect x="670" y="22" width="270" height="74" rx="14"/>
+        <text x="805" y="52" text-anchor="middle" class="diagram-title">Messaging + streaming</text>
+        <text x="805" y="76" text-anchor="middle" class="diagram-copy">Kafka · RabbitMQ · SQS</text>
+      </g>
+      <g class="diagram-node diagram-node-amber">
+        <rect x="670" y="112" width="270" height="74" rx="14"/>
+        <text x="805" y="142" text-anchor="middle" class="diagram-title">Search + data</text>
+        <text x="805" y="166" text-anchor="middle" class="diagram-copy">OpenSearch · persistence</text>
+      </g>
+      <g class="diagram-node diagram-node-rose">
+        <rect x="345" y="203" width="275" height="65" rx="14"/>
+        <text x="482" y="231" text-anchor="middle" class="diagram-title">Frontend composition</text>
+        <text x="482" y="253" text-anchor="middle" class="diagram-copy">React · Micro-Frontends</text>
+      </g>
+    </svg>
+    <p class="diagram-note">Use the guides to reason about boundaries, data flow, failure modes, and trade-offs—not as a single prescriptive architecture.</p>
+  </figure>
+</section>
 
 <!-- ===== SECTION 01 — RECOMMENDED LEARNING PATH ===== -->
 <div class="section-divider fade-in" id="path">
@@ -289,5 +318,6 @@ const io = new IntersectionObserver((entries) => {
 }, { threshold: 0.08 });
 document.querySelectorAll('.fade-in').forEach(el => io.observe(el));
 </script>
+<script src="../navigation.js" defer></script>
 </body>
 </html>

@@ -11,29 +11,11 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230a0c10'/%3E%3Ccircle cx='28' cy='35' r='10' fill='%23ffde00'/%3E%3Ccircle cx='72' cy='30' r='10' fill='%2344a340'/%3E%3Ccircle cx='50' cy='72' r='10' fill='%2360a5fa'/%3E%3Cpath d='M37 34L62 31M33 44L45 63M68 39L55 63' stroke='white' stroke-width='5'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="shared.css">
-<style>
-.kg-page section > p,.kg-page section > ol,.kg-page section > ul{margin:1rem 0;color:var(--ink-muted)}
-.kg-page section > ol,.kg-page section > ul{padding-left:1.5rem}.kg-page section li{margin:.45rem 0}.kg-page section strong{color:var(--ink)}
-.kg-page section h3{margin-bottom:.75rem}.kg-page .diagram-card h4{text-align:left}.kg-page .caption{color:var(--ink-dim);font-size:.82rem;font-style:italic;margin-top:.75rem}
-.graph-wrap{overflow-x:auto}.graph-wrap canvas{display:block;width:100%;min-width:650px;aspect-ratio:900/340;border:1px solid var(--border);border-radius:12px;background:#fff}
-.modes{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;margin:1rem 0;border:0;padding:0}.modes legend{font-family:var(--mono);font-size:.72rem;color:var(--ink-dim);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.5rem;width:100%}.modes label{padding:.45rem .8rem;border:1px solid var(--border-strong);border-radius:8px;cursor:pointer;font-size:.82rem;background:var(--bg-card)}.modes label:has(input:checked){background:var(--brand-soft);border-color:var(--brand);color:var(--brand)}.modes input{accent-color:var(--brand);margin-right:.4rem}
-.graph-answer{min-height:78px;border:1px solid rgba(79,70,229,.18);border-radius:12px;padding:1rem 1.2rem;background:linear-gradient(135deg,var(--brand-soft),var(--teal-soft));font-size:.95rem;margin-top:1rem}
-.ladder,.flow,.triple{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.1rem;margin:1.6rem 0}.triple{grid-template-columns:repeat(3,minmax(0,1fr))}
-.ladder article,.flow article,.triple div,.ontology div{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:1.2rem 1.3rem;box-shadow:var(--shadow-sm)}.ladder article{border-top:3px solid var(--brand)}.flow article{border-top:3px solid var(--teal)}.triple div{border-top:3px solid var(--sky)}
-.ladder p,.flow p{font-size:.88rem;color:var(--ink-muted);line-height:1.55;margin-top:.35rem}.flow strong,.triple strong{display:block;color:var(--brand);font-family:var(--display)}.triple strong{font-family:var(--mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;margin-bottom:.4rem}
-.ontology{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin:1.6rem 0}.ontology div{border-top:3px solid var(--sky)}.ontology strong{color:var(--sky)}.ontology p{margin-top:.6rem}
-.note{border:1px solid rgba(217,119,6,.22);border-left:4px solid var(--amber);border-radius:12px;padding:1rem 1.2rem;margin:1.4rem 0;background:var(--amber-soft);color:var(--ink-muted)}
-.cmp-table caption{caption-side:top;text-align:left;padding:.85rem 1rem;background:var(--bg-card);color:var(--ink);font-family:var(--display);font-weight:700;border-bottom:1px solid var(--border)}
-.code-block pre code{color:inherit;background:none;padding:0;font-size:inherit;border-radius:0}
-details{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:1rem 1.2rem;margin:.8rem 0;box-shadow:var(--shadow-sm)}summary{cursor:pointer;font-family:var(--display);font-weight:700;color:var(--ink)}details p{padding-top:.75rem;color:var(--ink-muted)}
-.source-list{columns:2;column-gap:2rem;padding-left:1.25rem}.source-list li{break-inside:avoid;color:var(--ink-muted)}
-:focus-visible{outline:3px solid var(--sky);outline-offset:4px}
-@media(max-width:900px){.ladder,.flow{grid-template-columns:1fr 1fr}.triple,.ontology{grid-template-columns:1fr}.source-list{columns:1}}
-@media(max-width:600px){.ladder,.flow{grid-template-columns:1fr}.graph-answer{min-height:130px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.fade-in{opacity:1;transform:none}}
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=Inter:wght@300;400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="../shared.css">
+<link rel="stylesheet" href="knowledge-graph.page.css">
+<link rel="stylesheet" href="../inline-styles.css">
 </head>
 <body class="kg-page">
 <!-- ===== NAV ===== -->
@@ -90,7 +72,7 @@ details{background:var(--bg-card);border:1px solid var(--border);border-radius:1
 <p><strong>Practical workflow:</strong> agree on names with domain experts, reuse appropriate vocabularies, assign stable IRIs, model a few examples in <a href="https://protege.stanford.edu/">Protege</a>, test competency questions and reasoning, then version and review ontology changes like API contracts.</p><p class="note"><strong>Keep "is a" separate from "part of".</strong> Battery is a kind of Product. Battery is not a subclass of Order merely because an order contains it. Formal semantics also do not arise automatically from Neo4j labels.</p></section>
 <div class="section-divider fade-in" id="neo4j"><span class="level-pill lvl-advanced">Senior Engineer</span><div class="section-number">05</div><h2>Neo4j: Store and Traverse a Property Graph</h2><p>Neo4j stores nodes with labels and properties, plus directed, typed relationships that can also have properties. Cypher describes the pattern you want to match.</p></div>
 <section class="fade-in"><p><strong>Mini lab:</strong> use a disposable Neo4j database and its query editor. Execute these statements in order. This is an illustrative dataset, not a live database connection.</p>
-<div class="code-block"><div class="ctitle"><span class="dot" style="background:#ef5350"></span><span class="dot" style="background:#ffde00"></span><span class="dot" style="background:#66bb6a"></span> Cypher / Neo4j</div><pre><code>CREATE CONSTRAINT customer_id IF NOT EXISTS
+<div class="code-block"><div class="ctitle"><span class="dot u-style-3b252824dd"></span><span class="dot u-style-790e043975"></span><span class="dot u-style-9bcff95bda"></span> Cypher / Neo4j</div><pre><code>CREATE CONSTRAINT customer_id IF NOT EXISTS
 FOR (customer:Customer) REQUIRE customer.id IS UNIQUE;
 CREATE CONSTRAINT order_id IF NOT EXISTS
 FOR (order:Order) REQUIRE order.id IS UNIQUE;
@@ -98,7 +80,7 @@ CREATE CONSTRAINT product_id IF NOT EXISTS
 FOR (product:Product) REQUIRE product.id IS UNIQUE;
 CREATE CONSTRAINT supplier_id IF NOT EXISTS
 FOR (supplier:Supplier) REQUIRE supplier.id IS UNIQUE;</code></pre></div>
-<div class="code-block"><div class="ctitle"><span class="dot" style="background:#ef5350"></span><span class="dot" style="background:#ffde00"></span><span class="dot" style="background:#66bb6a"></span> Cypher / Neo4j</div><pre><code>MERGE (customer:Customer {id:'C7'}) SET customer.name='Asha'
+<div class="code-block"><div class="ctitle"><span class="dot u-style-3b252824dd"></span><span class="dot u-style-790e043975"></span><span class="dot u-style-9bcff95bda"></span> Cypher / Neo4j</div><pre><code>MERGE (customer:Customer {id:'C7'}) SET customer.name='Asha'
 MERGE (order:Order {id:'O17'})
 MERGE (product:Product {id:'B42'})
 SET product:Battery, product.status='recalled'
@@ -106,7 +88,7 @@ MERGE (supplier:Supplier {id:'S9'}) SET supplier.name='Northstar'
 MERGE (customer)-[:PLACED]-&gt;(order)
 MERGE (order)-[:CONTAINS]-&gt;(product)
 MERGE (product)-[:SUPPLIED_BY]-&gt;(supplier);</code></pre></div>
-<div class="code-block"><div class="ctitle"><span class="dot" style="background:#ef5350"></span><span class="dot" style="background:#ffde00"></span><span class="dot" style="background:#66bb6a"></span> Cypher / Neo4j</div><pre><code>MATCH path = (customer:Customer)-[:PLACED]-&gt;(:Order)
+<div class="code-block"><div class="ctitle"><span class="dot u-style-3b252824dd"></span><span class="dot u-style-790e043975"></span><span class="dot u-style-9bcff95bda"></span> Cypher / Neo4j</div><pre><code>MATCH path = (customer:Customer)-[:PLACED]-&gt;(:Order)
   -[:CONTAINS]-&gt;(product:Product {id:'B42'})
   -[:SUPPLIED_BY]-&gt;(supplier:Supplier)
 WHERE product.status = 'recalled'
@@ -114,7 +96,7 @@ RETURN DISTINCT customer.name AS affectedCustomer,
   supplier.name AS supplier, path;</code></pre></div>
 <p><strong>Expected result:</strong> Asha, Northstar, and the three-edge evidence path. This is graph pattern matching, not OWL reasoning. The lab explicitly gives B42 both labels; Neo4j does not infer Product from Battery.</p><p class="note"><strong>Production:</strong> bind user values as parameters such as <code>$productId</code>; include tenant scope in IDs, constraints, and queries; inspect query plans; bound expansion and timeouts. A final <code>LIMIT</code> alone does not guarantee cheap traversal. Use <code>MERGE</code> with stable keys and constraints, not mutable names.</p></section>
 <div class="section-divider fade-in" id="owl"><span class="level-pill lvl-advanced">Senior Engineer</span><div class="section-number">06</div><h2>RDF + OWL: Represent Facts and Infer Meaning</h2><p><strong>RDF</strong> represents subject-predicate-object triples. <strong>Turtle</strong> is a readable serialization. <strong>OWL</strong> expresses ontology axioms. <strong>SPARQL</strong> queries RDF. These are complementary roles, not four competing databases.</p></div>
-<section class="fade-in"><div class="code-block"><div class="ctitle"><span class="dot" style="background:#ef5350"></span><span class="dot" style="background:#ffde00"></span><span class="dot" style="background:#66bb6a"></span> Turtle / RDF + OWL</div><pre><code>@prefix ex: &lt;https://example.org/recall/&gt; .
+<section class="fade-in"><div class="code-block"><div class="ctitle"><span class="dot u-style-3b252824dd"></span><span class="dot u-style-790e043975"></span><span class="dot u-style-9bcff95bda"></span> Turtle / RDF + OWL</div><pre><code>@prefix ex: &lt;https://example.org/recall/&gt; .
 @prefix owl: &lt;http://www.w3.org/2002/07/owl#&gt; .
 @prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
 ex:Product a owl:Class .
@@ -125,7 +107,7 @@ ex:contains a owl:ObjectProperty ;
 ex:B42 a ex:Battery .
 ex:O17 ex:contains ex:B42 .</code></pre></div>
 <p><strong>Reasoning result:</strong> from B42 being a Battery and Battery being a subclass of Product, a reasoner can infer <code>B42 type Product</code>. This subclass inference is already supported by RDFS; OWL enables richer statements such as disjoint classes, inverse properties, and restrictions.</p>
-<div class="code-block"><div class="ctitle"><span class="dot" style="background:#ef5350"></span><span class="dot" style="background:#ffde00"></span><span class="dot" style="background:#66bb6a"></span> SPARQL / RDF</div><pre><code>PREFIX ex: &lt;https://example.org/recall/&gt;
+<div class="code-block"><div class="ctitle"><span class="dot u-style-3b252824dd"></span><span class="dot u-style-790e043975"></span><span class="dot u-style-9bcff95bda"></span> SPARQL / RDF</div><pre><code>PREFIX ex: &lt;https://example.org/recall/&gt;
 SELECT ?product WHERE { ?product a ex:Product . }</code></pre></div>
 <p>This query returns B42 <strong>when inferred triples are materialized or the store uses an appropriate entailment regime</strong>. Merely loading an OWL file does not guarantee reasoning is enabled. Import the Turtle into Protege, run a compatible reasoner, inspect inferred types, and export or configure inference in your RDF store.</p>
 <div class="cmp-table-wrap"><table class="cmp-table"><caption>Choose the feature by its job</caption><thead><tr><th>Feature</th><th>Use it for</th><th>Important distinction</th></tr></thead><tbody><tr><td>OWL subclass / equivalence</td><td>Classify instances and align vocabularies.</td><td>Equivalence is stronger than similar wording.</td></tr><tr><td>OWL domain / range</td><td>Infer endpoint types from a property assertion.</td><td>They are not input validation checks.</td></tr><tr><td>OWL disjointness</td><td>Detect inconsistent class membership with a reasoner.</td><td>Not every pair of classes is implicitly disjoint.</td></tr><tr><td>OWL sameAs</td><td>Declare two identifiers denote the same individual.</td><td>Never use it for a merely probable entity match.</td></tr><tr><td>SHACL / DB constraints</td><td>Validate required values, types, and cardinality in data.</td><td>Validation and logical inference are separate jobs.</td></tr></tbody></table></div>
@@ -135,7 +117,7 @@ SELECT ?product WHERE { ?product a ex:Product . }</code></pre></div>
 <section class="fade-in"><div class="flow" aria-label="Graph grounded AI retrieval pipeline"><article><strong>Question</strong><p>"Which customers are exposed to Northstar's recalled battery?"</p></article><article><strong>Retrieve</strong><p>Resolve Northstar; follow permitted supplier, product, order, and customer links.</p></article><article><strong>Ground</strong><p>Join the paths with source passages, timestamps, and authorization-filtered evidence.</p></article><article><strong>Answer</strong><p>Generate a cited explanation, or abstain when evidence is missing or contradictory.</p></article></div>
 <div class="cmp-grid"><article class="cmp-card neutral"><h4>Generic graph-augmented RAG</h4><ul><li>Entity lookup, bounded neighborhood traversal, and optional vector search.</li><li>Good for entity-specific questions and connected evidence.</li><li>Use read-only, allowlisted query templates for sensitive data.</li></ul></article><article class="cmp-card good"><h4>Microsoft GraphRAG's approach</h4><ul><li>Extract entities and relationships from text units.</li><li>Cluster the graph and generate community reports.</li><li>Local search uses entity context; global search uses community reports for corpus-wide questions.</li></ul></article></div>
 <h3>Hybrid retrieval: meaning plus structure</h3><p>A vector index finds passages that <em>look similar</em> to the question. Graph traversal then follows explicit links such as previous/next chunk, mentioned entity, owner, supplier, or source document. This helps when the answer is connected to the passage but not textually similar to the question.</p>
-<div class="code-block"><div class="ctitle"><span class="dot" style="background:#ef5350"></span><span class="dot" style="background:#ffde00"></span><span class="dot" style="background:#66bb6a"></span> Cypher / Neo4j</div><pre><code>CREATE VECTOR INDEX chunk_embeddings IF NOT EXISTS
+<div class="code-block"><div class="ctitle"><span class="dot u-style-3b252824dd"></span><span class="dot u-style-790e043975"></span><span class="dot u-style-9bcff95bda"></span> Cypher / Neo4j</div><pre><code>CREATE VECTOR INDEX chunk_embeddings IF NOT EXISTS
 FOR (chunk:Chunk) ON (chunk.embedding)
 OPTIONS {indexConfig: {
   `vector.dimensions`: 1536,
@@ -154,7 +136,7 @@ ORDER BY score DESC, window.sequence ASC;</code></pre></div>
 <div class="section-divider fade-in" id="memory"><span class="level-pill lvl-expert">Staff Engineer / Agentic AI</span><div class="section-number">08</div><h2>Knowledge, Memory, and Context Graphs</h2><p>These are architectural roles, not necessarily three databases. They can share canonical IDs while carrying different authority, lifecycle, write paths, and scope.</p></div>
 <section class="fade-in"><div class="cmp-table-wrap"><table class="cmp-table"><caption>Three graph roles in one architecture</caption><thead><tr><th>Role</th><th>Represents</th><th>Who writes it?</th><th>Lifecycle</th><th>Recall example</th></tr></thead><tbody><tr><td><strong>Knowledge graph</strong></td><td>Governed enterprise meaning: canonical entities, accepted relationships, and rules.</td><td>Authoritative pipelines and reviewed decisions.</td><td>Long-lived, versioned, and owned.</td><td>B42 is supplied by Northstar and is subject to recall policy R7.</td></tr><tr><td><strong>Memory graph</strong></td><td>Retained experience: episodes, claims, tool calls, decisions, outcomes, and feedback.</td><td>Agents, workflows, and humans through a controlled write path.</td><td>Scoped, retained, corrected, or forgotten by policy.</td><td>An agent previously proposed the wrong supplier; an analyst rejected it.</td></tr><tr><td><strong>Context graph</strong></td><td>The evidence selected for one actor, task, purpose, and point in time.</td><td>Context assembly at runtime.</td><td>Usually temporary; snapshot only for audit or replay.</td><td>Current recall path, valid supplier, one rejected claim, and allowed evidence.</td></tr></tbody></table></div>
 <div class="flow" aria-label="From extracted claim to governed knowledge"><article><strong>Observe</strong><p>Record what a source, tool, or user presented.</p></article><article><strong>Claim</strong><p>Store the proposed fact with source spans, extractor version, and confidence.</p></article><article><strong>Validate</strong><p>Check identity, schema, evidence, policy, and conflicts.</p></article><article><strong>Decide</strong><p>Approve, reject, or quarantine; retain rejection as negative knowledge.</p></article></div>
-<div class="code-block"><div class="ctitle"><span class="dot" style="background:#ef5350"></span><span class="dot" style="background:#ffde00"></span><span class="dot" style="background:#66bb6a"></span> Graph pattern / claim review</div><pre><code>(:OwnershipClaim)-[:SUBJECT]-&gt;(:LegalEntity)
+<div class="code-block"><div class="ctitle"><span class="dot u-style-3b252824dd"></span><span class="dot u-style-790e043975"></span><span class="dot u-style-9bcff95bda"></span> Graph pattern / claim review</div><pre><code>(:OwnershipClaim)-[:SUBJECT]-&gt;(:LegalEntity)
 (:OwnershipClaim)-[:OBJECT]-&gt;(:Person)
 (:OwnershipClaim)-[:WAS_DERIVED_FROM]-&gt;(:SourceSpan)
 (:AnalystDecision)-[:REVIEWS]-&gt;(:OwnershipClaim)</code></pre></div>
@@ -163,7 +145,7 @@ ORDER BY score DESC, window.sequence ASC;</code></pre></div>
 <p><strong>Use a graph only when it pays for itself:</strong> multi-hop relationships, changing identities, temporal validity, provenance, previous outcomes, or multiple applications must materially improve retrieval or action. A profile table, event log, document store, or vector index may be enough for simpler memory.</p></section>
 <div class="section-divider fade-in" id="netflix"><span class="level-pill lvl-expert">Staff Case Study</span><div class="section-number">09</div><h2>Netflix: Ontology-Driven Observability</h2><p>Netflix described a knowledge graph that connects metrics, events, logs, traces, deployments, alerts, incidents, ownership, and incident discussion so engineers and agents can investigate regressions with shared context.</p></div>
 <section class="fade-in"><div class="cmp-grid"><article class="cmp-card neutral"><h4>The problem</h4><ul><li>Each observability tool was coherent internally but isolated externally.</li><li>The same thing could be an application, service, or cluster in different systems.</li><li>Engineers spent investigation time reconstructing ownership, releases, dependencies, and prior incidents.</li></ul></article><article class="cmp-card good"><h4>The architecture</h4><ul><li>An Observability Ontology defines shared types, properties, and relationships.</li><li>RDF, OWL, SHACL, and SPARQL provide data model, ontology, validation, and query standards.</li><li>Enrichers turn noisy inputs into typed triples that downstream specialists can read.</li></ul></article></div>
-<div class="code-block"><div class="ctitle"><span class="dot" style="background:#ef5350"></span><span class="dot" style="background:#ffde00"></span><span class="dot" style="background:#66bb6a"></span> SPARQL / RDF</div><pre><code>PREFIX ops: &lt;https://example.org/ops#&gt;
+<div class="code-block"><div class="ctitle"><span class="dot u-style-3b252824dd"></span><span class="dot u-style-790e043975"></span><span class="dot u-style-9bcff95bda"></span> SPARQL / RDF</div><pre><code>PREFIX ops: &lt;https://example.org/ops#&gt;
 SELECT ?incident ?application WHERE {
   ?application a ops:Application ;
     ops:ownedBy "Team Bedrock" ;
@@ -256,5 +238,6 @@ const updateInternalNav = () => {
 window.addEventListener('scroll', updateInternalNav, { passive: true });
 updateInternalNav();
 </script>
+<script src="../navigation.js" defer></script>
 </body>
 </html>

@@ -8,31 +8,15 @@
 <meta name="theme-color" content="#4f46e5">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="shared.css">
-<style>
-  .dc { background: var(--bg-card); border: 1px solid var(--border); border-left: 3px solid var(--brand); border-radius: 12px; margin: .8rem 0; box-shadow: var(--shadow-sm); }
-  .dc summary { cursor: pointer; padding: 1rem 1.2rem; font-family: var(--display); font-weight: 600; color: var(--ink); list-style: none; }
-  .dc summary::-webkit-details-marker { display: none; }
-  .dc summary::after { content: '+'; float: right; color: var(--brand); font-weight: 700; }
-  .dc[open] summary::after { content: '−'; }
-  .dn { font-family: var(--mono); color: var(--brand); margin-right: .7rem; font-size: .8rem; }
-  .chain { display: grid; grid-template-columns: 140px 1fr; gap: .6rem 1rem; padding: 0 1.2rem 1.2rem; margin: 0; }
-  .chain dt { font-family: var(--mono); font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: var(--teal); padding-top: .2rem; }
-  .chain dt.bug { color: var(--rose); }
-  .chain dd { margin: 0; font-size: .9rem; color: var(--ink-muted); line-height: 1.55; min-width: 0; }
-  .mini { background: #0f172a; color: #e2e8f0; font-family: var(--mono); font-size: .78rem; line-height: 1.6; padding: .7rem .9rem; border-radius: 8px; overflow-x: auto; margin: 0; }
-  .qa { padding: 0 1.2rem 1.2rem 2.6rem; color: var(--ink-muted); font-size: .9rem; line-height: 1.65; }
-  .ladder { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem; margin: 2rem 0; }
-  .rung { background: var(--bg-card); border: 1px solid var(--border); border-left: 3px solid var(--brand); border-radius: 12px; padding: 1rem 1.1rem; box-shadow: var(--shadow-sm); }
-  .rung .lvl { font-family: var(--mono); font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; color: var(--brand); font-weight: 600; }
-  .rung h4 { font-size: 1rem; margin: .3rem 0; } .rung p { font-size: .85rem; color: var(--ink-muted); line-height: 1.5; }
-  @media (max-width: 600px) { .chain { grid-template-columns: 1fr; } }
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=Inter:wght@300;400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="../shared.css">
+<link rel="stylesheet" href="react-architecture-performance.page.css">
+<link rel="stylesheet" href="../inline-styles.css">
 </head>
 <body>
 
-<nav>
+<nav aria-label="Main navigation">
   <div class="brand"><span>⚛️ React in the Browser</span></div>
   <ul class="nav-links">
     <li><a href="#pipeline">0 · Pipeline</a></li>
@@ -80,20 +64,20 @@
   <div class="diagram-card">
     <h4>One state update, end to end</h4>
     <svg viewBox="0 0 820 210" role="img" aria-label="Trigger, render, commit, browser paint, then effects">
-      <rect x="10" y="40" width="140" height="70" rx="10" fill="#eef2ff" stroke="#4f46e5"/><text x="80" y="70" text-anchor="middle" class="svg-text">⚡ Trigger</text><text x="80" y="92" text-anchor="middle" class="svg-text-sm" style="font-size:10px">first load · setState</text>
-      <rect x="175" y="40" width="150" height="70" rx="10" fill="#4f46e5"/><text x="250" y="70" text-anchor="middle" class="svg-text-w">🧮 Render</text><text x="250" y="92" text-anchor="middle" class="svg-text-w" style="font-size:10px">call components · diff</text>
-      <rect x="350" y="40" width="140" height="70" rx="10" fill="#0d9488"/><text x="420" y="70" text-anchor="middle" class="svg-text-w">🧱 Commit</text><text x="420" y="92" text-anchor="middle" class="svg-text-w" style="font-size:10px">apply DOM changes</text>
-      <rect x="515" y="40" width="130" height="70" rx="10" fill="#fff7ed" stroke="#d97706"/><text x="580" y="70" text-anchor="middle" class="svg-text">🎨 Paint</text><text x="580" y="92" text-anchor="middle" class="svg-text-sm" style="font-size:10px">browser · pixels</text>
-      <rect x="670" y="40" width="140" height="70" rx="10" fill="#f5f3ff" stroke="#7c3aed"/><text x="740" y="70" text-anchor="middle" class="svg-text">🔌 Effects</text><text x="740" y="92" text-anchor="middle" class="svg-text-sm" style="font-size:10px">sync external systems</text>
+      <rect x="10" y="40" width="140" height="70" rx="10" fill="#eef2ff" stroke="#4f46e5"/><text x="80" y="70" text-anchor="middle" class="svg-text">⚡ Trigger</text><text x="80" y="92" text-anchor="middle" class="svg-text-sm u-style-0d5be05fd9">first load · setState</text>
+      <rect x="175" y="40" width="150" height="70" rx="10" fill="#4f46e5"/><text x="250" y="70" text-anchor="middle" class="svg-text-w">🧮 Render</text><text x="250" y="92" text-anchor="middle" class="svg-text-w u-style-0d5be05fd9">call components · diff</text>
+      <rect x="350" y="40" width="140" height="70" rx="10" fill="#0d9488"/><text x="420" y="70" text-anchor="middle" class="svg-text-w">🧱 Commit</text><text x="420" y="92" text-anchor="middle" class="svg-text-w u-style-0d5be05fd9">apply DOM changes</text>
+      <rect x="515" y="40" width="130" height="70" rx="10" fill="#fff7ed" stroke="#d97706"/><text x="580" y="70" text-anchor="middle" class="svg-text">🎨 Paint</text><text x="580" y="92" text-anchor="middle" class="svg-text-sm u-style-0d5be05fd9">browser · pixels</text>
+      <rect x="670" y="40" width="140" height="70" rx="10" fill="#f5f3ff" stroke="#7c3aed"/><text x="740" y="70" text-anchor="middle" class="svg-text">🔌 Effects</text><text x="740" y="92" text-anchor="middle" class="svg-text-sm u-style-0d5be05fd9">sync external systems</text>
       <path d="M150 75 H175 M325 75 H350 M490 75 H515 M645 75 H670" class="svg-edge-active"/>
-      <text x="250" y="135" text-anchor="middle" class="svg-text-sm" style="font-size:10px">pure · interruptible</text>
-      <text x="250" y="152" text-anchor="middle" class="svg-text-sm" style="font-size:10px">runs twice in StrictMode (dev)</text>
-      <text x="420" y="135" text-anchor="middle" class="svg-text-sm" style="font-size:10px">synchronous</text>
-      <text x="420" y="152" text-anchor="middle" class="svg-text-sm" style="font-size:10px">same output → no DOM change</text>
-      <text x="580" y="135" text-anchor="middle" class="svg-text-sm" style="font-size:10px">useLayoutEffect runs</text>
-      <text x="580" y="152" text-anchor="middle" class="svg-text-sm" style="font-size:10px">before this step</text>
-      <text x="740" y="135" text-anchor="middle" class="svg-text-sm" style="font-size:10px">cleanup old → setup new</text>
-      <text x="740" y="152" text-anchor="middle" class="svg-text-sm" style="font-size:10px">when deps change</text>
+      <text x="250" y="135" text-anchor="middle" class="svg-text-sm u-style-0d5be05fd9">pure · interruptible</text>
+      <text x="250" y="152" text-anchor="middle" class="svg-text-sm u-style-0d5be05fd9">runs twice in StrictMode (dev)</text>
+      <text x="420" y="135" text-anchor="middle" class="svg-text-sm u-style-0d5be05fd9">synchronous</text>
+      <text x="420" y="152" text-anchor="middle" class="svg-text-sm u-style-0d5be05fd9">same output → no DOM change</text>
+      <text x="580" y="135" text-anchor="middle" class="svg-text-sm u-style-0d5be05fd9">useLayoutEffect runs</text>
+      <text x="580" y="152" text-anchor="middle" class="svg-text-sm u-style-0d5be05fd9">before this step</text>
+      <text x="740" y="135" text-anchor="middle" class="svg-text-sm u-style-0d5be05fd9">cleanup old → setup new</text>
+      <text x="740" y="152" text-anchor="middle" class="svg-text-sm u-style-0d5be05fd9">when deps change</text>
       <text x="410" y="195" text-anchor="middle" class="svg-text-sm">A re-render is cheap if it commits nothing. Re-renders that produce DOM changes, and long JS tasks, are what users feel.</text>
     </svg>
     <div class="scroll-hint">swipe to explore</div>
@@ -381,5 +365,6 @@ window.addEventListener('scroll', () => {
   navLinks.forEach((a, i) => a.classList.toggle('active', i === idx));
 });
 </script>
+<script src="../navigation.js" defer></script>
 </body>
 </html>

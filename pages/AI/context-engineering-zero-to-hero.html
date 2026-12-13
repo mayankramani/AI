@@ -7,95 +7,16 @@
 <meta name="description" content="Context Engineering explained from beginner to advanced. Learn how to curate the right tokens for AI agents — context rot, attention budgets, compaction, JIT retrieval, and multi-agent architectures.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="shared.css">
-<style>
-/* CALLOUT */
-.callout{background:linear-gradient(135deg,var(--brand-soft),var(--teal-soft));border:1px solid rgba(79,70,229,0.2);border-radius:12px;padding:1.2rem 1.4rem;margin:2rem 0}
-.callout .cl-label{font-family:var(--mono);font-size:0.7rem;color:var(--brand);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.4rem}
-.callout .cl-title{font-family:var(--display);font-weight:700;color:var(--ink);font-size:1.1rem;margin-bottom:0.5rem}
-.callout p{font-size:0.9rem;color:var(--text-muted);line-height:1.6;margin-bottom:0}
-.callout strong{color:var(--ink)}
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=Inter:wght@300;400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
 
-/* STEPS */
-.steps{display:flex;flex-direction:column;gap:1rem;margin:2rem 0}
-.step{display:grid;grid-template-columns:60px 1fr;gap:1.2rem;background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:1.2rem 1.3rem;border-left:3px solid var(--brand)}
-.step .step-num{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--brand),var(--teal));color:#fff;font-weight:900;font-family:var(--display);font-size:1.3rem;display:flex;align-items:center;justify-content:center}
-.step h4{color:var(--brand);margin-bottom:0.4rem;font-size:1.05rem}
-.step p{color:var(--text-muted);font-size:0.9rem;line-height:1.55;margin-bottom:0}
-
-/* TECHNIQUE CARDS */
-.tech-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem;margin:2rem 0}
-@media(max-width:900px){.tech-grid{grid-template-columns:1fr}}
-.tech-card{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:1.5rem 1.4rem;transition:var(--transition)}
-.tech-card:hover{transform:translateY(-4px);border-color:rgba(79,70,229,0.3);box-shadow:var(--shadow-lift)}
-.tech-card .tc-icon{font-size:2rem;margin-bottom:0.7rem}
-.tech-card h4{color:var(--brand);margin-bottom:0.5rem;font-size:1.1rem}
-.tech-card p{color:var(--text-muted);font-size:0.87rem;line-height:1.6;margin-bottom:0.75rem}
-.tech-card .tc-when{font-size:0.78rem;color:var(--accent);font-family:var(--mono);border-top:1px dashed var(--border);padding-top:0.6rem}
-
-/* TABLE */
-.cmp-table-wrap{overflow-x:auto;margin:2rem 0;border-radius:14px;border:1px solid var(--border)}
-.cmp-table{width:100%;border-collapse:collapse;background:var(--bg-card);min-width:600px}
-.cmp-table th,.cmp-table td{padding:0.85rem 1rem;text-align:left;border-bottom:1px solid var(--border);font-size:0.88rem}
-.cmp-table th{background:var(--brand-soft);color:var(--brand);font-family:var(--display);font-weight:700;font-size:0.82rem;text-transform:uppercase;letter-spacing:0.05em}
-.cmp-table tbody tr:hover{background:var(--bg-tint)}
-.cmp-table td:first-child{font-weight:600;color:var(--ink)}
-.cmp-table td{color:var(--text-muted)}
-
-/* PITFALLS */
-.pitfall-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem;margin:2rem 0}
-.pitfall{background:var(--bg-card);border:1px solid var(--border);border-left:3px solid var(--danger);border-radius:12px;padding:1.2rem 1.3rem}
-.pitfall h4{color:var(--danger);font-size:0.98rem;margin-bottom:0.4rem}
-.pitfall h4::before{content:'⚠ '}
-.pitfall p{font-size:0.85rem;color:var(--text-muted);line-height:1.55;margin-bottom:0}
-.pitfall .fix{display:block;margin-top:0.6rem;padding-top:0.5rem;border-top:1px dashed var(--border);font-size:0.78rem;color:var(--success)}
-
-/* FOOTER */
-footer{max-width:1140px;margin:4rem auto 2rem;padding:2.5rem 3rem;border-top:1px solid var(--border);text-align:center}
-footer p{color:var(--text-dim);font-size:0.85rem}
-footer a{color:var(--yellow);text-decoration:none}
-.next-links{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-top:1.5rem}
-.next-link{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:1rem 1.5rem;text-decoration:none;color:var(--text);transition:var(--transition);text-align:center}
-.next-link:hover{border-color:var(--brand);transform:translateY(-2px)}
-.next-link .nl-label{font-size:0.7rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.08em}
-.next-link .nl-title{color:var(--brand);font-family:var(--display);font-weight:700;font-size:1rem;margin-top:0.2rem}
-
-/* FADE-IN */
-.fade-in{opacity:0;transform:translateY(20px);transition:opacity 0.6s ease,transform 0.6s ease}
-.fade-in.visible{opacity:1;transform:translateY(0)}
-
-/* RESPONSIVE */
-@media(max-width:1280px){
-  nav{padding:0 1rem;height:58px}
-  nav .brand{font-size:0.85rem}
-  nav .nav-links a{padding:6px 9px;font-size:0.72rem}
-  .progress-bar{top:58px}
-  section{padding:2rem 1.75rem}
-  .section-divider{padding:2.75rem 1.75rem 1.5rem}
-  .section-divider .section-number{font-size:4.5rem}
-  .section-divider h2{font-size:2.6rem}
-  .hero{padding:4.5rem 1.75rem;min-height:60vh}
-  h2{font-size:2.2rem}
-  h3{font-size:1.3rem}
-  footer{padding:2rem 1.75rem}
-}
-@media(max-width:768px){
-  nav .nav-links{display:none}
-  section,.section-divider,.hero,footer{padding-left:1.25rem;padding-right:1.25rem}
-  h2{font-size:1.9rem}
-  .section-divider h2{font-size:2rem}
-  .section-divider .section-number{font-size:3.2rem}
-  .session-info{flex-direction:column}
-  .hero{padding-top:4rem;padding-bottom:3rem}
-  .tech-grid{grid-template-columns:1fr}
-}
-</style>
+<link rel="stylesheet" href="../shared.css">
+<link rel="stylesheet" href="context-engineering-zero-to-hero.page.css">
+<link rel="stylesheet" href="../inline-styles.css">
 </head>
 <body>
 
 <!-- NAV -->
-<nav>
+<nav aria-label="Main navigation">
   <div class="brand">
     <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L1 9l4 1.5V18l7 4 7-4v-7.5L23 9 12 2zm0 2.3L19.5 9 12 12.7 4.5 9 12 4.3z"/></svg>
     <span>Context Engineering</span>
@@ -283,7 +204,7 @@ footer a{color:var(--yellow);text-decoration:none}
     </svg>
   </div>
 
-  <p style="margin-top:1rem">Think of it this way: <strong>Prompt engineering is writing a recipe card once.</strong> Context engineering is being the chef — choosing fresh ingredients for each dish, knowing when to simplify the menu, and ensuring nothing spoils before it's served.</p>
+  <p class="u-style-2239d6d55d">Think of it this way: <strong>Prompt engineering is writing a recipe card once.</strong> Context engineering is being the chef — choosing fresh ingredients for each dish, knowing when to simplify the menu, and ensuring nothing spoils before it's served.</p>
 </section>
 
 <!-- ================================================
@@ -435,7 +356,7 @@ footer a{color:var(--yellow);text-decoration:none}
   </div>
 
   <!-- Tools -->
-  <h3 style="margin-top:2.5rem">② Tools — Minimal and Unambiguous</h3>
+  <h3 class="u-style-aeb32f6a31">② Tools — Minimal and Unambiguous</h3>
   <p>Tools define what actions the agent can take. Bad tool design is one of the most common context problems.</p>
 
   <div class="cmp-grid">
@@ -462,7 +383,7 @@ footer a{color:var(--yellow);text-decoration:none}
   </div>
 
   <!-- Examples -->
-  <h3 style="margin-top:2.5rem">③ Examples — A Picture Worth 1000 Tokens</h3>
+  <h3 class="u-style-aeb32f6a31">③ Examples — A Picture Worth 1000 Tokens</h3>
   <p>Few-shot examples are powerful context, but they must be chosen carefully.</p>
 
   <div class="cmp-grid">
@@ -487,7 +408,7 @@ footer a{color:var(--yellow);text-decoration:none}
   </div>
 
   <!-- Message History -->
-  <h3 style="margin-top:2.5rem">④ Message History — Prune Aggressively</h3>
+  <h3 class="u-style-aeb32f6a31">④ Message History — Prune Aggressively</h3>
   <p>In a multi-turn agent loop, message history grows with every step. Left unchecked it crowds out fresh, relevant information.</p>
 
   <div class="callout">
@@ -599,7 +520,7 @@ footer a{color:var(--yellow);text-decoration:none}
     </table>
   </div>
 
-  <p style="margin-top:1rem"><strong>Progressive disclosure</strong> is why JIT works: the agent loads only what it needs for the current step. File names, folder structures, and timestamps all provide metadata signals — the agent builds understanding layer by layer, keeping working memory lean.</p>
+  <p class="u-style-2239d6d55d"><strong>Progressive disclosure</strong> is why JIT works: the agent loads only what it needs for the current step. File names, folder structures, and timestamps all provide metadata signals — the agent builds understanding layer by layer, keeping working memory lean.</p>
 </section>
 
 <!-- ================================================
@@ -639,7 +560,7 @@ footer a{color:var(--yellow);text-decoration:none}
   </div>
 
   <!-- Compaction diagram -->
-  <div class="pipeline-wrap" style="margin-top:2rem">
+  <div class="pipeline-wrap u-style-0e83ee9432">
     <h4>Compaction — Distill and Continue</h4>
     <svg viewBox="0 0 860 200" xmlns="http://www.w3.org/2000/svg">
       <defs>
@@ -692,7 +613,7 @@ footer a{color:var(--yellow);text-decoration:none}
   </div>
 
   <!-- Sub-agent diagram -->
-  <div class="pipeline-wrap" style="margin-top:1.5rem">
+  <div class="pipeline-wrap u-style-fc511f0ce0">
     <h4>Sub-agent Architecture — Isolated Contexts, Distilled Results</h4>
     <svg viewBox="0 0 860 210" xmlns="http://www.w3.org/2000/svg">
       <defs>
@@ -754,7 +675,7 @@ footer a{color:var(--yellow);text-decoration:none}
     </svg>
   </div>
 
-  <div class="cmp-table-wrap" style="margin-top:1.5rem">
+  <div class="cmp-table-wrap u-style-fc511f0ce0">
     <table class="cmp-table">
       <thead>
         <tr><th>Technique</th><th>When to Use</th><th>Key Benefit</th><th>Watch Out For</th></tr>
@@ -778,7 +699,7 @@ footer a{color:var(--yellow);text-decoration:none}
 </div>
 
 <section class="fade-in">
-  <div class="callout" style="margin-bottom:2.5rem">
+  <div class="callout u-style-9782cef33f">
     <div class="cl-label">The Golden Rule</div>
     <div class="cl-title">Find the smallest set of high-signal tokens that maximizes the likelihood of your desired outcome</div>
     <p>Every technique in context engineering is a means to this end. When you write a concise system prompt, design minimal tools, curate canonical examples, compact long conversations, or spin up sub-agents — you are all doing the same thing: <strong>protecting the model's finite attention budget</strong> so it can focus on what actually matters.</p>
@@ -819,7 +740,7 @@ footer a{color:var(--yellow);text-decoration:none}
   </div>
 
   <!-- Quick reference: beginner to advanced path -->
-  <h3 style="margin-top:2.5rem">Your Learning Path — Beginner to Advanced</h3>
+  <h3 class="u-style-aeb32f6a31">Your Learning Path — Beginner to Advanced</h3>
   <div class="steps">
     <div class="step">
       <div class="step-num">1</div>
@@ -873,7 +794,7 @@ footer a{color:var(--yellow);text-decoration:none}
       <div class="nl-title">→ Learning Hub</div>
     </a>
   </div>
-  <p style="margin-top:1.5rem">Based on <a href="https://www.anthropic.com/engineering/context-engineering" target="_blank" rel="noopener">Anthropic's Context Engineering article</a> by Prithvi Rajasekaran, Ethan Dixon, Carly Ryan &amp; Jeremy Hadfield.</p>
+  <p class="u-style-fc511f0ce0">Based on <a href="https://www.anthropic.com/engineering/context-engineering" target="_blank" rel="noopener">Anthropic's Context Engineering article</a> by Prithvi Rajasekaran, Ethan Dixon, Carly Ryan &amp; Jeremy Hadfield.</p>
 </footer>
 
 <script>
@@ -935,5 +856,6 @@ const updateInternalNav = () => {
 window.addEventListener('scroll', updateInternalNav, { passive: true });
 updateInternalNav();
 </script>
+<script src="../navigation.js" defer></script>
 </body>
 </html>

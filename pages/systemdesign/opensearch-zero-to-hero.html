@@ -17,13 +17,15 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="shared.css">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=Inter:wght@300;400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="../shared.css">
+<link rel="stylesheet" href="../inline-styles.css">
 </head>
 <body>
 
 <!-- ===== NAV ===== -->
-<nav>
+<nav aria-label="Main navigation">
   <div class="brand">
     <svg viewBox="0 0 100 100" fill="none" aria-hidden="true">
       <circle cx="34" cy="30" r="9" fill="#4f46e5"/>
@@ -72,7 +74,7 @@
     <div class="session-stat"><div class="number">14</div><div class="label">Sections</div></div>
     <div class="session-stat"><div class="number">4</div><div class="label">Node Roles</div></div>
     <div class="session-stat"><div class="number">k-NN</div><div class="label">Vector Search</div></div>
-    <div class="session-stat"><div class="number">10–50<span style="font-size:1rem">GB</span></div><div class="label">Ideal Shard</div></div>
+    <div class="session-stat"><div class="number">10–50<span class="u-style-951b72dbdd">GB</span></div><div class="label">Ideal Shard</div></div>
   </div>
 </header>
 
@@ -136,12 +138,12 @@
       <text x="155" y="102" text-anchor="middle" class="svg-text-sm">horizontal scaling</text>
 
       <rect x="295" y="30" width="230" height="90" rx="10" fill="#f0fdfa" stroke="#0d9488"/>
-      <text x="410" y="62" text-anchor="middle" class="svg-text" style="fill:#0f766e">🔌 APIs &amp; Query</text>
+      <text x="410" y="62" text-anchor="middle" class="svg-text u-style-578835ada8">🔌 APIs &amp; Query</text>
       <text x="410" y="84" text-anchor="middle" class="svg-text-sm">REST · Query DSL</text>
       <text x="410" y="102" text-anchor="middle" class="svg-text-sm">SQL · PPL</text>
 
       <rect x="550" y="30" width="230" height="90" rx="10" fill="#fff7ed" stroke="#d97706"/>
-      <text x="665" y="62" text-anchor="middle" class="svg-text" style="fill:#b45309">🛡️ Enterprise + AI</text>
+      <text x="665" y="62" text-anchor="middle" class="svg-text u-style-3e119f88a2">🛡️ Enterprise + AI</text>
       <text x="665" y="84" text-anchor="middle" class="svg-text-sm">security · dashboards</text>
       <text x="665" y="102" text-anchor="middle" class="svg-text-sm">vector · observability</text>
 
@@ -204,7 +206,7 @@
     <h4>One Index → Split Into Shards</h4>
     <svg viewBox="0 0 820 250" role="img" aria-label="An index split into three primary shards">
       <rect x="20" y="30" width="180" height="190" rx="14" fill="#eef2ff" stroke="#4f46e5"/>
-      <text x="110" y="60" text-anchor="middle" class="svg-text" style="font-size:15px">📚 Index</text>
+      <text x="110" y="60" text-anchor="middle" class="svg-text u-style-de00808e96">📚 Index</text>
       <text x="110" y="82" text-anchor="middle" class="svg-text-sm">"orders"</text>
       <text x="110" y="120" text-anchor="middle" class="svg-text-sm">30 GB of documents</text>
       <text x="110" y="160" text-anchor="middle" class="svg-text-sm">split &amp; distributed →</text>
@@ -213,18 +215,18 @@
 
       <rect x="320" y="30" width="150" height="56" rx="10" fill="#0f172a" class="svg-pulse"/>
       <text x="395" y="55" text-anchor="middle" class="svg-text-w">🧩 Primary 1</text>
-      <text x="395" y="73" text-anchor="middle" style="fill:#34d399;font-family:var(--mono);font-size:10px">~10 GB</text>
+      <text x="395" y="73" text-anchor="middle" class="u-style-2c317e14ca">~10 GB</text>
 
       <rect x="320" y="97" width="150" height="56" rx="10" fill="#0f172a" class="svg-pulse"/>
       <text x="395" y="122" text-anchor="middle" class="svg-text-w">🧩 Primary 2</text>
-      <text x="395" y="140" text-anchor="middle" style="fill:#34d399;font-family:var(--mono);font-size:10px">~10 GB</text>
+      <text x="395" y="140" text-anchor="middle" class="u-style-2c317e14ca">~10 GB</text>
 
       <rect x="320" y="164" width="150" height="56" rx="10" fill="#0f172a" class="svg-pulse"/>
       <text x="395" y="189" text-anchor="middle" class="svg-text-w">🧩 Primary 3</text>
-      <text x="395" y="207" text-anchor="middle" style="fill:#34d399;font-family:var(--mono);font-size:10px">~10 GB</text>
+      <text x="395" y="207" text-anchor="middle" class="u-style-2c317e14ca">~10 GB</text>
 
-      <text x="600" y="115" text-anchor="middle" class="svg-text" style="font-size:14px">Searched in</text>
-      <text x="600" y="138" text-anchor="middle" class="svg-text" style="font-size:14px;fill:#0d9488">parallel ⚡</text>
+      <text x="600" y="115" text-anchor="middle" class="svg-text u-style-433de30b36">Searched in</text>
+      <text x="600" y="138" text-anchor="middle" class="svg-text u-style-bc5e06e464">parallel ⚡</text>
       <path d="M470 58 C540 58 540 105 590 110" class="svg-edge-teal"/>
       <path d="M470 125 H590" class="svg-edge-teal"/>
       <path d="M470 192 C540 192 540 145 590 140" class="svg-edge-teal"/>
@@ -381,11 +383,11 @@
     <h4>A 5-Node Cluster</h4>
     <svg viewBox="0 0 820 210" role="img" aria-label="One master node and four data nodes forming a cluster">
       <rect x="20" y="20" width="780" height="170" rx="16" fill="#f8fafc" stroke="#4f46e5" stroke-dasharray="6 5"/>
-      <text x="410" y="45" text-anchor="middle" class="svg-text" style="font-size:14px">🌐 Cluster (single namespace)</text>
+      <text x="410" y="45" text-anchor="middle" class="svg-text u-style-433de30b36">🌐 Cluster (single namespace)</text>
 
       <rect x="60" y="75" width="130" height="90" rx="12" fill="#0f172a" class="svg-pulse"/>
       <text x="125" y="108" text-anchor="middle" class="svg-text-w">👑 Node 1</text>
-      <text x="125" y="128" text-anchor="middle" style="fill:#f59e0b;font-family:var(--mono);font-size:10px">Master</text>
+      <text x="125" y="128" text-anchor="middle" class="u-style-2c9723c4fc">Master</text>
 
       <rect x="215" y="75" width="130" height="90" rx="12" fill="#eef2ff" stroke="#4f46e5"/>
       <text x="280" y="108" text-anchor="middle" class="svg-text">💾 Node 2</text>
@@ -490,22 +492,22 @@
     <h4>Row Scan vs Inverted Index</h4>
     <svg viewBox="0 0 820 220" role="img" aria-label="SQL scans every row while OpenSearch looks up terms">
       <rect x="20" y="30" width="360" height="170" rx="12" fill="#fff1f3" stroke="#e11d48"/>
-      <text x="200" y="55" text-anchor="middle" class="svg-text" style="fill:#e11d48">🗄️ SQL · LIKE '%fast%'</text>
+      <text x="200" y="55" text-anchor="middle" class="svg-text u-style-bff72e9ddb">🗄️ SQL · LIKE '%fast%'</text>
       <rect x="45" y="72" width="310" height="24" rx="5" fill="#fee2e2"/><text x="55" y="89" class="svg-text-sm">row 1 — scan…</text>
       <rect x="45" y="102" width="310" height="24" rx="5" fill="#fee2e2"/><text x="55" y="119" class="svg-text-sm">row 2 — scan…</text>
       <rect x="45" y="132" width="310" height="24" rx="5" fill="#fee2e2"/><text x="55" y="149" class="svg-text-sm">row 3 — scan…</text>
-      <text x="200" y="182" text-anchor="middle" class="svg-text" style="fill:#e11d48;font-size:13px">O(n) full scan · no ranking</text>
+      <text x="200" y="182" text-anchor="middle" class="svg-text u-style-972749c437">O(n) full scan · no ranking</text>
 
       <rect x="440" y="30" width="360" height="170" rx="12" fill="#f0fdf4" stroke="#16a34a"/>
-      <text x="620" y="55" text-anchor="middle" class="svg-text" style="fill:#16a34a">🔤 OpenSearch · match "fast"</text>
+      <text x="620" y="55" text-anchor="middle" class="svg-text u-style-acccff3add">🔤 OpenSearch · match "fast"</text>
       <rect x="465" y="72" width="140" height="90" rx="7" fill="#0f172a"/>
-      <text x="535" y="100" text-anchor="middle" class="svg-text-w" style="font-size:11px">term "fast"</text>
-      <text x="535" y="122" text-anchor="middle" style="fill:#34d399;font-family:var(--mono);font-size:10px">→ [1, 7, 9]</text>
-      <text x="535" y="142" text-anchor="middle" style="fill:#94a3b8;font-family:var(--mono);font-size:10px">posting list</text>
+      <text x="535" y="100" text-anchor="middle" class="svg-text-w u-style-11a508128d">term "fast"</text>
+      <text x="535" y="122" text-anchor="middle" class="u-style-2c317e14ca">→ [1, 7, 9]</text>
+      <text x="535" y="142" text-anchor="middle" class="u-style-3653a997ec">posting list</text>
       <path d="M605 117 H660" class="svg-edge-teal"/>
-      <text x="720" y="105" text-anchor="middle" class="svg-text" style="fill:#16a34a;font-size:13px">instant hits</text>
+      <text x="720" y="105" text-anchor="middle" class="svg-text u-style-028e3c3b0f">instant hits</text>
       <text x="720" y="128" text-anchor="middle" class="svg-text-sm">ranked by BM25</text>
-      <text x="620" y="182" text-anchor="middle" class="svg-text" style="fill:#16a34a;font-size:13px">O(1) lookup · relevance-scored</text>
+      <text x="620" y="182" text-anchor="middle" class="svg-text u-style-028e3c3b0f">O(1) lookup · relevance-scored</text>
     </svg>
     <div class="scroll-hint">swipe to explore</div>
     <div class="caption">SQL reads every row; OpenSearch jumps straight to the matching documents via the inverted index.</div>
@@ -558,22 +560,22 @@
     <h4>Text → Embedding → Nearest Neighbors</h4>
     <svg viewBox="0 0 820 210" role="img" aria-label="A query is embedded into a vector and matched to nearest document vectors">
       <rect x="20" y="80" width="150" height="50" rx="10" fill="#eef2ff" stroke="#4f46e5"/>
-      <text x="95" y="103" text-anchor="middle" class="svg-text" style="font-size:12px">🔍 "cheap laptop"</text>
+      <text x="95" y="103" text-anchor="middle" class="svg-text u-style-6cb285c61d">🔍 "cheap laptop"</text>
       <text x="95" y="121" text-anchor="middle" class="svg-text-sm">query text</text>
 
       <rect x="220" y="80" width="150" height="50" rx="10" fill="#0f172a" class="svg-pulse"/>
-      <text x="295" y="103" text-anchor="middle" class="svg-text-w" style="font-size:12px">🧠 ML Model</text>
-      <text x="295" y="121" text-anchor="middle" style="fill:#34d399;font-family:var(--mono);font-size:10px">→ [0.2, 0.8, …]</text>
+      <text x="295" y="103" text-anchor="middle" class="svg-text-w u-style-6cb285c61d">🧠 ML Model</text>
+      <text x="295" y="121" text-anchor="middle" class="u-style-2c317e14ca">→ [0.2, 0.8, …]</text>
 
       <path d="M170 105 H220" class="svg-edge-active"/>
       <path d="M370 105 H430" class="svg-edge-active"/>
 
       <rect x="430" y="30" width="360" height="150" rx="12" fill="#f0fdfa" stroke="#0d9488"/>
-      <text x="610" y="52" text-anchor="middle" class="svg-text" style="fill:#0f766e">Vector space (k-NN)</text>
+      <text x="610" y="52" text-anchor="middle" class="svg-text u-style-578835ada8">Vector space (k-NN)</text>
       <circle cx="500" cy="90" r="8" fill="#0d9488"/><text x="515" y="94" class="svg-text-sm">budget notebook ✓</text>
       <circle cx="560" cy="120" r="8" fill="#0d9488"/><text x="575" y="124" class="svg-text-sm">affordable PC ✓</text>
       <circle cx="700" cy="150" r="6" fill="#cbd5e1"/><text x="712" y="154" class="svg-text-sm">banana ✗</text>
-      <circle cx="540" cy="105" r="5" fill="#e11d48"/><text x="470" y="108" class="svg-text-sm" style="fill:#e11d48">query</text>
+      <circle cx="540" cy="105" r="5" fill="#e11d48"/><text x="470" y="108" class="svg-text-sm u-style-bff72e9ddb">query</text>
     </svg>
     <div class="caption">"cheap laptop" lands near "budget notebook" in vector space — matched by meaning, no shared keyword.</div>
   </div>
@@ -623,23 +625,23 @@
     <h4>Index → Translog → Refresh → Searchable → Flush</h4>
     <svg viewBox="0 0 820 200" role="img" aria-label="Document indexing pipeline from write to durable flush">
       <rect x="15" y="80" width="120" height="50" rx="9" fill="#eef2ff" stroke="#4f46e5"/>
-      <text x="75" y="102" text-anchor="middle" class="svg-text" style="font-size:12px">📝 Index doc</text>
+      <text x="75" y="102" text-anchor="middle" class="svg-text u-style-6cb285c61d">📝 Index doc</text>
       <text x="75" y="120" text-anchor="middle" class="svg-text-sm">write</text>
 
       <rect x="185" y="80" width="120" height="50" rx="9" fill="#fff7ed" stroke="#d97706"/>
-      <text x="245" y="102" text-anchor="middle" class="svg-text" style="font-size:12px;fill:#b45309">📜 Translog</text>
+      <text x="245" y="102" text-anchor="middle" class="svg-text u-style-b717f1958d">📜 Translog</text>
       <text x="245" y="120" text-anchor="middle" class="svg-text-sm">crash-safe</text>
 
       <rect x="355" y="80" width="120" height="50" rx="9" fill="#0f172a" class="svg-pulse"/>
-      <text x="415" y="102" text-anchor="middle" class="svg-text-w" style="font-size:12px">🔄 Refresh</text>
-      <text x="415" y="120" text-anchor="middle" style="fill:#34d399;font-family:var(--mono);font-size:10px">~1s</text>
+      <text x="415" y="102" text-anchor="middle" class="svg-text-w u-style-6cb285c61d">🔄 Refresh</text>
+      <text x="415" y="120" text-anchor="middle" class="u-style-2c317e14ca">~1s</text>
 
       <rect x="525" y="80" width="130" height="50" rx="9" fill="#f0fdfa" stroke="#0d9488"/>
-      <text x="590" y="102" text-anchor="middle" class="svg-text" style="font-size:12px;fill:#0f766e">🔍 Searchable</text>
+      <text x="590" y="102" text-anchor="middle" class="svg-text u-style-18bf169337">🔍 Searchable</text>
       <text x="590" y="120" text-anchor="middle" class="svg-text-sm">new segment</text>
 
       <rect x="700" y="80" width="105" height="50" rx="9" fill="#f0fdf4" stroke="#16a34a"/>
-      <text x="752" y="102" text-anchor="middle" class="svg-text" style="font-size:12px;fill:#16a34a">💾 Flush</text>
+      <text x="752" y="102" text-anchor="middle" class="svg-text u-style-f2c9eb96a6">💾 Flush</text>
       <text x="752" y="120" text-anchor="middle" class="svg-text-sm">durable</text>
 
       <path d="M135 105 H185" class="svg-edge-active"/>
@@ -702,23 +704,23 @@
     <h4>How a Node Divides Its RAM</h4>
     <svg viewBox="0 0 820 250" role="img" aria-label="Node RAM split between JVM heap and OS file cache">
       <rect x="40" y="30" width="740" height="190" rx="14" fill="#f8fafc" stroke="#4f46e5"/>
-      <text x="410" y="55" text-anchor="middle" class="svg-text" style="font-size:14px">🖥️ Node — 64 GB RAM</text>
+      <text x="410" y="55" text-anchor="middle" class="svg-text u-style-433de30b36">🖥️ Node — 64 GB RAM</text>
 
       <!-- JVM heap half -->
       <rect x="70" y="75" width="330" height="120" rx="10" fill="#0f172a"/>
-      <text x="235" y="105" text-anchor="middle" class="svg-text-w" style="font-size:14px">☕ JVM Heap (~50%)</text>
-      <text x="235" y="128" text-anchor="middle" style="fill:#34d399;font-family:var(--mono);font-size:10px">≤ 32 GB · runs OpenSearch</text>
+      <text x="235" y="105" text-anchor="middle" class="svg-text-w u-style-433de30b36">☕ JVM Heap (~50%)</text>
+      <text x="235" y="128" text-anchor="middle" class="u-style-2c317e14ca">≤ 32 GB · runs OpenSearch</text>
       <rect x="90" y="142" width="130" height="40" rx="7" fill="#4f46e5"/>
-      <text x="155" y="167" text-anchor="middle" class="svg-text-w" style="font-size:11px">query cache</text>
+      <text x="155" y="167" text-anchor="middle" class="svg-text-w u-style-11a508128d">query cache</text>
       <rect x="250" y="142" width="130" height="40" rx="7" fill="#7c3aed"/>
-      <text x="315" y="167" text-anchor="middle" class="svg-text-w" style="font-size:11px">field data</text>
+      <text x="315" y="167" text-anchor="middle" class="svg-text-w u-style-11a508128d">field data</text>
 
       <!-- OS cache half -->
       <rect x="420" y="75" width="330" height="120" rx="10" fill="#f0fdfa" stroke="#0d9488"/>
-      <text x="585" y="105" text-anchor="middle" class="svg-text" style="font-size:14px;fill:#0f766e">🗂️ OS File Cache (~50%)</text>
+      <text x="585" y="105" text-anchor="middle" class="svg-text u-style-a398b3744e">🗂️ OS File Cache (~50%)</text>
       <text x="585" y="128" text-anchor="middle" class="svg-text-sm">hot Lucene segments in RAM</text>
       <rect x="440" y="142" width="290" height="40" rx="7" fill="#0d9488"/>
-      <text x="585" y="167" text-anchor="middle" class="svg-text-w" style="font-size:11px">disk reads avoided → fast search</text>
+      <text x="585" y="167" text-anchor="middle" class="svg-text-w u-style-11a508128d">disk reads avoided → fast search</text>
     </svg>
     <div class="scroll-hint">swipe to explore</div>
     <div class="caption">Half the RAM powers OpenSearch; the other half caches index files so disk is rarely touched.</div>
@@ -807,23 +809,23 @@
     <h4>Two Caches vs One RAM-Resident Index</h4>
     <svg viewBox="0 0 820 220" role="img" aria-label="Redis in front of OpenSearch versus the whole index cached in RAM">
       <rect x="20" y="25" width="360" height="180" rx="12" fill="#fff1f3" stroke="#e11d48"/>
-      <text x="200" y="48" text-anchor="middle" class="svg-text" style="fill:#e11d48">Redis + OpenSearch</text>
+      <text x="200" y="48" text-anchor="middle" class="svg-text u-style-bff72e9ddb">Redis + OpenSearch</text>
       <rect x="55" y="70" width="120" height="44" rx="8" fill="#e11d48"/>
-      <text x="115" y="97" text-anchor="middle" class="svg-text-w" style="font-size:11px">Redis cache</text>
+      <text x="115" y="97" text-anchor="middle" class="svg-text-w u-style-11a508128d">Redis cache</text>
       <rect x="225" y="70" width="120" height="44" rx="8" fill="#0f172a"/>
-      <text x="285" y="97" text-anchor="middle" class="svg-text-w" style="font-size:11px">OpenSearch</text>
+      <text x="285" y="97" text-anchor="middle" class="svg-text-w u-style-11a508128d">OpenSearch</text>
       <path d="M175 92 H225" class="svg-edge-active"/>
       <text x="200" y="140" text-anchor="middle" class="svg-text-sm">miss → recompute → sync</text>
       <rect x="225" y="150" width="120" height="34" rx="7" fill="#94a3b8"/>
-      <text x="285" y="172" text-anchor="middle" class="svg-text-w" style="font-size:10px">💽 disk</text>
+      <text x="285" y="172" text-anchor="middle" class="svg-text-w u-style-0d5be05fd9">💽 disk</text>
       <path d="M285 114 V150" class="svg-edge"/>
 
       <rect x="440" y="25" width="360" height="180" rx="12" fill="#f0fdf4" stroke="#16a34a"/>
-      <text x="620" y="48" text-anchor="middle" class="svg-text" style="fill:#16a34a">OpenSearch · index in RAM</text>
+      <text x="620" y="48" text-anchor="middle" class="svg-text u-style-acccff3add">OpenSearch · index in RAM</text>
       <rect x="490" y="72" width="220" height="70" rx="10" fill="#0f172a"/>
-      <text x="600" y="100" text-anchor="middle" class="svg-text-w" style="font-size:12px">🗂️ Whole index</text>
-      <text x="600" y="122" text-anchor="middle" style="fill:#34d399;font-family:var(--mono);font-size:10px">in OS file cache (RAM)</text>
-      <text x="600" y="165" text-anchor="middle" class="svg-text" style="fill:#16a34a;font-size:13px">every query served from RAM</text>
+      <text x="600" y="100" text-anchor="middle" class="svg-text-w u-style-6cb285c61d">🗂️ Whole index</text>
+      <text x="600" y="122" text-anchor="middle" class="u-style-2c317e14ca">in OS file cache (RAM)</text>
+      <text x="600" y="165" text-anchor="middle" class="svg-text u-style-028e3c3b0f">every query served from RAM</text>
       <text x="600" y="186" text-anchor="middle" class="svg-text-sm">no invalidation · one system</text>
     </svg>
     <div class="scroll-hint">swipe to explore</div>
@@ -894,19 +896,19 @@
       <rect x="40" y="40" width="330" height="120" rx="12" fill="#f8fafc" stroke="#94a3b8"/>
       <text x="205" y="66" text-anchor="middle" class="svg-text">x86 Node · $</text>
       <rect x="65" y="85" width="130" height="55" rx="8" fill="#0f172a"/>
-      <text x="130" y="118" text-anchor="middle" class="svg-text-w" style="font-size:11px">Heap</text>
+      <text x="130" y="118" text-anchor="middle" class="svg-text-w u-style-11a508128d">Heap</text>
       <rect x="205" y="85" width="130" height="55" rx="8" fill="#0d9488"/>
-      <text x="270" y="118" text-anchor="middle" class="svg-text-w" style="font-size:11px">OS cache</text>
+      <text x="270" y="118" text-anchor="middle" class="svg-text-w u-style-11a508128d">OS cache</text>
 
       <path d="M380 100 H440" class="svg-edge-active"/>
       <text x="410" y="90" text-anchor="middle" class="svg-text-sm">same $</text>
 
       <rect x="450" y="40" width="330" height="120" rx="12" fill="#f0fdfa" stroke="#0d9488"/>
-      <text x="615" y="66" text-anchor="middle" class="svg-text" style="fill:#0f766e">Graviton Node · $</text>
+      <text x="615" y="66" text-anchor="middle" class="svg-text u-style-578835ada8">Graviton Node · $</text>
       <rect x="475" y="85" width="120" height="55" rx="8" fill="#0f172a"/>
-      <text x="535" y="118" text-anchor="middle" class="svg-text-w" style="font-size:11px">Heap</text>
+      <text x="535" y="118" text-anchor="middle" class="svg-text-w u-style-11a508128d">Heap</text>
       <rect x="605" y="85" width="150" height="55" rx="8" fill="#0d9488"/>
-      <text x="680" y="118" text-anchor="middle" class="svg-text-w" style="font-size:11px">bigger OS cache</text>
+      <text x="680" y="118" text-anchor="middle" class="svg-text-w u-style-11a508128d">bigger OS cache</text>
     </svg>
     <div class="caption">More RAM bandwidth and a larger file cache for the same spend — searches stay hot.</div>
   </div>
@@ -926,20 +928,20 @@
     <h4>Case Study — Reducing Shard Count for JVM Health</h4>
     <svg viewBox="0 0 820 210" role="img" aria-label="Before and after shard reconfiguration">
       <rect x="30" y="35" width="330" height="150" rx="12" fill="#fff1f3" stroke="#e11d48"/>
-      <text x="195" y="62" text-anchor="middle" class="svg-text" style="fill:#e11d48">Before ✗</text>
+      <text x="195" y="62" text-anchor="middle" class="svg-text u-style-bff72e9ddb">Before ✗</text>
       <text x="195" y="90" text-anchor="middle" class="svg-text-sm">5 primaries · 2 replicas</text>
       <text x="195" y="112" text-anchor="middle" class="svg-text-sm">15 total shards · 20 GB</text>
-      <text x="195" y="140" text-anchor="middle" class="svg-text" style="fill:#e11d48;font-size:15px">≈ 1.3 GB / shard</text>
+      <text x="195" y="140" text-anchor="middle" class="svg-text u-style-8836d4702c">≈ 1.3 GB / shard</text>
       <text x="195" y="163" text-anchor="middle" class="svg-text-sm">too small → heap waste</text>
 
       <path d="M370 110 H450" class="svg-edge-active"/>
       <text x="410" y="100" text-anchor="middle" class="svg-text-sm">reindex</text>
 
       <rect x="460" y="35" width="330" height="150" rx="12" fill="#f0fdf4" stroke="#16a34a"/>
-      <text x="625" y="62" text-anchor="middle" class="svg-text" style="fill:#16a34a">After ✓</text>
+      <text x="625" y="62" text-anchor="middle" class="svg-text u-style-acccff3add">After ✓</text>
       <text x="625" y="90" text-anchor="middle" class="svg-text-sm">2 primaries · 1 replica</text>
       <text x="625" y="112" text-anchor="middle" class="svg-text-sm">4 total shards · 20 GB</text>
-      <text x="625" y="140" text-anchor="middle" class="svg-text" style="fill:#16a34a;font-size:15px">≈ 10 GB / shard</text>
+      <text x="625" y="140" text-anchor="middle" class="svg-text u-style-e7d8e60821">≈ 10 GB / shard</text>
       <text x="625" y="163" text-anchor="middle" class="svg-text-sm">balanced → less JVM pressure</text>
     </svg>
     <div class="scroll-hint">swipe to explore</div>
@@ -1048,5 +1050,6 @@ window.addEventListener('scroll', () => {
   navLinks.forEach((a, i) => a.classList.toggle('active', i === activeIdx));
 });
 </script>
+<script src="../navigation.js" defer></script>
 </body>
 </html>

@@ -6,832 +6,16 @@
 <title>Agentic RAG — A Visual Deep Dive | AI Innovation Summit 2026</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="shared.css">
-<style>
-/* ===== COMPARE STRIP (Traditional vs Agentic vs ADW) ===== */
-.compare-strip {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1rem;
-  margin: 2.5rem 0;
-}
-.compare-col {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 1.75rem;
-  box-shadow: var(--shadow-card);
-}
-.compare-col h4 {
-  font-family: var(--mono); font-size: 0.85rem; text-transform: uppercase;
-  letter-spacing: 0.1em; margin-bottom: 0.75rem;
-}
-.compare-col.trad h4 { color: var(--ink-dim); }
-.compare-col.ag h4 { color: var(--amber); }
-.compare-col.adw h4 { color: var(--teal); }
-.compare-col p { font-size: 0.92rem; color: var(--ink-muted); }
-.compare-col ul { margin-top: 0.75rem; padding-left: 1.1rem; }
-.compare-col li { font-size: 0.85rem; color: var(--ink-muted); line-height: 1.55; margin-bottom: 4px; }
-@media (max-width: 768px) { .compare-strip { grid-template-columns: 1fr; } }
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=Inter:wght@300;400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
 
-/* ===== AGENTIC PATTERN CARDS ===== */
-.pattern-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 1.25rem;
-  margin-top: 2.5rem;
-}
-.pattern-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 2rem 1.85rem;
-  position: relative;
-  overflow: hidden;
-  box-shadow: var(--shadow-card);
-  transition: all 0.4s var(--ease-out-expo);
-}
-.pattern-card:hover {
-  background: var(--bg-tint);
-  border-color: rgba(255, 222, 0, 0.25);
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-lift);
-}
-.pattern-card .pat-icon {
-  font-size: 2rem; margin-bottom: 0.75rem;
-}
-.pattern-card .pat-num {
-  position: absolute; top: 12px; right: 18px;
-  font-family: var(--display); font-size: 3rem; font-weight: 900;
-  color: var(--amber); opacity: 0.10;
-  letter-spacing: -0.04em;
-}
-.pattern-card h4 { font-size: 1.2rem; color: var(--teal); margin-bottom: 0.5rem; }
-.pattern-card p { color: var(--ink-muted); font-size: 0.92rem; line-height: 1.6; }
-.pattern-card .example {
-  margin-top: 0.85rem;
-  padding-top: 0.85rem;
-  border-top: 1px dashed rgba(255,255,255,0.08);
-  font-size: 0.82rem;
-  color: var(--ink-dim);
-}
-.pattern-card .example strong { color: var(--amber); }
-
-/* ===== WORKFLOW DIAGRAM (SVG flows) ===== */
-.workflow-diagram {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 2.25rem;
-  margin: 2rem 0 1.5rem;
-  box-shadow: var(--shadow-card);
-  overflow-x: auto;
-}
-.workflow-diagram svg { display: block; width: 100%; min-width: 640px; height: auto; }
-.workflow-diagram .wf-caption {
-  font-size: 0.82rem; color: var(--ink-dim);
-  margin-top: 0.85rem; font-style: italic; text-align: center;
-}
-
-/* SVG node styling helpers */
-.svg-node-fill { fill: var(--bg-elevated); }
-.svg-node-stroke { stroke: var(--yellow); stroke-width: 1.5; }
-.svg-text { fill: var(--text); font-family: var(--font); font-size: 13px; font-weight: 600; }
-.svg-text-sm { fill: var(--text-muted); font-family: var(--mono); font-size: 11px; }
-.svg-edge { stroke: var(--text-dim); stroke-width: 1.5; fill: none; }
-.svg-edge-active { stroke: var(--yellow); stroke-width: 2; fill: none; }
-
-/* ===== TAXONOMY ACCORDION ===== */
-.taxonomy-list { display: flex; flex-direction: column; gap: 1rem; margin-top: 2rem; }
-.tax-item {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  overflow: hidden;
-  box-shadow: var(--shadow-card);
-  transition: var(--transition);
-}
-.tax-item:hover { border-color: rgba(255, 222, 0, 0.2); }
-.tax-item summary {
-  cursor: pointer; padding: 1.3rem 1.75rem;
-  display: flex; align-items: center; gap: 1rem;
-  list-style: none;
-}
-.tax-item summary::-webkit-details-marker { display: none; }
-.tax-item summary::after {
-  content: '▸'; color: var(--amber); margin-left: auto;
-  font-size: 1.1rem; transition: transform 0.25s;
-}
-.tax-item[open] summary::after { transform: rotate(90deg); }
-.tax-item .tax-badge {
-  background: var(--brand); color: #fff;
-  font-size: 0.75rem; font-weight: 800;
-  padding: 4px 12px; border-radius: 999px;
-  font-family: var(--mono); letter-spacing: 0.04em;
-}
-.tax-item.lvl-1 .tax-badge { background: var(--text-dim); }
-.tax-item.lvl-2 .tax-badge { background: var(--accent); color: #fff; }
-.tax-item.lvl-3 .tax-badge { background: var(--accent2); color: #fff; }
-.tax-item.lvl-4 .tax-badge { background: var(--accent3); color: #fff; }
-.tax-item.lvl-5 .tax-badge { background: var(--brand); color: #fff; }
-.tax-item.lvl-6 .tax-badge { background: var(--success); color: #fff; }
-.tax-item.lvl-7 .tax-badge { background: var(--teal); color: #fff; }
-.tax-item summary h3 { font-size: 1.25rem; color: var(--ink); }
-.tax-item .tax-body { padding: 0 1.75rem 1.5rem 1.75rem; color: var(--ink-muted); font-size: 0.95rem; }
-.tax-item .tax-body p { margin-bottom: 0.75rem; }
-.tax-item .tax-body .row {
-  display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem;
-  margin-top: 1rem;
-}
-.tax-item .tax-body .row > div {
-  background: var(--brand-soft);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 1rem 1.1rem;
-}
-.tax-item .tax-body .row h5 {
-  font-size: 0.72rem; text-transform: uppercase;
-  letter-spacing: 0.08em; margin-bottom: 0.4rem;
-  font-family: var(--mono);
-}
-.tax-item .tax-body .row .pros h5 { color: var(--success); }
-.tax-item .tax-body .row .cons h5 { color: var(--danger); }
-.tax-item .tax-body .row .use h5 { color: var(--amber); }
-.tax-item .tax-body .row ul { padding-left: 1.1rem; }
-.tax-item .tax-body .row li { font-size: 0.85rem; line-height: 1.5; margin-bottom: 3px; }
-@media (max-width: 768px) { .tax-item .tax-body .row { grid-template-columns: 1fr; } }
-
-.usecase-box {
-  margin-top: 1rem;
-  padding: 1rem 1.2rem;
-  background: linear-gradient(135deg, rgba(255,222,0,0.07), rgba(68,163,64,0.05));
-  border-left: 3px solid var(--yellow);
-  border-radius: var(--radius-sm);
-}
-.usecase-box .usecase-label {
-  font-size: 0.72rem; text-transform: uppercase;
-  letter-spacing: 0.1em; color: var(--amber);
-  font-family: var(--mono); font-weight: 700;
-  margin-bottom: 0.4rem;
-}
-.usecase-box .usecase-title { font-weight: 700; color: var(--ink); margin-bottom: 0.3rem; }
-.usecase-box p { font-size: 0.88rem; color: var(--ink-muted); margin: 0; }
-
-/* ===== WORKFLOW PATTERN TABS ===== */
-.wf-tabs {
-  display: flex;
-  background: var(--brand-soft);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  overflow: hidden;
-  margin: 2rem 0 0;
-  box-shadow: var(--shadow-card);
-  flex-wrap: wrap;
-}
-.wf-tab {
-  flex: 1; min-width: 160px;
-  background: none; border: none;
-  padding: 1rem 1.2rem;
-  color: var(--ink-muted);
-  font-family: var(--font); font-weight: 600; font-size: 0.88rem;
-  cursor: pointer;
-  border-bottom: 3px solid transparent;
-  transition: var(--transition);
-}
-.wf-tab:hover { color: var(--ink); background: rgba(255,255,255,0.03); }
-.wf-tab.active {
-  color: var(--amber);
-  border-bottom-color: var(--amber);
-  background: var(--brand-soft);
-}
-.wf-panel {
-  display: none;
-  padding: 2rem 0 0;
-  animation: fadeSlideIn 0.4s var(--ease-out-expo);
-}
-.wf-panel.active { display: block; }
-@keyframes fadeSlideIn {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-.wf-panel h3 { margin-bottom: 0.5rem; }
-.wf-panel .wf-when, .wf-panel .wf-example {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 1.15rem 1.4rem;
-  margin-top: 1rem;
-}
-.wf-panel .wf-when h5, .wf-panel .wf-example h5 {
-  font-size: 0.72rem; text-transform: uppercase;
-  letter-spacing: 0.1em; font-family: var(--mono);
-  color: var(--amber); margin-bottom: 0.4rem;
-}
-.wf-panel .wf-example h5 { color: var(--teal); }
-.wf-panel p { font-size: 0.95rem; color: var(--ink-muted); }
-
-/* ===== COMPARISON TABLE ===== */
-.cmp-table-wrap { overflow-x: auto; margin: 2rem 0; border-radius: var(--radius); box-shadow: var(--shadow-card); }
-.cmp-table { width: 100%; border-collapse: collapse; background: var(--bg-card); font-size: 0.92rem; min-width: 720px; }
-.cmp-table th, .cmp-table td { padding: 1rem 1.2rem; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.06); }
-.cmp-table thead th {
-  background: var(--bg-tint);
-  color: var(--amber);
-  font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em;
-  font-family: var(--mono); font-weight: 700;
-}
-.cmp-table tbody tr:hover { background: var(--brand-soft); }
-.cmp-table td:first-child { font-weight: 700; color: var(--teal); }
-
-/* ===== APPLICATION GRID ===== */
-.app-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 1.25rem;
-  margin-top: 2.5rem;
-}
-.app-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 1.85rem 1.75rem;
-  transition: all 0.4s var(--ease-out-expo);
-  box-shadow: var(--shadow-card);
-}
-.app-card:hover {
-  border-color: rgba(79, 195, 247, 0.3);
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-lift);
-}
-.app-card .app-icon { font-size: 2.1rem; margin-bottom: 0.5rem; }
-.app-card h4 { color: var(--accent); margin-bottom: 0.5rem; }
-.app-card p { font-size: 0.9rem; color: var(--ink-muted); line-height: 1.55; }
-.app-card .tags { margin-top: 0.85rem; display: flex; flex-wrap: wrap; gap: 6px; }
-.app-card .tag {
-  font-family: var(--mono); font-size: 0.7rem;
-  background: rgba(79,195,247,0.1); color: var(--accent);
-  padding: 3px 9px; border-radius: 6px;
-  border: 1px solid rgba(79,195,247,0.2);
-}
-
-/* ===== STEPPED EXAMPLE FLOW ===== */
-.steps {
-  margin: 2rem 0;
-  display: flex; flex-direction: column; gap: 0.85rem;
-}
-.step {
-  display: flex; gap: 1.15rem;
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 1.25rem 1.5rem;
-  box-shadow: var(--shadow-card);
-  transition: var(--transition);
-}
-.step:hover { border-color: var(--brand); transform: translateX(4px); }
-.step .step-num {
-  flex-shrink: 0;
-  width: 38px; height: 38px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, var(--jd-green-bright), var(--yellow));
-  color: #fff; font-weight: 900; font-family: var(--display);
-  display: flex; align-items: center; justify-content: center;
-  box-shadow: var(--shadow-lift);
-}
-.step .step-body { flex: 1; }
-.step h5 { font-size: 1.02rem; color: var(--ink); margin-bottom: 0.3rem; }
-.step p { font-size: 0.88rem; color: var(--ink-muted); margin: 0; }
-.step .step-tool {
-  display: inline-block; margin-top: 0.5rem;
-  font-family: var(--mono); font-size: 0.75rem;
-  color: var(--amber); background: var(--brand-soft);
-  padding: 3px 9px; border-radius: 6px;
-  border: 1px solid rgba(79,70,229,0.25);
-}
-
-/* ===== BIG QUOTE ===== */
-.big-quote { padding: 5rem 3rem; max-width: 1140px; margin: 0 auto; }
-.big-quote blockquote {
-  font-size: clamp(1.6rem, 4vw, 2.6rem);
-  font-weight: 300; line-height: 1.4; color: var(--ink);
-  padding-left: 2rem; border-left: 3px solid var(--yellow);
-  letter-spacing: -0.01em;
-}
-.big-quote blockquote em {
-  font-size: 0.45em; color: var(--ink-muted);
-  display: block; margin-top: 1rem; font-style: normal; font-weight: 500;
-}
-
-/* ===== FOOTER ===== */
-footer {
-  max-width: 1140px; margin: 0 auto;
-  padding: 5rem 3rem; border-top: 1px solid rgba(255,255,255,0.04);
-}
-footer h2 {
-  font-size: 2.8rem;
-  background: linear-gradient(135deg, var(--yellow), var(--jd-green-bright));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-footer .tagline { color: var(--ink-muted); margin-top: 0.5rem; font-size: 1.05rem; }
-footer ul.refs { list-style: none; margin-top: 2rem; }
-footer ul.refs li { padding: 0.5rem 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
-footer ul.refs a { color: var(--brand); text-decoration: none; font-size: 0.92rem; }
-footer ul.refs a:hover { color: var(--amber); }
-
-/* ===== ANIMATIONS ===== */
-.fade-in { opacity: 0; transform: translateY(30px); transition: opacity 0.8s var(--ease-out-expo), transform 0.8s var(--ease-out-expo); }
-.fade-in.visible { opacity: 1; transform: translateY(0); }
-.stagger-in > * { opacity: 0; transform: translateY(20px); transition: opacity 0.6s var(--ease-out-expo), transform 0.6s var(--ease-out-expo); }
-.stagger-in.visible > *:nth-child(1) { transition-delay: 0ms; opacity: 1; transform: translateY(0); }
-.stagger-in.visible > *:nth-child(2) { transition-delay: 80ms; opacity: 1; transform: translateY(0); }
-.stagger-in.visible > *:nth-child(3) { transition-delay: 160ms; opacity: 1; transform: translateY(0); }
-.stagger-in.visible > *:nth-child(4) { transition-delay: 240ms; opacity: 1; transform: translateY(0); }
-.stagger-in.visible > *:nth-child(5) { transition-delay: 320ms; opacity: 1; transform: translateY(0); }
-.stagger-in.visible > *:nth-child(6) { transition-delay: 400ms; opacity: 1; transform: translateY(0); }
-.stagger-in.visible > *:nth-child(7) { transition-delay: 480ms; opacity: 1; transform: translateY(0); }
-
-/* ===== INTERACTIVE PATTERN EXPLORER (section 02) ===== */
-.pat-tabs {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 0.5rem;
-  background: var(--brand-soft);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 0.5rem;
-  margin: 2.5rem 0 0;
-  box-shadow: var(--shadow-card);
-}
-.pat-tab {
-  background: transparent; border: none;
-  padding: 1rem 0.85rem;
-  text-align: left;
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  color: var(--ink-muted);
-  transition: var(--transition);
-  display: flex; flex-direction: column; gap: 4px;
-  font-family: var(--font);
-}
-.pat-tab:hover { background: rgba(255,255,255,0.04); color: var(--ink); }
-.pat-tab.active {
-  background: linear-gradient(135deg, rgba(255,222,0,0.13), rgba(68,163,64,0.08));
-  border: 1px solid rgba(79,70,229,0.25);
-  color: var(--amber);
-  box-shadow: var(--shadow-lift);
-}
-.pat-tab .pt-num { font-family: var(--mono); font-size: 0.7rem; opacity: 0.7; letter-spacing: 0.1em; }
-.pat-tab .pt-name { font-weight: 700; font-size: 1rem; letter-spacing: -0.01em; }
-.pat-tab .pt-icon { font-size: 1.35rem; line-height: 1; margin-bottom: 4px; }
-@media (max-width: 768px) { .pat-tabs { grid-template-columns: 1fr 1fr; } }
-
-.pat-panel {
-  display: none;
-  margin-top: 1.75rem;
-  animation: fadeSlideIn 0.4s var(--ease-out-expo);
-}
-.pat-panel.active { display: block; }
-
-.pat-layout {
-  display: grid;
-  grid-template-columns: 1.15fr 1fr;
-  gap: 1.5rem;
-  align-items: start;
-}
-@media (max-width: 900px) { .pat-layout { grid-template-columns: 1fr; } }
-
-.pat-visual {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 1.5rem;
-  box-shadow: var(--shadow-card);
-  position: relative;
-}
-.pat-visual svg { display: block; width: 100%; height: auto; min-height: 260px; }
-.pat-visual .pat-caption {
-  font-size: 0.8rem; color: var(--ink-dim);
-  text-align: center; margin-top: 0.75rem; font-style: italic;
-}
-
-.pat-info { display: flex; flex-direction: column; gap: 0.95rem; }
-.pat-info h3 {
-  font-size: 1.5rem; color: var(--teal);
-  margin-bottom: 0.25rem;
-}
-.pat-info .pat-tagline {
-  color: var(--ink-muted);
-  font-size: 0.95rem;
-  border-left: 3px solid var(--yellow);
-  padding-left: 0.85rem;
-  margin-bottom: 0.4rem;
-}
-
-.pat-steps {
-  list-style: none;
-  display: flex; flex-direction: column;
-  gap: 0.55rem;
-}
-.pat-steps li {
-  display: flex; gap: 0.85rem;
-  background: var(--brand-soft);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 0.7rem 0.95rem;
-  font-size: 0.88rem;
-  color: var(--ink-muted);
-  transition: var(--transition);
-}
-.pat-steps li:hover { border-color: var(--brand); transform: translateX(3px); background: var(--brand-soft); }
-.pat-steps li .ps-num {
-  flex-shrink: 0;
-  width: 24px; height: 24px;
-  border-radius: 50%;
-  background: var(--brand); color: #fff;
-  font-weight: 800; font-size: 0.75rem;
-  display: flex; align-items: center; justify-content: center;
-  font-family: var(--display);
-}
-
-.pat-pill-row { display: flex; flex-wrap: wrap; gap: 6px; }
-.pat-pill {
-  font-family: var(--mono); font-size: 0.72rem;
-  padding: 4px 10px; border-radius: 999px;
-  letter-spacing: 0.02em;
-}
-.pat-pill.use { background: rgba(102,187,106,0.12); color: var(--success); border: 1px solid rgba(102,187,106,0.25); }
-.pat-pill.avoid { background: rgba(239,83,80,0.12); color: var(--danger); border: 1px solid rgba(239,83,80,0.25); }
-
-.pat-meta-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
-@media (max-width: 540px) { .pat-meta-row { grid-template-columns: 1fr; } }
-.pat-meta-card {
-  background: var(--brand-soft);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 0.9rem 1rem;
-}
-.pat-meta-card h5 {
-  font-size: 0.7rem; text-transform: uppercase;
-  letter-spacing: 0.1em; font-family: var(--mono);
-  margin-bottom: 0.5rem;
-}
-.pat-meta-card.use h5 { color: var(--success); }
-.pat-meta-card.avoid h5 { color: var(--danger); }
-.pat-meta-card ul { list-style: none; }
-.pat-meta-card li {
-  font-size: 0.82rem; color: var(--ink-muted);
-  padding: 3px 0;
-  display: flex; align-items: flex-start; gap: 6px;
-}
-.pat-meta-card.use li::before { content: '✓'; color: var(--success); font-weight: 700; }
-.pat-meta-card.avoid li::before { content: '✗'; color: var(--danger); font-weight: 700; }
-
-.pat-usecase {
-  background: linear-gradient(135deg, rgba(255,222,0,0.07), rgba(68,163,64,0.05));
-  border-left: 3px solid var(--yellow);
-  border-radius: var(--radius-sm);
-  padding: 0.95rem 1.1rem;
-}
-.pat-usecase .uc-label {
-  font-family: var(--mono); font-size: 0.7rem;
-  text-transform: uppercase; letter-spacing: 0.1em;
-  color: var(--amber); font-weight: 700;
-  margin-bottom: 0.3rem;
-}
-.pat-usecase .uc-title { font-weight: 700; color: var(--ink); margin-bottom: 0.25rem; font-size: 0.95rem; }
-.pat-usecase p { font-size: 0.85rem; color: var(--ink-muted); margin: 0; }
-
-/* ===== CODE BLOCK ===== */
-.code-block {
-  background: var(--bg-tint);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 1rem 1.2rem;
-  font-family: var(--mono); font-size: 0.8rem;
-  color: var(--ink-muted);
-  white-space: pre;
-  line-height: 1.65;
-  overflow-x: auto;
-  box-shadow: inset 0 2px 6px rgba(15,23,42,0.08);
-  position: relative;
-}
-.code-block::before {
-  content: 'pseudo-code';
-  position: absolute; top: 8px; right: 12px;
-  font-size: 0.62rem; color: var(--ink-dim);
-  letter-spacing: 0.1em; text-transform: uppercase;
-}
-.code-block .kw { color: #ab47bc; font-weight: 600; }
-.code-block .str { color: #66bb6a; }
-.code-block .fn { color: var(--amber); }
-.code-block .cm { color: var(--ink-dim); font-style: italic; }
-.code-block .num { color: #ff7043; }
-
-/* ===== ANIMATED SVG EDGES ===== */
-.svg-edge-active {
-  stroke-dasharray: 5 4;
-  animation: dashflow 1.4s linear infinite;
-}
-@keyframes dashflow { to { stroke-dashoffset: -36; } }
-
-.svg-pulse {
-  transform-origin: center;
-  transform-box: fill-box;
-  animation: nodePulse 2.2s ease-in-out infinite;
-}
-@keyframes nodePulse {
-  0%, 100% { filter: drop-shadow(0 0 0 rgba(255,222,0,0)); }
-  50% { filter: drop-shadow(0 0 10px rgba(79,70,229,0.15)); }
-}
-
-/* ===== WF EXTRAS (under each workflow tab) ===== */
-.wf-extras {
-  display: grid;
-  grid-template-columns: 1.3fr 1fr;
-  gap: 1rem;
-  margin-top: 1rem;
-}
-@media (max-width: 768px) { .wf-extras { grid-template-columns: 1fr; } }
-.wf-extra-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 1.15rem 1.4rem;
-}
-.wf-extra-card h5 {
-  font-size: 0.72rem; text-transform: uppercase;
-  letter-spacing: 0.1em; font-family: var(--mono);
-  margin-bottom: 0.55rem;
-}
-.wf-extra-card.usecase h5 { color: var(--accent); }
-.wf-extra-card.tradeoffs-card h5 { color: var(--accent2); }
-.wf-extra-card .uc-title { color: var(--ink); font-weight: 700; font-size: 0.95rem; margin-bottom: 0.3rem; }
-.wf-extra-card p { font-size: 0.86rem; color: var(--ink-muted); margin: 0; }
-
-.tradeoffs {
-  display: flex; flex-direction: column;
-  gap: 0.6rem;
-}
-.trade-bar {
-  display: grid;
-  grid-template-columns: 80px 1fr 60px;
-  align-items: center;
-  gap: 0.7rem;
-  font-size: 0.78rem;
-}
-.trade-bar .bar-label { color: var(--ink-muted); font-weight: 600; }
-.trade-bar .bar-track {
-  height: 7px;
-  background: rgba(255,255,255,0.07);
-  border-radius: 4px; overflow: hidden;
-}
-.trade-bar .bar-fill {
-  height: 100%;
-  background: linear-gradient(90deg, var(--jd-green-bright), var(--yellow));
-  border-radius: 4px;
-  box-shadow: var(--shadow-lift);
-  transition: width 0.8s var(--ease-out-expo);
-}
-.trade-bar .bar-fill.cost { background: linear-gradient(90deg, var(--accent), var(--accent2)); }
-.trade-bar .bar-fill.latency { background: linear-gradient(90deg, var(--accent3), var(--danger)); }
-.trade-bar .bar-value {
-  font-family: var(--mono); font-size: 0.72rem;
-  color: var(--amber); text-align: right; font-weight: 700;
-}
-
-/* ===== MEMORY SECTION (04) ===== */
-/* Problem-vs-Agent hero comparison */
-.mem-problem {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;
-  margin: 2rem 0 3rem;
-}
-@media (max-width: 900px) { .mem-problem { grid-template-columns: 1fr; } }
-.mem-problem-card {
-  background: var(--bg-card); border: 1px solid var(--border);
-  border-radius: 14px; padding: 1.5rem 1.6rem; position: relative;
-}
-.mem-problem-card.stateless { border-left: 3px solid var(--danger); }
-.mem-problem-card.stateful  { border-left: 3px solid var(--success); }
-.mem-problem-card h4 {
-  font-family: var(--display); font-size: 1.05rem; margin-bottom: 0.6rem;
-  letter-spacing: 0.5px;
-}
-.mem-problem-card.stateless h4 { color: var(--danger); }
-.mem-problem-card.stateful  h4 { color: var(--success); }
-.mem-problem-card .icon { font-size: 1.4rem; margin-right: 0.4rem; }
-.mem-problem-card ul { list-style: none; margin-top: 0.6rem; }
-.mem-problem-card li {
-  padding: 0.35rem 0; padding-left: 1.2rem; position: relative;
-  font-size: 0.88rem; color: var(--ink-muted);
-}
-.mem-problem-card.stateless li::before { content: '✗'; color: var(--danger); position: absolute; left: 0; font-weight: 700; }
-.mem-problem-card.stateful  li::before { content: '✓'; color: var(--success); position: absolute; left: 0; font-weight: 700; }
-
-/* The 4 questions cards */
-.mem-questions {
-  display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem;
-  margin: 2rem 0 2.5rem;
-}
-@media (max-width: 900px) { .mem-questions { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 600px) { .mem-questions { grid-template-columns: 1fr; } }
-.mem-q {
-  background: var(--bg-card); border: 1px solid var(--border);
-  border-radius: 12px; padding: 1.2rem 1.1rem;
-  transition: transform 0.2s, border-color 0.2s;
-}
-.mem-q:hover { transform: translateY(-3px); border-color: var(--brand); }
-.mem-q .qnum {
-  display: inline-block; width: 28px; height: 28px; border-radius: 50%;
-  background: var(--brand); color: #fff; font-family: var(--mono);
-  font-weight: 700; font-size: 0.85rem;
-  display: flex; align-items: center; justify-content: center;
-  margin-bottom: 0.7rem;
-}
-.mem-q h5 {
-  font-family: var(--display); color: var(--amber);
-  font-size: 0.95rem; margin-bottom: 0.4rem;
-}
-.mem-q p { font-size: 0.82rem; color: var(--ink-muted); line-height: 1.5; }
-
-/* Memory stack pyramid */
-.mem-stack-wrap {
-  display: grid; grid-template-columns: 1.1fr 1fr; gap: 2rem;
-  align-items: center; margin: 2rem 0 3rem;
-  background: linear-gradient(135deg, rgba(68,163,64,0.04), rgba(255,222,0,0.03));
-  border: 1px solid var(--border); border-radius: 16px; padding: 2rem;
-}
-@media (max-width: 900px) { .mem-stack-wrap { grid-template-columns: 1fr; } }
-.mem-stack-legend h4 {
-  font-family: var(--display); color: var(--teal);
-  font-size: 1.2rem; margin-bottom: 0.8rem; letter-spacing: 1px; text-transform: uppercase;
-}
-.mem-stack-legend p { color: var(--ink-muted); margin-bottom: 1rem; font-size: 0.92rem; }
-.mem-stack-legend .timescale-row {
-  display: flex; align-items: center; gap: 0.6rem;
-  padding: 0.5rem 0; font-size: 0.85rem;
-  border-bottom: 1px dashed var(--border);
-}
-.mem-stack-legend .timescale-row:last-child { border-bottom: none; }
-.mem-stack-legend .ts-dot {
-  width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0;
-}
-.mem-stack-legend .ts-label {
-  font-family: var(--display); color: var(--ink); min-width: 110px; font-weight: 600;
-}
-.mem-stack-legend .ts-time { font-family: var(--mono); color: var(--accent); font-size: 0.78rem; }
-
-/* Lifecycle flow */
-.mem-lifecycle {
-  background: var(--bg-card); border: 1px solid var(--border);
-  border-radius: 14px; padding: 1.5rem; margin: 2rem 0 3rem;
-}
-.mem-lifecycle h4 {
-  font-family: var(--display); color: var(--amber);
-  font-size: 1.1rem; margin-bottom: 1rem; text-align: center;
-  letter-spacing: 1px; text-transform: uppercase;
-}
-
-/* Memory tabs (Write / Retrieve / Decay / Multi-Agent / Evaluate) */
-.mem-tabs {
-  display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.5rem;
-  background: var(--bg-card); border: 1px solid var(--border);
-  border-radius: 12px; padding: 0.5rem; margin: 2rem 0 1.5rem;
-}
-@media (max-width: 900px) { .mem-tabs { grid-template-columns: repeat(2, 1fr); } }
-.mem-tab {
-  background: transparent; border: 1px solid transparent;
-  color: var(--ink-muted); padding: 0.9rem 0.7rem;
-  border-radius: 8px; cursor: pointer;
-  font-family: var(--display); font-size: 0.85rem; font-weight: 600;
-  display: flex; flex-direction: column; align-items: center; gap: 0.3rem;
-  transition: all 0.2s;
-}
-.mem-tab:hover { background: var(--brand-soft); color: var(--ink); }
-.mem-tab .mt-icon { font-size: 1.3rem; }
-.mem-tab .mt-name { letter-spacing: 0.4px; }
-.mem-tab.active {
-  background: var(--brand-soft); border-color: var(--brand);
-  color: var(--amber); box-shadow: var(--shadow-lift);
-}
-.mem-panel { display: none; }
-.mem-panel.active { display: block; animation: fadeInUp 0.4s ease; }
-@keyframes fadeInUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-.mem-panel-grid {
-  display: grid; grid-template-columns: 1.15fr 1fr; gap: 1.5rem;
-  background: var(--bg-card); border: 1px solid var(--border);
-  border-radius: 14px; padding: 1.8rem;
-}
-@media (max-width: 900px) { .mem-panel-grid { grid-template-columns: 1fr; } }
-.mem-panel-visual {
-  background: rgba(10,12,16,0.5); border-radius: 12px; padding: 1rem;
-  border: 1px solid var(--border);
-}
-.mem-panel-visual svg { width: 100%; height: auto; }
-.mem-panel-info h3 {
-  font-family: var(--display); color: var(--amber);
-  font-size: 1.4rem; margin-bottom: 0.6rem;
-}
-.mem-panel-info .mem-tagline {
-  color: var(--ink-muted); font-style: italic;
-  margin-bottom: 1rem; font-size: 0.95rem;
-}
-.mem-panel-info ul.mem-list { list-style: none; margin: 0.8rem 0; }
-.mem-panel-info ul.mem-list li {
-  padding: 0.45rem 0 0.45rem 1.5rem; position: relative;
-  font-size: 0.88rem; color: var(--ink-muted); line-height: 1.5;
-}
-.mem-panel-info ul.mem-list li::before {
-  content: '▸'; color: var(--teal);
-  position: absolute; left: 0.3rem; font-weight: 700;
-}
-.mem-panel-info ul.mem-list strong { color: var(--ink); }
-
-/* Evaluation metric tiles */
-.mem-eval-grid {
-  display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem;
-  margin-top: 1.2rem;
-}
-@media (max-width: 900px) { .mem-eval-grid { grid-template-columns: repeat(2, 1fr); } }
-.mem-eval-tile {
-  background: var(--bg); border: 1px solid var(--border);
-  border-radius: 10px; padding: 1rem; text-align: center;
-  position: relative; overflow: hidden;
-}
-.mem-eval-tile::before {
-  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
-}
-.mem-eval-tile.recall::before     { background: var(--teal); }
-.mem-eval-tile.precision::before  { background: var(--accent); }
-.mem-eval-tile.faithful::before   { background: var(--accent2); }
-.mem-eval-tile.staleness::before  { background: var(--danger); }
-.mem-eval-tile .m-name {
-  font-family: var(--display); font-size: 0.85rem;
-  color: var(--ink); margin-bottom: 0.3rem; font-weight: 700;
-}
-.mem-eval-tile .m-desc {
-  font-size: 0.75rem; color: var(--ink-dim); line-height: 1.4;
-}
-.mem-eval-tile .m-formula {
-  display: block; margin-top: 0.5rem;
-  font-family: var(--mono); font-size: 0.7rem;
-  color: var(--amber); padding: 0.3rem;
-  background: var(--brand-soft); border-radius: 4px;
-}
-
-/* ===== 14" LAPTOP (1366×768 / 1440×900) and smaller desktops ===== */
-@media (max-width: 1280px) {
-  nav { padding: 0 1rem; height: 58px; }
-  nav .brand { font-size: 0.85rem; }
-  nav .brand svg { width: 22px; height: 22px; }
-  nav .nav-links a { padding: 6px 9px; font-size: 0.72rem; }
-  .progress-bar { top: 58px; }
-
-  section { padding: 2rem 1.75rem; }
-  .section-divider { padding: 2.75rem 1.75rem 1.5rem; }
-  .section-divider .section-number { font-size: 4.5rem; }
-  .section-divider h2 { font-size: 2.6rem; }
-  .section-divider p { font-size: 1.05rem; }
-
-  .hero { padding: 4.5rem 1.75rem; min-height: 60vh; }
-  .hero .subtitle { font-size: 1.15rem; }
-  .session-stat { padding: 1.1rem 1.5rem; }
-  .session-stat .number { font-size: 2rem; }
-
-  h2 { font-size: 2.2rem; }
-  h3 { font-size: 1.3rem; }
-
-  footer { padding: 2rem 1.75rem; }
-
-  .big-quote { padding-left: 1.75rem; padding-right: 1.75rem; }
-}
-
-/* ===== TABLET / SMALL LAPTOP ===== */
-@media (max-width: 1024px) {
-  .section-divider .section-number { font-size: 3.8rem; }
-  .section-divider h2 { font-size: 2.2rem; }
-  .hero h1 { letter-spacing: -0.03em; }
-}
-
-/* ===== MOBILE ===== */
-@media (max-width: 768px) {
-  nav { padding: 0 0.75rem; }
-  nav .nav-links { display: none; }
-  section, .section-divider, .hero, .big-quote, footer { padding-left: 1.25rem; padding-right: 1.25rem; }
-  h2 { font-size: 1.9rem; }
-  .section-divider h2 { font-size: 2rem; }
-  .section-divider .section-number { font-size: 3.2rem; }
-  .session-info { flex-direction: column; }
-  .hero { padding-top: 4rem; padding-bottom: 3rem; }
-}
-</style>
+<link rel="stylesheet" href="../shared.css">
+<link rel="stylesheet" href="agentic-rag-zero-to-hero.page.css">
+<link rel="stylesheet" href="../inline-styles.css">
 </head>
 <body>
 
 <!-- ===== NAVIGATION ===== -->
-<nav>
+<nav aria-label="Main navigation">
   <div class="brand">
     <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
     <span>Agentic RAG — Visual Deep Dive</span>
@@ -876,8 +60,8 @@ footer ul.refs a:hover { color: var(--amber); }
 </div>
 
 <section id="what">
-  <p class="subtitle" style="max-width:880px">
-    A vanilla RAG system is a single shot: <code style="color:var(--yellow);font-family:var(--mono)">query → embed → retrieve → stuff into prompt → answer</code>.
+  <p class="subtitle u-style-7af2e82e49">
+    A vanilla RAG system is a single shot: <code class="u-style-21a9e3c593">query → embed → retrieve → stuff into prompt → answer</code>.
     It breaks down the moment a task needs <strong>multi-hop reasoning</strong>, <strong>real-time tool calls</strong>,
     <strong>iterative correction</strong>, or <strong>coordination between specialists</strong>.
     Agentic RAG replaces that single-shot pipeline with one or more agents that own the workflow end-to-end.
@@ -920,7 +104,7 @@ footer ul.refs a:hover { color: var(--amber); }
   <div class="workflow-diagram fade-in">
     <svg viewBox="0 0 920 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Traditional vs Agentic RAG pipeline">
       <!-- Traditional RAG row -->
-      <text x="10" y="28" class="svg-text" fill="#8b92a8" style="font-size:11px; letter-spacing:0.08em; text-transform:uppercase">Traditional RAG</text>
+      <text x="10" y="28" class="svg-text u-style-63e2670ff4" fill="#8b92a8">Traditional RAG</text>
       <g>
         <rect x="10" y="40" width="120" height="50" rx="10" fill="#ffffff" stroke="#8b92a8" stroke-width="1.2"/>
         <text x="70" y="71" text-anchor="middle" class="svg-text">Query</text>
@@ -939,7 +123,7 @@ footer ul.refs a:hover { color: var(--amber); }
       </g>
 
       <!-- Agentic RAG row -->
-      <text x="10" y="138" class="svg-text" fill="#4f46e5" style="font-size:11px; letter-spacing:0.08em; text-transform:uppercase">Agentic RAG</text>
+      <text x="10" y="138" class="svg-text u-style-63e2670ff4" fill="#4f46e5">Agentic RAG</text>
       <g>
         <rect x="10" y="150" width="120" height="80" rx="10" fill="#ffffff" stroke="#4f46e5" stroke-width="1.6"/>
         <text x="70" y="180" text-anchor="middle" class="svg-text">Query</text>
@@ -951,21 +135,21 @@ footer ul.refs a:hover { color: var(--amber); }
         <text x="335" y="158" text-anchor="middle" class="svg-text-sm">plan • act • observe • reflect</text>
 
         <rect x="215" y="170" width="115" height="32" rx="6" fill="#ffffff" stroke="#4f46e5"/>
-        <text x="272" y="190" text-anchor="middle" class="svg-text" style="font-size:11px">Planner</text>
+        <text x="272" y="190" text-anchor="middle" class="svg-text u-style-11a508128d">Planner</text>
         <rect x="345" y="170" width="115" height="32" rx="6" fill="#ffffff" stroke="#4f46e5"/>
-        <text x="402" y="190" text-anchor="middle" class="svg-text" style="font-size:11px">Reflector</text>
+        <text x="402" y="190" text-anchor="middle" class="svg-text u-style-11a508128d">Reflector</text>
         <rect x="215" y="210" width="115" height="32" rx="6" fill="#ffffff" stroke="#4f46e5"/>
-        <text x="272" y="230" text-anchor="middle" class="svg-text" style="font-size:11px">Tool Use</text>
+        <text x="272" y="230" text-anchor="middle" class="svg-text u-style-11a508128d">Tool Use</text>
         <rect x="345" y="210" width="115" height="32" rx="6" fill="#ffffff" stroke="#4f46e5"/>
-        <text x="402" y="230" text-anchor="middle" class="svg-text" style="font-size:11px">Collaboration</text>
+        <text x="402" y="230" text-anchor="middle" class="svg-text u-style-11a508128d">Collaboration</text>
 
         <!-- Tools cluster on right -->
         <rect x="520" y="130" width="110" height="36" rx="6" fill="#ffffff" stroke="#0284c7"/>
-        <text x="575" y="153" text-anchor="middle" class="svg-text" fill="#0284c7" style="font-size:11px">Vector DB</text>
+        <text x="575" y="153" text-anchor="middle" class="svg-text u-style-11a508128d" fill="#0284c7">Vector DB</text>
         <rect x="520" y="172" width="110" height="36" rx="6" fill="#ffffff" stroke="#0284c7"/>
-        <text x="575" y="195" text-anchor="middle" class="svg-text" fill="#0284c7" style="font-size:11px">Web Search</text>
+        <text x="575" y="195" text-anchor="middle" class="svg-text u-style-11a508128d" fill="#0284c7">Web Search</text>
         <rect x="520" y="214" width="110" height="36" rx="6" fill="#ffffff" stroke="#0284c7"/>
-        <text x="575" y="237" text-anchor="middle" class="svg-text" fill="#0284c7" style="font-size:11px">APIs / DBs</text>
+        <text x="575" y="237" text-anchor="middle" class="svg-text u-style-11a508128d" fill="#0284c7">APIs / DBs</text>
 
         <rect x="680" y="170" width="120" height="50" rx="10" fill="#ffffff" stroke="#4f46e5" stroke-width="1.6"/>
         <text x="740" y="195" text-anchor="middle" class="svg-text">Grounded</text>
@@ -1045,10 +229,10 @@ footer ul.refs a:hover { color: var(--amber); }
           <text x="250" y="105" text-anchor="middle" class="svg-text" fill="#0d9488">Agent Loop</text>
 
           <rect x="185" y="118" width="130" height="32" rx="6" fill="#ffffff" stroke="#4f46e5" class="svg-pulse"/>
-          <text x="250" y="138" text-anchor="middle" class="svg-text" style="font-size:11px">Generate Draft</text>
+          <text x="250" y="138" text-anchor="middle" class="svg-text u-style-11a508128d">Generate Draft</text>
 
           <rect x="185" y="158" width="130" height="32" rx="6" fill="#ffffff" stroke="#7c3aed"/>
-          <text x="250" y="178" text-anchor="middle" class="svg-text" fill="#7c3aed" style="font-size:11px">Critic / Self-Review</text>
+          <text x="250" y="178" text-anchor="middle" class="svg-text u-style-11a508128d" fill="#7c3aed">Critic / Self-Review</text>
 
           <rect x="370" y="115" width="130" height="50" rx="10" fill="#ffffff" stroke="#66bb6a"/>
           <text x="435" y="140" text-anchor="middle" class="svg-text" fill="#16a34a">Final Answer</text>
@@ -1129,16 +313,16 @@ footer ul.refs a:hover { color: var(--amber); }
           <text x="210" y="161" text-anchor="middle" class="svg-text-sm">order steps</text>
 
           <rect x="310" y="30" width="190" height="40" rx="8" fill="#ffffff" stroke="#0284c7" class="svg-pulse"/>
-          <text x="405" y="55" text-anchor="middle" class="svg-text" fill="#0284c7" style="font-size:11px">① Pull 10-K filings</text>
+          <text x="405" y="55" text-anchor="middle" class="svg-text u-style-11a508128d" fill="#0284c7">① Pull 10-K filings</text>
 
           <rect x="310" y="80" width="190" height="40" rx="8" fill="#ffffff" stroke="#7c3aed"/>
-          <text x="405" y="105" text-anchor="middle" class="svg-text" fill="#7c3aed" style="font-size:11px">② Extract revenue trend</text>
+          <text x="405" y="105" text-anchor="middle" class="svg-text u-style-11a508128d" fill="#7c3aed">② Extract revenue trend</text>
 
           <rect x="310" y="130" width="190" height="40" rx="8" fill="#ffffff" stroke="#d97706"/>
-          <text x="405" y="155" text-anchor="middle" class="svg-text" fill="#d97706" style="font-size:11px">③ Compare vs peers</text>
+          <text x="405" y="155" text-anchor="middle" class="svg-text u-style-11a508128d" fill="#d97706">③ Compare vs peers</text>
 
           <rect x="310" y="180" width="190" height="40" rx="8" fill="#ffffff" stroke="#66bb6a"/>
-          <text x="405" y="205" text-anchor="middle" class="svg-text" fill="#16a34a" style="font-size:11px">④ Compute risk score</text>
+          <text x="405" y="205" text-anchor="middle" class="svg-text u-style-11a508128d" fill="#16a34a">④ Compute risk score</text>
 
           <rect x="180" y="225" width="170" height="40" rx="10" fill="#ffffff" stroke="#4f46e5"/>
           <text x="265" y="250" text-anchor="middle" class="svg-text">Synthesized Report</text>
@@ -1212,16 +396,16 @@ footer ul.refs a:hover { color: var(--amber); }
 
           <!-- tools around -->
           <rect x="10" y="20" width="135" height="44" rx="8" fill="#ffffff" stroke="#0284c7"/>
-          <text x="77" y="46" text-anchor="middle" class="svg-text" fill="#0284c7" style="font-size:11px">🔍 Search API</text>
+          <text x="77" y="46" text-anchor="middle" class="svg-text u-style-11a508128d" fill="#0284c7">🔍 Search API</text>
 
           <rect x="375" y="20" width="135" height="44" rx="8" fill="#ffffff" stroke="#0284c7"/>
-          <text x="442" y="46" text-anchor="middle" class="svg-text" fill="#0284c7" style="font-size:11px">📊 Vector DB</text>
+          <text x="442" y="46" text-anchor="middle" class="svg-text u-style-11a508128d" fill="#0284c7">📊 Vector DB</text>
 
           <rect x="10" y="216" width="135" height="44" rx="8" fill="#ffffff" stroke="#0284c7"/>
-          <text x="77" y="242" text-anchor="middle" class="svg-text" fill="#0284c7" style="font-size:11px">🧮 Code / Calc</text>
+          <text x="77" y="242" text-anchor="middle" class="svg-text u-style-11a508128d" fill="#0284c7">🧮 Code / Calc</text>
 
           <rect x="375" y="216" width="135" height="44" rx="8" fill="#ffffff" stroke="#0284c7"/>
-          <text x="442" y="242" text-anchor="middle" class="svg-text" fill="#0284c7" style="font-size:11px">🌐 External API</text>
+          <text x="442" y="242" text-anchor="middle" class="svg-text u-style-11a508128d" fill="#0284c7">🌐 External API</text>
 
           <!-- call / return arrows (two-way) -->
           <path d="M205 115 L145 65" class="svg-edge-active" marker-end="url(#tArr)"/>
@@ -1297,20 +481,20 @@ footer ul.refs a:hover { color: var(--amber); }
 
           <!-- 3 specialists -->
           <rect x="20" y="105" width="135" height="60" rx="10" fill="#ffffff" stroke="#0284c7"/>
-          <text x="87" y="128" text-anchor="middle" class="svg-text" fill="#0284c7" style="font-size:12px">🔍 Retriever</text>
+          <text x="87" y="128" text-anchor="middle" class="svg-text u-style-6cb285c61d" fill="#0284c7">🔍 Retriever</text>
           <text x="87" y="146" text-anchor="middle" class="svg-text-sm">pulls docs</text>
 
           <rect x="192" y="105" width="135" height="60" rx="10" fill="#ffffff" stroke="#7c3aed"/>
-          <text x="259" y="128" text-anchor="middle" class="svg-text" fill="#7c3aed" style="font-size:12px">🧠 Analyst</text>
+          <text x="259" y="128" text-anchor="middle" class="svg-text u-style-6cb285c61d" fill="#7c3aed">🧠 Analyst</text>
           <text x="259" y="146" text-anchor="middle" class="svg-text-sm">reasons / scores</text>
 
           <rect x="365" y="105" width="135" height="60" rx="10" fill="#ffffff" stroke="#d97706"/>
-          <text x="432" y="128" text-anchor="middle" class="svg-text" fill="#d97706" style="font-size:12px">✍️ Writer</text>
+          <text x="432" y="128" text-anchor="middle" class="svg-text u-style-6cb285c61d" fill="#d97706">✍️ Writer</text>
           <text x="432" y="146" text-anchor="middle" class="svg-text-sm">drafts answer</text>
 
           <!-- shared memory -->
           <rect x="80" y="200" width="360" height="48" rx="10" fill="#ffffff" stroke="#4f46e5" stroke-dasharray="4 3"/>
-          <text x="260" y="223" text-anchor="middle" class="svg-text" fill="#4f46e5" style="font-size:12px">🗂️ Shared Memory / Blackboard</text>
+          <text x="260" y="223" text-anchor="middle" class="svg-text u-style-6cb285c61d" fill="#4f46e5">🗂️ Shared Memory / Blackboard</text>
           <text x="260" y="240" text-anchor="middle" class="svg-text-sm">facts · citations · partial drafts</text>
 
           <!-- delegation -->
@@ -1429,9 +613,9 @@ analyst.<span class="fn">run</span>(shared)
       <div class="wf-extra-card tradeoffs-card">
         <h5>Tradeoffs</h5>
         <div class="tradeoffs">
-          <div class="trade-bar"><span class="bar-label">Latency</span><span class="bar-track"><span class="bar-fill latency" style="width:75%"></span></span><span class="bar-value">High</span></div>
-          <div class="trade-bar"><span class="bar-label">Cost</span><span class="bar-track"><span class="bar-fill cost" style="width:60%"></span></span><span class="bar-value">Med</span></div>
-          <div class="trade-bar"><span class="bar-label">Accuracy</span><span class="bar-track"><span class="bar-fill" style="width:85%"></span></span><span class="bar-value">High</span></div>
+          <div class="trade-bar"><span class="bar-label">Latency</span><span class="bar-track"><span class="bar-fill latency u-style-fe6b4e4a93"></span></span><span class="bar-value">High</span></div>
+          <div class="trade-bar"><span class="bar-label">Cost</span><span class="bar-track"><span class="bar-fill cost u-style-69a0fd5a03"></span></span><span class="bar-value">Med</span></div>
+          <div class="trade-bar"><span class="bar-label">Accuracy</span><span class="bar-track"><span class="bar-fill u-style-96d1eecd21"></span></span><span class="bar-value">High</span></div>
         </div>
       </div>
     </div>
@@ -1489,9 +673,9 @@ final   = llm.<span class="fn">call</span>(<span class="str">"Polish for tone &a
       <div class="wf-extra-card tradeoffs-card">
         <h5>Tradeoffs</h5>
         <div class="tradeoffs">
-          <div class="trade-bar"><span class="bar-label">Latency</span><span class="bar-track"><span class="bar-fill latency" style="width:25%"></span></span><span class="bar-value">Low</span></div>
-          <div class="trade-bar"><span class="bar-label">Cost</span><span class="bar-track"><span class="bar-fill cost" style="width:30%"></span></span><span class="bar-value">Low</span></div>
-          <div class="trade-bar"><span class="bar-label">Accuracy</span><span class="bar-track"><span class="bar-fill" style="width:75%"></span></span><span class="bar-value">Med-High</span></div>
+          <div class="trade-bar"><span class="bar-label">Latency</span><span class="bar-track"><span class="bar-fill latency u-style-1ad9a81b1b"></span></span><span class="bar-value">Low</span></div>
+          <div class="trade-bar"><span class="bar-label">Cost</span><span class="bar-track"><span class="bar-fill cost u-style-c66ff2c048"></span></span><span class="bar-value">Low</span></div>
+          <div class="trade-bar"><span class="bar-label">Accuracy</span><span class="bar-track"><span class="bar-fill u-style-fe6b4e4a93"></span></span><span class="bar-value">Med-High</span></div>
         </div>
       </div>
     </div>
@@ -1553,9 +737,9 @@ final   = llm.<span class="fn">call</span>(<span class="str">"Polish for tone &a
       <div class="wf-extra-card tradeoffs-card">
         <h5>Tradeoffs</h5>
         <div class="tradeoffs">
-          <div class="trade-bar"><span class="bar-label">Latency</span><span class="bar-track"><span class="bar-fill latency" style="width:35%"></span></span><span class="bar-value">Low</span></div>
-          <div class="trade-bar"><span class="bar-label">Cost</span><span class="bar-track"><span class="bar-fill cost" style="width:80%"></span></span><span class="bar-value">High</span></div>
-          <div class="trade-bar"><span class="bar-label">Accuracy</span><span class="bar-track"><span class="bar-fill" style="width:90%"></span></span><span class="bar-value">High</span></div>
+          <div class="trade-bar"><span class="bar-label">Latency</span><span class="bar-track"><span class="bar-fill latency u-style-6709852012"></span></span><span class="bar-value">Low</span></div>
+          <div class="trade-bar"><span class="bar-label">Cost</span><span class="bar-track"><span class="bar-fill cost u-style-10f249b1e6"></span></span><span class="bar-value">High</span></div>
+          <div class="trade-bar"><span class="bar-label">Accuracy</span><span class="bar-track"><span class="bar-fill u-style-d92be91887"></span></span><span class="bar-value">High</span></div>
         </div>
       </div>
     </div>
@@ -1620,9 +804,9 @@ final   = llm.<span class="fn">call</span>(<span class="str">"Polish for tone &a
       <div class="wf-extra-card tradeoffs-card">
         <h5>Tradeoffs</h5>
         <div class="tradeoffs">
-          <div class="trade-bar"><span class="bar-label">Latency</span><span class="bar-track"><span class="bar-fill latency" style="width:60%"></span></span><span class="bar-value">Med</span></div>
-          <div class="trade-bar"><span class="bar-label">Cost</span><span class="bar-track"><span class="bar-fill cost" style="width:70%"></span></span><span class="bar-value">Med-High</span></div>
-          <div class="trade-bar"><span class="bar-label">Accuracy</span><span class="bar-track"><span class="bar-fill" style="width:88%"></span></span><span class="bar-value">High</span></div>
+          <div class="trade-bar"><span class="bar-label">Latency</span><span class="bar-track"><span class="bar-fill latency u-style-69a0fd5a03"></span></span><span class="bar-value">Med</span></div>
+          <div class="trade-bar"><span class="bar-label">Cost</span><span class="bar-track"><span class="bar-fill cost u-style-50379a0182"></span></span><span class="bar-value">Med-High</span></div>
+          <div class="trade-bar"><span class="bar-label">Accuracy</span><span class="bar-track"><span class="bar-fill u-style-142373a2d8"></span></span><span class="bar-value">High</span></div>
         </div>
       </div>
     </div>
@@ -1678,9 +862,9 @@ final   = llm.<span class="fn">call</span>(<span class="str">"Polish for tone &a
       <div class="wf-extra-card tradeoffs-card">
         <h5>Tradeoffs</h5>
         <div class="tradeoffs">
-          <div class="trade-bar"><span class="bar-label">Latency</span><span class="bar-track"><span class="bar-fill latency" style="width:80%"></span></span><span class="bar-value">High</span></div>
-          <div class="trade-bar"><span class="bar-label">Cost</span><span class="bar-track"><span class="bar-fill cost" style="width:75%"></span></span><span class="bar-value">High</span></div>
-          <div class="trade-bar"><span class="bar-label">Accuracy</span><span class="bar-track"><span class="bar-fill" style="width:95%"></span></span><span class="bar-value">V. High</span></div>
+          <div class="trade-bar"><span class="bar-label">Latency</span><span class="bar-track"><span class="bar-fill latency u-style-10f249b1e6"></span></span><span class="bar-value">High</span></div>
+          <div class="trade-bar"><span class="bar-label">Cost</span><span class="bar-track"><span class="bar-fill cost u-style-fe6b4e4a93"></span></span><span class="bar-value">High</span></div>
+          <div class="trade-bar"><span class="bar-label">Accuracy</span><span class="bar-track"><span class="bar-fill u-style-415796d948"></span></span><span class="bar-value">V. High</span></div>
         </div>
       </div>
     </div>
@@ -1712,7 +896,7 @@ final   = llm.<span class="fn">call</span>(<span class="str">"Polish for tone &a
   <div class="mem-problem">
     <div class="mem-problem-card stateless">
       <h4><span class="icon">⚠️</span> Stateless LLM — every call is a goldfish</h4>
-      <p style="color:var(--text-muted);font-size:0.88rem">The model receives text, returns text, and retains <em>nothing</em>. No internal store is updated between calls.</p>
+      <p class="u-style-02ba64d79f">The model receives text, returns text, and retains <em>nothing</em>. No internal store is updated between calls.</p>
       <ul>
         <li>Double-books the calendar — doesn't know what's scheduled</li>
         <li>Resets tone &amp; style every session — no user preferences</li>
@@ -1722,7 +906,7 @@ final   = llm.<span class="fn">call</span>(<span class="str">"Polish for tone &a
     </div>
     <div class="mem-problem-card stateful">
       <h4><span class="icon">✨</span> Memory-Augmented Agent — behaves as if it remembers</h4>
-      <p style="color:var(--text-muted);font-size:0.88rem">A stack of in-context + external stores gives the stateless model the <em>illusion of persistent, queryable knowledge</em>.</p>
+      <p class="u-style-02ba64d79f">A stack of in-context + external stores gives the stateless model the <em>illusion of persistent, queryable knowledge</em>.</p>
       <ul>
         <li>Reads &amp; writes a calendar entity store before every booking</li>
         <li>Personalizes from a per-user preference profile</li>
@@ -1733,7 +917,7 @@ final   = llm.<span class="fn">call</span>(<span class="str">"Polish for tone &a
   </div>
 
   <!-- The 4 questions that define the problem -->
-  <h3 style="font-family:var(--display);color:var(--jd-green-bright);margin-bottom:1rem;font-size:1.3rem;letter-spacing:0.5px">The 4 questions that define the memory problem</h3>
+  <h3 class="u-style-945c1f3671">The 4 questions that define the memory problem</h3>
   <div class="mem-questions">
     <div class="mem-q"><div class="qnum">1</div><h5>What happened before?</h5><p>Calendar booking, ticket history, prior decisions — ignored = double-booking, contradictions.</p></div>
     <div class="mem-q"><div class="qnum">2</div><h5>What does this user want?</h5><p>Tone, format, preferences, language. Without it, the agent feels generic on every turn.</p></div>
@@ -1763,19 +947,19 @@ final   = llm.<span class="fn">call</span>(<span class="str">"Polish for tone &a
 
         <!-- pyramid layers -->
         <polygon points="180,15 300,15 320,60 160,60" fill="url(#gradWork)" stroke="#4f46e5" stroke-width="1.6" class="svg-pulse"/>
-        <text x="240" y="38" text-anchor="middle" class="svg-text" fill="#4f46e5" style="font-size:13px">In-Context (Working)</text>
+        <text x="240" y="38" text-anchor="middle" class="svg-text u-style-5e0faad207" fill="#4f46e5">In-Context (Working)</text>
         <text x="240" y="53" text-anchor="middle" class="svg-text-sm">conversation · tool outputs · system prompt</text>
 
         <polygon points="160,75 320,75 345,130 135,130" fill="url(#gradEp)" stroke="#0284c7" stroke-width="1.4"/>
-        <text x="240" y="100" text-anchor="middle" class="svg-text" fill="#0284c7" style="font-size:13px">Episodic</text>
+        <text x="240" y="100" text-anchor="middle" class="svg-text u-style-5e0faad207" fill="#0284c7">Episodic</text>
         <text x="240" y="118" text-anchor="middle" class="svg-text-sm">what happened — events, tool calls, outcomes</text>
 
         <polygon points="135,145 345,145 375,210 105,210" fill="url(#gradSem)" stroke="#7c3aed" stroke-width="1.4"/>
-        <text x="240" y="175" text-anchor="middle" class="svg-text" fill="#7c3aed" style="font-size:13px">Semantic</text>
+        <text x="240" y="175" text-anchor="middle" class="svg-text u-style-5e0faad207" fill="#7c3aed">Semantic</text>
         <text x="240" y="195" text-anchor="middle" class="svg-text-sm">what is true — facts, preferences, entities</text>
 
         <polygon points="105,225 375,225 410,310 70,310" fill="url(#gradProc)" stroke="#66bb6a" stroke-width="1.4"/>
-        <text x="240" y="260" text-anchor="middle" class="svg-text" fill="#16a34a" style="font-size:13px">Procedural</text>
+        <text x="240" y="260" text-anchor="middle" class="svg-text u-style-5e0faad207" fill="#16a34a">Procedural</text>
         <text x="240" y="280" text-anchor="middle" class="svg-text-sm">how to do things — learned strategies, skills</text>
         <text x="240" y="298" text-anchor="middle" class="svg-text-sm">action patterns · known failure modes</text>
 
@@ -1791,29 +975,29 @@ final   = llm.<span class="fn">call</span>(<span class="str">"Polish for tone &a
         <text x="470" y="175" class="svg-text-sm" transform="rotate(90 470 175)" text-anchor="middle">FIDELITY</text>
 
         <!-- bottom label -->
-        <text x="240" y="355" text-anchor="middle" class="svg-text" fill="#94a3b8" style="font-size:11px">External stores (vector DB + structured DB)</text>
+        <text x="240" y="355" text-anchor="middle" class="svg-text u-style-11a508128d" fill="#94a3b8">External stores (vector DB + structured DB)</text>
       </svg>
     </div>
     <div class="mem-stack-legend">
       <h4>The Memory Stack</h4>
       <p>Four memory tiers, each with a different scope, fidelity, and timescale. Production agents almost always combine all four.</p>
       <div class="timescale-row">
-        <span class="ts-dot" style="background:#4f46e5"></span>
+        <span class="ts-dot u-style-49678a83b7"></span>
         <span class="ts-label">In-Context</span>
         <span class="ts-time">~minutes · 128K–1M tokens</span>
       </div>
       <div class="timescale-row">
-        <span class="ts-dot" style="background:#4fc3f7"></span>
+        <span class="ts-dot u-style-57cd45d19e"></span>
         <span class="ts-label">Episodic</span>
         <span class="ts-time">hours–days · event log</span>
       </div>
       <div class="timescale-row">
-        <span class="ts-dot" style="background:#ab47bc"></span>
+        <span class="ts-dot u-style-61189164d9"></span>
         <span class="ts-label">Semantic</span>
         <span class="ts-time">weeks–∞ · entity store</span>
       </div>
       <div class="timescale-row">
-        <span class="ts-dot" style="background:#66bb6a"></span>
+        <span class="ts-dot u-style-9bcff95bda"></span>
         <span class="ts-label">Procedural</span>
         <span class="ts-time">months–∞ · skill / playbook</span>
       </div>
@@ -1831,44 +1015,44 @@ final   = llm.<span class="fn">call</span>(<span class="str">"Polish for tone &a
 
       <!-- 1. Experience -->
       <rect x="20" y="80" width="140" height="70" rx="10" fill="#ffffff" stroke="#4f46e5"/>
-      <text x="90" y="108" text-anchor="middle" class="svg-text" fill="#4f46e5" style="font-size:12px">🔊 Experience</text>
+      <text x="90" y="108" text-anchor="middle" class="svg-text u-style-6cb285c61d" fill="#4f46e5">🔊 Experience</text>
       <text x="90" y="126" text-anchor="middle" class="svg-text-sm">user turn · tool</text>
       <text x="90" y="140" text-anchor="middle" class="svg-text-sm">result · event</text>
 
       <!-- 2. Filter / Selective Write -->
       <rect x="195" y="80" width="140" height="70" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.6" class="svg-pulse"/>
-      <text x="265" y="105" text-anchor="middle" class="svg-text" fill="#0d9488" style="font-size:12px">🎯 Filter</text>
+      <text x="265" y="105" text-anchor="middle" class="svg-text u-style-6cb285c61d" fill="#0d9488">🎯 Filter</text>
       <text x="265" y="122" text-anchor="middle" class="svg-text-sm">salience? new?</text>
       <text x="265" y="137" text-anchor="middle" class="svg-text-sm">correction? error?</text>
 
       <!-- 3. Summarize / Embed -->
       <rect x="370" y="80" width="140" height="70" rx="10" fill="#ffffff" stroke="#7c3aed"/>
-      <text x="440" y="105" text-anchor="middle" class="svg-text" fill="#7c3aed" style="font-size:12px">📝 Summarize</text>
+      <text x="440" y="105" text-anchor="middle" class="svg-text u-style-6cb285c61d" fill="#7c3aed">📝 Summarize</text>
       <text x="440" y="122" text-anchor="middle" class="svg-text-sm">extract fact +</text>
       <text x="440" y="137" text-anchor="middle" class="svg-text-sm">embed + metadata</text>
 
       <!-- 4. Store -->
       <rect x="545" y="30" width="160" height="50" rx="10" fill="#ffffff" stroke="#0284c7"/>
-      <text x="625" y="52" text-anchor="middle" class="svg-text" fill="#0284c7" style="font-size:11px">📊 Vector DB</text>
+      <text x="625" y="52" text-anchor="middle" class="svg-text u-style-11a508128d" fill="#0284c7">📊 Vector DB</text>
       <text x="625" y="68" text-anchor="middle" class="svg-text-sm">semantic · HNSW/IVF</text>
 
       <rect x="545" y="95" width="160" height="50" rx="10" fill="#ffffff" stroke="#0284c7"/>
-      <text x="625" y="117" text-anchor="middle" class="svg-text" fill="#0284c7" style="font-size:11px">🗄️ Structured DB</text>
+      <text x="625" y="117" text-anchor="middle" class="svg-text u-style-11a508128d" fill="#0284c7">🗄️ Structured DB</text>
       <text x="625" y="133" text-anchor="middle" class="svg-text-sm">entities · versioned</text>
 
       <rect x="545" y="160" width="160" height="50" rx="10" fill="#ffffff" stroke="#0284c7"/>
-      <text x="625" y="182" text-anchor="middle" class="svg-text" fill="#0284c7" style="font-size:11px">📜 Append-Log</text>
+      <text x="625" y="182" text-anchor="middle" class="svg-text u-style-11a508128d" fill="#0284c7">📜 Append-Log</text>
       <text x="625" y="198" text-anchor="middle" class="svg-text-sm">episodic timeline</text>
 
       <!-- 5. Retrieve (Hybrid) -->
       <rect x="745" y="80" width="140" height="70" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.6"/>
-      <text x="815" y="105" text-anchor="middle" class="svg-text" fill="#0d9488" style="font-size:12px">🔍 Retrieve</text>
+      <text x="815" y="105" text-anchor="middle" class="svg-text u-style-6cb285c61d" fill="#0d9488">🔍 Retrieve</text>
       <text x="815" y="122" text-anchor="middle" class="svg-text-sm">vector + structured</text>
       <text x="815" y="137" text-anchor="middle" class="svg-text-sm">merge · re-rank</text>
 
       <!-- 6. Apply / Action -->
       <rect x="915" y="80" width="75" height="70" rx="10" fill="#ffffff" stroke="#66bb6a"/>
-      <text x="952" y="108" text-anchor="middle" class="svg-text" fill="#16a34a" style="font-size:11px">⚡ Act</text>
+      <text x="952" y="108" text-anchor="middle" class="svg-text u-style-11a508128d" fill="#16a34a">⚡ Act</text>
       <text x="952" y="125" text-anchor="middle" class="svg-text-sm">grounded</text>
       <text x="952" y="139" text-anchor="middle" class="svg-text-sm">response</text>
 
@@ -1895,12 +1079,12 @@ final   = llm.<span class="fn">call</span>(<span class="str">"Polish for tone &a
       <text x="500" y="232" text-anchor="middle" class="svg-text-sm" fill="#4f46e5">action outcome becomes next experience — the loop closes</text>
 
       <!-- step numbers -->
-      <circle cx="30" cy="75" r="11" fill="#4f46e5"/><text x="30" y="79" text-anchor="middle" style="font-family:'JetBrains Mono';font-size:11px;font-weight:700;fill:#ffffff">1</text>
-      <circle cx="205" cy="75" r="11" fill="#4f46e5"/><text x="205" y="79" text-anchor="middle" style="font-family:'JetBrains Mono';font-size:11px;font-weight:700;fill:#ffffff">2</text>
-      <circle cx="380" cy="75" r="11" fill="#4f46e5"/><text x="380" y="79" text-anchor="middle" style="font-family:'JetBrains Mono';font-size:11px;font-weight:700;fill:#ffffff">3</text>
-      <circle cx="555" cy="22" r="11" fill="#4f46e5"/><text x="555" y="26" text-anchor="middle" style="font-family:'JetBrains Mono';font-size:11px;font-weight:700;fill:#ffffff">4</text>
-      <circle cx="755" cy="75" r="11" fill="#4f46e5"/><text x="755" y="79" text-anchor="middle" style="font-family:'JetBrains Mono';font-size:11px;font-weight:700;fill:#ffffff">5</text>
-      <circle cx="925" cy="75" r="11" fill="#4f46e5"/><text x="925" y="79" text-anchor="middle" style="font-family:'JetBrains Mono';font-size:11px;font-weight:700;fill:#ffffff">6</text>
+      <circle cx="30" cy="75" r="11" fill="#4f46e5"/><text x="30" y="79" text-anchor="middle" class="u-style-8515f5053f">1</text>
+      <circle cx="205" cy="75" r="11" fill="#4f46e5"/><text x="205" y="79" text-anchor="middle" class="u-style-8515f5053f">2</text>
+      <circle cx="380" cy="75" r="11" fill="#4f46e5"/><text x="380" y="79" text-anchor="middle" class="u-style-8515f5053f">3</text>
+      <circle cx="555" cy="22" r="11" fill="#4f46e5"/><text x="555" y="26" text-anchor="middle" class="u-style-8515f5053f">4</text>
+      <circle cx="755" cy="75" r="11" fill="#4f46e5"/><text x="755" y="79" text-anchor="middle" class="u-style-8515f5053f">5</text>
+      <circle cx="925" cy="75" r="11" fill="#4f46e5"/><text x="925" y="79" text-anchor="middle" class="u-style-8515f5053f">6</text>
     </svg>
   </div>
 
@@ -1922,7 +1106,7 @@ final   = llm.<span class="fn">call</span>(<span class="str">"Polish for tone &a
 
           <!-- session transcript on the left -->
           <rect x="15" y="20" width="160" height="260" rx="10" fill="#ffffff" stroke="#8b92a8"/>
-          <text x="95" y="42" text-anchor="middle" class="svg-text" style="font-size:12px">📜 Session Stream</text>
+          <text x="95" y="42" text-anchor="middle" class="svg-text u-style-6cb285c61d">📜 Session Stream</text>
           <line x1="30" y1="55" x2="160" y2="55" stroke="#8b92a8" stroke-dasharray="2 2"/>
           <text x="30" y="75" class="svg-text-sm">user: book lunch...</text>
           <text x="30" y="92" class="svg-text-sm" fill="#e11d48">[tool] calendar.list →</text>
@@ -1938,23 +1122,23 @@ final   = llm.<span class="fn">call</span>(<span class="str">"Polish for tone &a
 
           <!-- filter funnel -->
           <polygon points="205,90 285,90 270,150 220,150" fill="#f0fdfa" stroke="#4f46e5" class="svg-pulse"/>
-          <text x="245" y="125" text-anchor="middle" class="svg-text" fill="#4f46e5" style="font-size:11px">FILTER</text>
+          <text x="245" y="125" text-anchor="middle" class="svg-text u-style-11a508128d" fill="#4f46e5">FILTER</text>
 
           <!-- 4 outputs -->
           <rect x="320" y="30" width="185" height="38" rx="6" fill="#ffffff" stroke="#0284c7"/>
-          <text x="412" y="54" text-anchor="middle" class="svg-text" fill="#0284c7" style="font-size:11px">✅ preference: vegan</text>
+          <text x="412" y="54" text-anchor="middle" class="svg-text u-style-11a508128d" fill="#0284c7">✅ preference: vegan</text>
 
           <rect x="320" y="80" width="185" height="38" rx="6" fill="#ffffff" stroke="#7c3aed"/>
-          <text x="412" y="104" text-anchor="middle" class="svg-text" fill="#7c3aed" style="font-size:11px">✅ event: lunch booked</text>
+          <text x="412" y="104" text-anchor="middle" class="svg-text u-style-11a508128d" fill="#7c3aed">✅ event: lunch booked</text>
 
           <rect x="320" y="130" width="185" height="38" rx="6" fill="#ffffff" stroke="#66bb6a"/>
-          <text x="412" y="154" text-anchor="middle" class="svg-text" fill="#16a34a" style="font-size:11px">✅ strategy: retry-on-503</text>
+          <text x="412" y="154" text-anchor="middle" class="svg-text u-style-11a508128d" fill="#16a34a">✅ strategy: retry-on-503</text>
 
           <rect x="320" y="190" width="185" height="38" rx="6" fill="#ffffff" stroke="#ef5350" stroke-dasharray="3 3"/>
-          <text x="412" y="214" text-anchor="middle" class="svg-text" fill="#e11d48" style="font-size:11px">❌ raw traces / CoT</text>
+          <text x="412" y="214" text-anchor="middle" class="svg-text u-style-11a508128d" fill="#e11d48">❌ raw traces / CoT</text>
 
           <rect x="320" y="240" width="185" height="38" rx="6" fill="#ffffff" stroke="#ef5350" stroke-dasharray="3 3"/>
-          <text x="412" y="264" text-anchor="middle" class="svg-text" fill="#e11d48" style="font-size:11px">❌ duplicate of prior</text>
+          <text x="412" y="264" text-anchor="middle" class="svg-text u-style-11a508128d" fill="#e11d48">❌ duplicate of prior</text>
 
           <path d="M175 120 L205 120" class="svg-edge-active" marker-end="url(#wArr)"/>
           <path d="M285 100 L320 49" class="svg-edge-active" marker-end="url(#wArr)"/>
@@ -2013,17 +1197,17 @@ final   = llm.<span class="fn">call</span>(<span class="str">"Polish for tone &a
 
           <!-- query at top -->
           <rect x="175" y="15" width="170" height="38" rx="8" fill="#f0fdfa" stroke="#4f46e5" class="svg-pulse"/>
-          <text x="260" y="33" text-anchor="middle" class="svg-text" fill="#4f46e5" style="font-size:11px">Query: "billing issues</text>
-          <text x="260" y="47" text-anchor="middle" class="svg-text" fill="#4f46e5" style="font-size:11px">last 30 days for user 42"</text>
+          <text x="260" y="33" text-anchor="middle" class="svg-text u-style-11a508128d" fill="#4f46e5">Query: "billing issues</text>
+          <text x="260" y="47" text-anchor="middle" class="svg-text u-style-11a508128d" fill="#4f46e5">last 30 days for user 42"</text>
 
           <!-- two parallel branches -->
           <rect x="30" y="85" width="180" height="60" rx="10" fill="#ffffff" stroke="#0284c7"/>
-          <text x="120" y="108" text-anchor="middle" class="svg-text" fill="#0284c7" style="font-size:12px">🧠 Vector Search</text>
+          <text x="120" y="108" text-anchor="middle" class="svg-text u-style-6cb285c61d" fill="#0284c7">🧠 Vector Search</text>
           <text x="120" y="126" text-anchor="middle" class="svg-text-sm">embed(query)</text>
           <text x="120" y="140" text-anchor="middle" class="svg-text-sm">top-K by cosine</text>
 
           <rect x="310" y="85" width="180" height="60" rx="10" fill="#ffffff" stroke="#7c3aed"/>
-          <text x="400" y="108" text-anchor="middle" class="svg-text" fill="#7c3aed" style="font-size:12px">🗄️ Structured Query</text>
+          <text x="400" y="108" text-anchor="middle" class="svg-text u-style-6cb285c61d" fill="#7c3aed">🗄️ Structured Query</text>
           <text x="400" y="126" text-anchor="middle" class="svg-text-sm">user_id=42 AND</text>
           <text x="400" y="140" text-anchor="middle" class="svg-text-sm">ts &gt; now() - 30d</text>
 
@@ -2040,7 +1224,7 @@ final   = llm.<span class="fn">call</span>(<span class="str">"Polish for tone &a
 
           <!-- merge / rerank -->
           <rect x="170" y="240" width="180" height="50" rx="10" fill="#f0fdfa" stroke="#66bb6a" stroke-width="1.6"/>
-          <text x="260" y="262" text-anchor="middle" class="svg-text" fill="#16a34a" style="font-size:12px">🔀 Merge + Re-rank</text>
+          <text x="260" y="262" text-anchor="middle" class="svg-text u-style-6cb285c61d" fill="#16a34a">🔀 Merge + Re-rank</text>
           <text x="260" y="278" text-anchor="middle" class="svg-text-sm">RRF / weighted score</text>
 
           <!-- arrows -->
@@ -2066,7 +1250,7 @@ final   = llm.<span class="fn">call</span>(<span class="str">"Polish for tone &a
         <div class="pat-usecase">
           <div class="uc-label">Production tip</div>
           <div class="uc-title">Always carry a structured filter</div>
-          <p>Most "the agent retrieved someone else's data" bugs come from pure-vector search missing a <code style="color:var(--yellow);font-family:var(--mono)">user_id</code> filter. Apply structured constraints <em>before</em> the vector search (pre-filter) whenever your store supports it.</p>
+          <p>Most "the agent retrieved someone else's data" bugs come from pure-vector search missing a <code class="u-style-21a9e3c593">user_id</code> filter. Apply structured constraints <em>before</em> the vector search (pre-filter) whenever your store supports it.</p>
         </div>
 
 <div class="code-block"><span class="cm"># Hybrid retrieve — pseudo-code</span>
@@ -2107,19 +1291,19 @@ final   = llm.<span class="fn">call</span>(<span class="str">"Polish for tone &a
 
           <!-- versioned entity v1 (stale) -->
           <rect x="60" y="100" width="110" height="50" rx="8" fill="#ffffff" stroke="#ef5350" stroke-dasharray="3 3"/>
-          <text x="115" y="118" text-anchor="middle" class="svg-text" fill="#e11d48" style="font-size:10px">user.role v1</text>
+          <text x="115" y="118" text-anchor="middle" class="svg-text u-style-0d5be05fd9" fill="#e11d48">user.role v1</text>
           <text x="115" y="132" text-anchor="middle" class="svg-text-sm">"Engineer"</text>
           <text x="115" y="145" text-anchor="middle" class="svg-text-sm" fill="#e11d48">superseded</text>
 
           <!-- v2 current -->
           <rect x="200" y="100" width="110" height="50" rx="8" fill="#ffffff" stroke="#66bb6a"/>
-          <text x="255" y="118" text-anchor="middle" class="svg-text" fill="#16a34a" style="font-size:10px">user.role v2</text>
+          <text x="255" y="118" text-anchor="middle" class="svg-text u-style-0d5be05fd9" fill="#16a34a">user.role v2</text>
           <text x="255" y="132" text-anchor="middle" class="svg-text-sm">"Tech Lead"</text>
           <text x="255" y="145" text-anchor="middle" class="svg-text-sm" fill="#16a34a">current ✓</text>
 
           <!-- v3 future placeholder -->
           <rect x="340" y="100" width="110" height="50" rx="8" fill="#ffffff" stroke="#8b92a8" stroke-dasharray="2 4"/>
-          <text x="395" y="118" text-anchor="middle" class="svg-text" fill="#8b92a8" style="font-size:10px">v3 (future)</text>
+          <text x="395" y="118" text-anchor="middle" class="svg-text u-style-0d5be05fd9" fill="#8b92a8">v3 (future)</text>
           <text x="395" y="135" text-anchor="middle" class="svg-text-sm">…</text>
 
           <!-- arrows linking versions -->
@@ -2137,7 +1321,7 @@ final   = llm.<span class="fn">call</span>(<span class="str">"Polish for tone &a
         <p class="mem-tagline">A confidently-surfaced outdated memory is worse than no memory at all.</p>
 
         <ul class="mem-list">
-          <li><strong>Temporal decay</strong> — multiply each memory's relevance score by <code style="color:var(--yellow);font-family:var(--mono)">exp(-λ · age)</code> at retrieval time.</li>
+          <li><strong>Temporal decay</strong> — multiply each memory's relevance score by <code class="u-style-21a9e3c593">exp(-λ · age)</code> at retrieval time.</li>
           <li><strong>Versioned entity records</strong> — never overwrite; insert a new version with a timestamp and mark prior as superseded.</li>
           <li><strong>TTL on volatile facts</strong> — deprecate API endpoints, prices, job titles automatically after N days.</li>
           <li><strong>Trust gradient</strong> — facts confirmed by recent user correction outrank older inferences.</li>
@@ -2172,7 +1356,7 @@ final   = llm.<span class="fn">call</span>(<span class="str">"Polish for tone &a
           <defs><marker id="maArr" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#4f46e5"/></marker></defs>
 
           <!-- A. Central -->
-          <text x="90" y="18" text-anchor="middle" class="svg-text" fill="#4f46e5" style="font-size:11px">A. CENTRAL + LOCKS</text>
+          <text x="90" y="18" text-anchor="middle" class="svg-text u-style-11a508128d" fill="#4f46e5">A. CENTRAL + LOCKS</text>
           <circle cx="40" cy="60" r="16" fill="#ffffff" stroke="#0284c7"/><text x="40" y="65" text-anchor="middle" class="svg-text-sm" fill="#0284c7">A1</text>
           <circle cx="90" cy="40" r="16" fill="#ffffff" stroke="#0284c7"/><text x="90" y="45" text-anchor="middle" class="svg-text-sm" fill="#0284c7">A2</text>
           <circle cx="140" cy="60" r="16" fill="#ffffff" stroke="#0284c7"/><text x="140" y="65" text-anchor="middle" class="svg-text-sm" fill="#0284c7">A3</text>
@@ -2186,7 +1370,7 @@ final   = llm.<span class="fn">call</span>(<span class="str">"Polish for tone &a
           <text x="90" y="165" text-anchor="middle" class="svg-text-sm" fill="#e11d48">throughput ↓</text>
 
           <!-- B. Namespaces -->
-          <text x="260" y="18" text-anchor="middle" class="svg-text" fill="#4f46e5" style="font-size:11px">B. NAMESPACES</text>
+          <text x="260" y="18" text-anchor="middle" class="svg-text u-style-11a508128d" fill="#4f46e5">B. NAMESPACES</text>
           <circle cx="210" cy="50" r="16" fill="#ffffff" stroke="#7c3aed"/><text x="210" y="55" text-anchor="middle" class="svg-text-sm" fill="#7c3aed">B1</text>
           <circle cx="260" cy="50" r="16" fill="#ffffff" stroke="#7c3aed"/><text x="260" y="55" text-anchor="middle" class="svg-text-sm" fill="#7c3aed">B2</text>
           <circle cx="310" cy="50" r="16" fill="#ffffff" stroke="#7c3aed"/><text x="310" y="55" text-anchor="middle" class="svg-text-sm" fill="#7c3aed">B3</text>
@@ -2203,7 +1387,7 @@ final   = llm.<span class="fn">call</span>(<span class="str">"Polish for tone &a
           <text x="260" y="165" text-anchor="middle" class="svg-text-sm" fill="#e11d48">duplication risk</text>
 
           <!-- C. Append-only log -->
-          <text x="430" y="18" text-anchor="middle" class="svg-text" fill="#4f46e5" style="font-size:11px">C. APPEND-ONLY LOG</text>
+          <text x="430" y="18" text-anchor="middle" class="svg-text u-style-11a508128d" fill="#4f46e5">C. APPEND-ONLY LOG</text>
           <circle cx="380" cy="50" r="16" fill="#ffffff" stroke="#66bb6a"/><text x="380" y="55" text-anchor="middle" class="svg-text-sm" fill="#16a34a">C1</text>
           <circle cx="430" cy="50" r="16" fill="#ffffff" stroke="#66bb6a"/><text x="430" y="55" text-anchor="middle" class="svg-text-sm" fill="#16a34a">C2</text>
           <circle cx="480" cy="50" r="16" fill="#ffffff" stroke="#66bb6a"/><text x="480" y="55" text-anchor="middle" class="svg-text-sm" fill="#16a34a">C3</text>
@@ -2218,7 +1402,7 @@ final   = llm.<span class="fn">call</span>(<span class="str">"Polish for tone &a
 
           <!-- tradeoff axes -->
           <line x1="30" y1="230" x2="490" y2="230" stroke="#8b92a8" stroke-width="1" stroke-dasharray="3 3"/>
-          <text x="260" y="218" text-anchor="middle" class="svg-text" fill="#4f46e5" style="font-size:11px">consistency ↔ throughput — pick your point</text>
+          <text x="260" y="218" text-anchor="middle" class="svg-text u-style-11a508128d" fill="#4f46e5">consistency ↔ throughput — pick your point</text>
 
           <rect x="40" y="245" width="130" height="55" rx="6" fill="rgba(79,195,247,0.06)" stroke="#0284c7"/>
           <text x="105" y="263" text-anchor="middle" class="svg-text-sm" fill="#0284c7">strong consistency</text>
@@ -2274,7 +1458,7 @@ final   = llm.<span class="fn">call</span>(<span class="str">"Polish for tone &a
 
           <!-- ground truth box -->
           <rect x="20" y="30" width="150" height="100" rx="10" fill="#ffffff" stroke="#66bb6a"/>
-          <text x="95" y="50" text-anchor="middle" class="svg-text" fill="#16a34a" style="font-size:12px">Ground-Truth</text>
+          <text x="95" y="50" text-anchor="middle" class="svg-text u-style-6cb285c61d" fill="#16a34a">Ground-Truth</text>
           <text x="95" y="66" text-anchor="middle" class="svg-text-sm">relevant memories</text>
           <circle cx="50" cy="90" r="6" fill="#16a34a"/>
           <circle cx="70" cy="105" r="6" fill="#16a34a"/>
@@ -2284,7 +1468,7 @@ final   = llm.<span class="fn">call</span>(<span class="str">"Polish for tone &a
 
           <!-- retrieved box -->
           <rect x="350" y="30" width="150" height="100" rx="10" fill="#ffffff" stroke="#0284c7" class="svg-pulse"/>
-          <text x="425" y="50" text-anchor="middle" class="svg-text" fill="#0284c7" style="font-size:12px">Retrieved (top-K)</text>
+          <text x="425" y="50" text-anchor="middle" class="svg-text u-style-6cb285c61d" fill="#0284c7">Retrieved (top-K)</text>
           <text x="425" y="66" text-anchor="middle" class="svg-text-sm">what came back</text>
           <circle cx="380" cy="90" r="6" fill="#16a34a"/>
           <circle cx="405" cy="105" r="6" fill="#16a34a"/>
@@ -2371,7 +1555,7 @@ final   = llm.<span class="fn">call</span>(<span class="str">"Polish for tone &a
     <details class="tax-item lvl-1" open>
       <summary>
         <span class="tax-badge">01</span>
-        <h3>Single-Agent RAG  <span style="color:var(--text-dim);font-weight:400;font-size:0.9rem">— Router-based, the simplest agentic upgrade</span></h3>
+        <h3>Single-Agent RAG  <span class="u-style-617238648f">— Router-based, the simplest agentic upgrade</span></h3>
       </summary>
       <div class="tax-body">
         <p><strong>Idea:</strong> One agent owns the entire flow — choose retriever, query it, generate answer.</p>
@@ -2393,7 +1577,7 @@ final   = llm.<span class="fn">call</span>(<span class="str">"Polish for tone &a
     <details class="tax-item lvl-2">
       <summary>
         <span class="tax-badge">02</span>
-        <h3>Multi-Agent RAG  <span style="color:var(--text-dim);font-weight:400;font-size:0.9rem">— specialists collaborating</span></h3>
+        <h3>Multi-Agent RAG  <span class="u-style-617238648f">— specialists collaborating</span></h3>
       </summary>
       <div class="tax-body">
         <p><strong>Idea:</strong> A team of agents, each with a narrow job, working on different parts of the same task.</p>
@@ -2415,7 +1599,7 @@ final   = llm.<span class="fn">call</span>(<span class="str">"Polish for tone &a
     <details class="tax-item lvl-3">
       <summary>
         <span class="tax-badge">03</span>
-        <h3>Hierarchical Agentic RAG  <span style="color:var(--text-dim);font-weight:400;font-size:0.9rem">— manager + workers</span></h3>
+        <h3>Hierarchical Agentic RAG  <span class="u-style-617238648f">— manager + workers</span></h3>
       </summary>
       <div class="tax-body">
         <p><strong>Idea:</strong> A top-level <em>manager</em> agent delegates to lower-level specialist agents and integrates their results.</p>
@@ -2437,7 +1621,7 @@ final   = llm.<span class="fn">call</span>(<span class="str">"Polish for tone &a
     <details class="tax-item lvl-4">
       <summary>
         <span class="tax-badge">04</span>
-        <h3>Corrective Agentic RAG (CRAG)  <span style="color:var(--text-dim);font-weight:400;font-size:0.9rem">— self-grading retrieval</span></h3>
+        <h3>Corrective Agentic RAG (CRAG)  <span class="u-style-617238648f">— self-grading retrieval</span></h3>
       </summary>
       <div class="tax-body">
         <p><strong>Idea:</strong> A critic module grades each retrieved chunk; irrelevant ones are dropped and the query is rewritten or extended with a web search until evidence is good enough.</p>
@@ -2459,7 +1643,7 @@ final   = llm.<span class="fn">call</span>(<span class="str">"Polish for tone &a
     <details class="tax-item lvl-5">
       <summary>
         <span class="tax-badge">05</span>
-        <h3>Adaptive Agentic RAG  <span style="color:var(--text-dim);font-weight:400;font-size:0.9rem">— picks the strategy per query</span></h3>
+        <h3>Adaptive Agentic RAG  <span class="u-style-617238648f">— picks the strategy per query</span></h3>
       </summary>
       <div class="tax-body">
         <p><strong>Idea:</strong> Inspect each query's complexity and dynamically choose <em>no-retrieval</em>, <em>single-step retrieval</em> or <em>multi-step retrieval</em>.</p>
@@ -2481,7 +1665,7 @@ final   = llm.<span class="fn">call</span>(<span class="str">"Polish for tone &a
     <details class="tax-item lvl-6">
       <summary>
         <span class="tax-badge">06</span>
-        <h3>Graph-Based Agentic RAG  <span style="color:var(--text-dim);font-weight:400;font-size:0.9rem">— relational reasoning</span></h3>
+        <h3>Graph-Based Agentic RAG  <span class="u-style-617238648f">— relational reasoning</span></h3>
       </summary>
       <div class="tax-body">
         <p><strong>Idea:</strong> Augment retrieval with a knowledge graph; agents traverse relations for multi-hop reasoning.</p>
@@ -2503,7 +1687,7 @@ final   = llm.<span class="fn">call</span>(<span class="str">"Polish for tone &a
     <details class="tax-item lvl-7">
       <summary>
         <span class="tax-badge">07</span>
-        <h3>Agentic Document Workflows (ADW)  <span style="color:var(--text-dim);font-weight:400;font-size:0.9rem">— end-to-end document automation</span></h3>
+        <h3>Agentic Document Workflows (ADW)  <span class="u-style-617238648f">— end-to-end document automation</span></h3>
       </summary>
       <div class="tax-body">
         <p><strong>Idea:</strong> Goes beyond Q&amp;A — agents <em>parse, reason about, and act on</em> entire documents (invoices, contracts, claims).</p>
@@ -2620,7 +1804,7 @@ final   = llm.<span class="fn">call</span>(<span class="str">"Polish for tone &a
 </div>
 
 <section id="example">
-  <p class="subtitle" style="max-width:880px">
+  <p class="subtitle u-style-7af2e82e49">
     <strong>Scenario:</strong> An accounts-payable team receives a PDF invoice from a tier-1 supplier.
     Instead of a clerk doing 6 manual steps, an ADW runs the same workflow autonomously and ships
     a payment recommendation with citations in under a minute.
@@ -2698,29 +1882,29 @@ final   = llm.<span class="fn">call</span>(<span class="str">"Polish for tone &a
       <text x="275" y="123" text-anchor="middle" class="svg-text-sm">state · plan · delegate</text>
 
       <rect x="195" y="135" width="75" height="34" rx="6" fill="#ffffff" stroke="#0284c7"/>
-      <text x="232" y="156" text-anchor="middle" class="svg-text" fill="#0284c7" style="font-size:10px">Parser</text>
+      <text x="232" y="156" text-anchor="middle" class="svg-text u-style-0d5be05fd9" fill="#0284c7">Parser</text>
       <rect x="280" y="135" width="80" height="34" rx="6" fill="#ffffff" stroke="#7c3aed"/>
-      <text x="320" y="156" text-anchor="middle" class="svg-text" fill="#7c3aed" style="font-size:10px">Retriever</text>
+      <text x="320" y="156" text-anchor="middle" class="svg-text u-style-0d5be05fd9" fill="#7c3aed">Retriever</text>
       <rect x="195" y="178" width="75" height="34" rx="6" fill="#ffffff" stroke="#d97706"/>
-      <text x="232" y="199" text-anchor="middle" class="svg-text" fill="#d97706" style="font-size:10px">Verifier</text>
+      <text x="232" y="199" text-anchor="middle" class="svg-text u-style-0d5be05fd9" fill="#d97706">Verifier</text>
       <rect x="280" y="178" width="80" height="34" rx="6" fill="#ffffff" stroke="#66bb6a"/>
-      <text x="320" y="199" text-anchor="middle" class="svg-text" fill="#16a34a" style="font-size:10px">Planner</text>
+      <text x="320" y="199" text-anchor="middle" class="svg-text u-style-0d5be05fd9" fill="#16a34a">Planner</text>
 
       <!-- Tools -->
       <rect x="420" y="40" width="160" height="36" rx="6" fill="#ffffff" stroke="#0284c7"/>
-      <text x="500" y="63" text-anchor="middle" class="svg-text" fill="#0284c7" style="font-size:11px">Contracts Vector DB</text>
+      <text x="500" y="63" text-anchor="middle" class="svg-text u-style-11a508128d" fill="#0284c7">Contracts Vector DB</text>
       <rect x="420" y="86" width="160" height="36" rx="6" fill="#ffffff" stroke="#0284c7"/>
-      <text x="500" y="109" text-anchor="middle" class="svg-text" fill="#0284c7" style="font-size:11px">ERP / Budget API</text>
+      <text x="500" y="109" text-anchor="middle" class="svg-text u-style-11a508128d" fill="#0284c7">ERP / Budget API</text>
       <rect x="420" y="132" width="160" height="36" rx="6" fill="#ffffff" stroke="#0284c7"/>
-      <text x="500" y="155" text-anchor="middle" class="svg-text" fill="#0284c7" style="font-size:11px">Tax Rules API</text>
+      <text x="500" y="155" text-anchor="middle" class="svg-text u-style-11a508128d" fill="#0284c7">Tax Rules API</text>
       <rect x="420" y="178" width="160" height="36" rx="6" fill="#ffffff" stroke="#0284c7"/>
-      <text x="500" y="201" text-anchor="middle" class="svg-text" fill="#0284c7" style="font-size:11px">Fraud-Signal API</text>
+      <text x="500" y="201" text-anchor="middle" class="svg-text u-style-11a508128d" fill="#0284c7">Fraud-Signal API</text>
       <rect x="420" y="224" width="160" height="36" rx="6" fill="#ffffff" stroke="#0284c7"/>
-      <text x="500" y="247" text-anchor="middle" class="svg-text" fill="#0284c7" style="font-size:11px">Cash-flow Forecast</text>
+      <text x="500" y="247" text-anchor="middle" class="svg-text u-style-11a508128d" fill="#0284c7">Cash-flow Forecast</text>
 
       <!-- Memory -->
       <rect x="180" y="240" width="190" height="44" rx="8" fill="#ffffff" stroke="#4f46e5" stroke-dasharray="3 3"/>
-      <text x="275" y="262" text-anchor="middle" class="svg-text" fill="#4f46e5" style="font-size:11px">Workflow State / Memory</text>
+      <text x="275" y="262" text-anchor="middle" class="svg-text u-style-11a508128d" fill="#4f46e5">Workflow State / Memory</text>
       <text x="275" y="278" text-anchor="middle" class="svg-text-sm">invoice ctx · partial results · audit trail</text>
 
       <!-- Output -->
@@ -2750,9 +1934,9 @@ final   = llm.<span class="fn">call</span>(<span class="str">"Polish for tone &a
 <div class="big-quote">
   <blockquote>
     The defining unit of agentic RAG is not the model itself but the
-    <em style="font-style:normal;color:var(--yellow)">control loop</em> wrapped around it.
-    What used to be a <em style="font-style:normal;color:var(--yellow)">prompt-engineering</em> exercise
-    turns into a <em style="font-style:normal;color:var(--yellow)">workflow-engineering</em> one.
+    <em class="u-style-1bfa0e27b6">control loop</em> wrapped around it.
+    What used to be a <em class="u-style-1bfa0e27b6">prompt-engineering</em> exercise
+    turns into a <em class="u-style-1bfa0e27b6">workflow-engineering</em> one.
     <em>— Synthesis informed by the Singh et al. survey (arXiv:2501.09136, 2025)</em>
   </blockquote>
 </div>
@@ -2894,5 +2078,6 @@ const updateInternalNav = () => {
 window.addEventListener('scroll', updateInternalNav, { passive: true });
 updateInternalNav();
 </script>
+<script src="../navigation.js" defer></script>
 </body>
 </html>
