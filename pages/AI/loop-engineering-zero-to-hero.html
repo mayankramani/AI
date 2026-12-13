@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Loop Engineering — Zero to Hero</title>
+<meta name="description" content="A beginner-to-staff visual guide to loop engineering: ReAct, verification, event-driven loops, hill climbing, termination, human checkpoints and team-level agentic SDLC loops.">
+<meta name="theme-color" content="#4f46e5">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23ffffff'/%3E%3Ccircle cx='50' cy='50' r='20' fill='none' stroke='%234f46e5' stroke-width='8' stroke-dasharray='42 20'/%3E%3Ccircle cx='50' cy='50' r='7' fill='%230d9488'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+.loop-shell,.team-stages,.risk-grid,.loop-metrics,.pattern-cards,.exit-grid{display:grid;gap:.9rem;margin:1.6rem 0}
+.loop-shell{grid-template-columns:repeat(4,1fr)}
+.loop-node{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:1.1rem;cursor:pointer;transition:var(--transition);text-align:left}
+.loop-node:hover,.loop-node.active{transform:translateY(-4px);border-color:var(--brand);box-shadow:var(--shadow-lift)}
+.loop-node.active{border-top:3px solid var(--brand)}
+.loop-node .ln-num{font-family:var(--mono);font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-dim)}
+.loop-node h4{margin:.25rem 0}.loop-node p{font-size:.82rem;color:var(--ink-muted)}
+.loop-detail{min-height:210px;background:var(--bg-card);border:1px solid var(--border);border-left:4px solid var(--brand);border-radius:14px;padding:1.35rem;box-shadow:var(--shadow-card)}
+.loop-detail h3{margin:0 0 .45rem}.loop-detail p{color:var(--ink-muted);font-size:.92rem}
+.loop-detail .detail-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem;margin-top:1rem}
+.loop-detail .detail-grid div{border:1px solid var(--border);border-radius:10px;padding:.8rem;background:var(--bg-tint)}
+.loop-detail .detail-grid strong{display:block;font-family:var(--mono);font-size:.68rem;text-transform:uppercase;color:var(--ink-dim);margin-bottom:.25rem}
+.team-stages{grid-template-columns:repeat(5,1fr)}
+.team-stage{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:.9rem;min-height:116px}
+.team-stage:first-child{border-top:3px solid var(--sky)}.team-stage:nth-child(2){border-top:3px solid var(--brand)}.team-stage:nth-child(3){border-top:3px solid var(--amber)}.team-stage:nth-child(4){border-top:3px solid var(--green)}.team-stage:nth-child(5){border-top:3px solid var(--teal)}
+.team-stage .ts-num{font-family:var(--mono);font-size:.68rem;color:var(--ink-dim)}.team-stage h4{font-size:.92rem;margin:.25rem 0}.team-stage p{font-size:.78rem;color:var(--ink-muted)}
+.risk-grid{grid-template-columns:repeat(4,1fr)}.risk-cell{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:1rem}.risk-cell h4{font-size:.9rem}.risk-cell p{font-size:.82rem;color:var(--ink-muted)}
+.risk-cell.low{border-left:3px solid var(--green)}.risk-cell.medium{border-left:3px solid var(--amber)}.risk-cell.high{border-left:3px solid var(--rose)}.risk-cell.critical{border-left:3px solid #7f1d1d}
+.loop-metrics{grid-template-columns:repeat(4,1fr)}.loop-metric{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:1rem}.loop-metric strong{display:block;color:var(--brand);font-family:var(--mono);font-size:.72rem;text-transform:uppercase}.loop-metric p{font-size:.82rem;color:var(--ink-muted);margin-top:.35rem}
+.pattern-cards{grid-template-columns:repeat(2,1fr)}.pattern-card{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:1.2rem}.pattern-card h4{color:var(--brand)}.pattern-card p{font-size:.88rem;color:var(--ink-muted)}
+.pattern-card .pattern-tags{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.7rem}.pattern-card .pattern-tags span{font-family:var(--mono);font-size:.68rem;padding:3px 8px;border-radius:999px;background:var(--bg-tint);border:1px solid var(--border)}
+.exit-grid{grid-template-columns:repeat(4,1fr)}.exit-card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:1rem}.exit-card h4{font-size:.92rem}.exit-card p{font-size:.82rem;color:var(--ink-muted)}
+.exit-card.success{border-top:3px solid var(--green)}.exit-card.retry{border-top:3px solid var(--sky)}.exit-card.fail{border-top:3px solid var(--rose)}.exit-card.escalate{border-top:3px solid var(--amber)}
+.implementation-card{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:1.2rem;margin:1.2rem 0}.implementation-card pre{margin:.7rem 0 0;max-width:100%;overflow-x:auto}
+.blueprint-list{counter-reset:blueprint;display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem;margin:1.4rem 0;padding:0;list-style:none}
+.blueprint-list li{counter-increment:blueprint;background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:1rem}
+.blueprint-list li:before{content:counter(blueprint,decimal-leading-zero);display:block;font:600 .72rem var(--mono);color:var(--brand);margin-bottom:.45rem}
+.blueprint-list strong{display:block;margin-bottom:.3rem}.blueprint-list span{font-size:.82rem;color:var(--ink-muted)}
+@media(max-width:900px){.loop-shell,.team-stages,.risk-grid,.loop-metrics,.pattern-cards,.exit-grid{grid-template-columns:1fr 1fr}.loop-detail .detail-grid{grid-template-columns:1fr}}
+@media(max-width:900px){.blueprint-list{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.loop-shell,.team-stages,.risk-grid,.loop-metrics,.pattern-cards,.exit-grid,.blueprint-list{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav aria-label="Article navigation">
+  <div class="brand"><svg viewBox="0 0 100 100" fill="none" aria-hidden="true"><circle cx="50" cy="50" r="20" stroke="#4f46e5" stroke-width="8" stroke-dasharray="42 20"/><circle cx="50" cy="50" r="7" fill="#0d9488"/></svg><span>Loop Engineering — Zero to Hero</span></div>
+  <ul class="nav-links">
+    <li><a href="../../index.html">← AI Hub</a></li>
+    <li class="guide-menu"><button type="button" aria-expanded="false">All AI Guides ▾</button><div class="guide-dropdown"><a href="rag-zero-to-hero.html">RAG</a><a href="knowledge-graph.html">Knowledge Graphs</a><a href="AgenticAI.html">Agentic AI</a><a href="agentic-rag-zero-to-hero.html">Agentic RAG</a><a href="MCP-zero-to-hero.html">MCP</a><a href="context-engineering-zero-to-hero.html">Context Engineering</a><a href="harness-engineering-zero-to-hero.html">Harness Engineering</a><a href="loop-engineering-zero-to-hero.html">Loop Engineering</a><a href="ai-native-sdlc-zero-to-hero.html">AI-Native SDLC</a></div></li>
+    <li><a href="#what">What</a></li><li><a href="#anatomy">Anatomy</a></li><li><a href="#levels">4 Levels</a></li><li><a href="#patterns">Patterns</a></li><li><a href="#team">Team Loops</a></li><li><a href="#risk">Risk</a></li><li><a href="#exit">Termination</a></li><li><a href="#selection">Selection</a></li><li><a href="#tradeoffs">Trade-offs</a></li><li><a href="#metrics">Metrics</a></li>
+  </ul>
+</nav>
+<div class="progress-bar" id="progressBar"></div>
+
+<header class="hero">
+  <div class="eyebrow">Agentic Systems · Software Engineering · Staff Architecture</div>
+  <h1>Loop Engineering<span class="h1-sub">Build agents that finish work and improve with evidence</span></h1>
+  <p class="subtitle">A loop is more than a <strong>while</strong> around an LLM call. It combines a goal, tools, environment feedback, verification, termination and human judgment. This guide explains how to select, design and operate loops from a single retry to a team-level software factory.</p>
+  <div class="cta-row">
+    <a class="cta primary" href="#what">▶ Start here</a>
+    <a class="cta ghost" href="#selection">Staff selection matrix</a>
+    <a class="cta ghost" href="harness-engineering-zero-to-hero.html">↗ Harness Engineering</a>
+  </div>
+  <div class="session-info">
+    <div class="session-stat"><div class="number">4</div><div class="label">Loop Levels</div></div>
+    <div class="session-stat"><div class="number">5</div><div class="label">Team Stages</div></div>
+    <div class="session-stat"><div class="number">4</div><div class="label">Exit Types</div></div>
+    <div class="session-stat"><div class="number">1</div><div class="label">Verified Outcome</div></div>
+  </div>
+</header>
+
+<main>
+<div class="section-divider fade-in" id="what"><span class="level-pill lvl-beginner">Beginner</span><div class="section-number">01</div><h2>What Is Loop Engineering?</h2><p>It is the design discipline for iterative agent systems that act, observe reality, verify progress and stop deliberately.</p></div>
+<section class="fade-in">
+  <div class="big-quote"><span>The core shift:</span> prompt engineering improves an exchange, context engineering improves one run, and loop engineering owns a <strong>repeatable finished outcome</strong>.</div>
+  <div class="diagram-card">
+    <h4>ReAct is the inner mechanism</h4>
+    <svg viewBox="0 0 820 250" role="img" aria-label="Reason act observe repeat loop">
+      <rect x="30" y="80" width="150" height="70" rx="12" fill="#eef2ff" stroke="#4f46e5"/><text x="105" y="108" text-anchor="middle" class="svg-text">1 · Reason</text><text x="105" y="130" text-anchor="middle" class="svg-text-sm">goal + context</text>
+      <rect x="245" y="80" width="150" height="70" rx="12" fill="#fff7ed" stroke="#d97706"/><text x="320" y="108" text-anchor="middle" class="svg-text" style="fill:#b45309">2 · Act</text><text x="320" y="130" text-anchor="middle" class="svg-text-sm">call tool / edit</text>
+      <rect x="460" y="80" width="150" height="70" rx="12" fill="#f0fdfa" stroke="#0d9488"/><text x="535" y="108" text-anchor="middle" class="svg-text" style="fill:#0f766e">3 · Observe</text><text x="535" y="130" text-anchor="middle" class="svg-text-sm">test · log · result</text>
+      <rect x="675" y="80" width="115" height="70" rx="12" fill="#f0fdf4" stroke="#16a34a"/><text x="732" y="108" text-anchor="middle" class="svg-text" style="fill:#15803d">4 · Verify</text><text x="732" y="130" text-anchor="middle" class="svg-text-sm">done or retry</text>
+      <path d="M180 115 H245" class="svg-edge-active"/><path d="M395 115 H460" class="svg-edge-active"/><path d="M610 115 H675" class="svg-edge-teal"/>
+      <path d="M732 150 C732 205 105 205 105 150" fill="none" stroke="#4f46e5" stroke-width="2" stroke-dasharray="6 4"/><text x="420" y="222" text-anchor="middle" class="svg-text-sm">repeat with changed context — never an identical retry</text>
+    </svg>
+  </div>
+  <div class="cmp-table-wrap"><table class="cmp-table"><thead><tr><th>Layer</th><th>Unit</th><th>What you tune</th><th>Human role</th></tr></thead><tbody>
+    <tr><td>Prompt engineering</td><td>One exchange</td><td>The instruction and response shape</td><td>Write and judge the prompt</td></tr>
+    <tr><td>Context engineering</td><td>One agent run</td><td>Files, tools, memory and visible history</td><td>Curate context</td></tr>
+    <tr><td>Loop engineering</td><td>A repeatable outcome</td><td>Trigger, verification, termination, escalation and improvement</td><td>Set judgment and risk checkpoints</td></tr>
+  </tbody></table></div>
+</section>
+
+<div class="section-divider fade-in" id="anatomy"><span class="level-pill lvl-beginner">Beginner</span><div class="section-number">02</div><h2>The Anatomy of a Well-Engineered Loop</h2><p>Reliability requires an explicit goal, useful tools, context strategy, termination logic and recoverable error handling.</p></div>
+<section class="fade-in">
+  <div class="prim-grid">
+    <div class="prim-card c-indigo"><div class="prim-icon">🎯</div><h4>Clear Goal</h4><div class="prim-sub">specific and testable</div><p>“All unit tests pass and the diff is limited to this module” is evaluable. “Make the code better” is not.</p></div>
+    <div class="prim-card c-teal"><div class="prim-icon">🧰</div><h4>Useful Tools</h4><div class="prim-sub">environment access</div><p>Provide file, shell, test, search, browser or work-item tools so the agent can observe reality rather than guess.</p></div>
+    <div class="prim-card c-amber"><div class="prim-icon">🧠</div><h4>Context Strategy</h4><div class="prim-sub">compact and structured</div><p>Summarize old iterations, keep structured attempt logs and offload large tool output externally.</p></div>
+    <div class="prim-card c-rose"><div class="prim-icon">⛔</div><h4>Termination Logic</h4><div class="prim-sub">success, retry, fail or escalate</div><p>A loop needs both a success condition and a failure floor.</p></div>
+  </div>
+</section>
+
+<div class="section-divider fade-in" id="levels"><span class="level-pill lvl-inter">Intermediate</span><div class="section-number">03</div><h2>The Four Loop Levels</h2><p>Loops stack: execution, verification, event automation and continuous improvement.</p></div>
+<section class="fade-in">
+  <div class="loop-shell" id="loopShell" role="tablist" aria-label="Four loop levels">
+    <button class="loop-node active" id="loop-agent-tab" data-loop="agent" role="tab" aria-controls="loopDetail" aria-selected="true"><span class="ln-num">Loop 1</span><h4>Agent Loop</h4><p>Reason, act and observe until the task is attempted.</p></button>
+    <button class="loop-node" id="loop-verify-tab" data-loop="verify" role="tab" aria-controls="loopDetail" aria-selected="false"><span class="ln-num">Loop 2</span><h4>Verification Loop</h4><p>Grade, retry and refine against acceptance evidence.</p></button>
+    <button class="loop-node" id="loop-event-tab" data-loop="event" role="tab" aria-controls="loopDetail" aria-selected="false"><span class="ln-num">Loop 3</span><h4>Event-Driven Loop</h4><p>React to tickets, alerts, webhooks and schedules.</p></button>
+    <button class="loop-node" id="loop-improve-tab" data-loop="improve" role="tab" aria-controls="loopDetail" aria-selected="false"><span class="ln-num">Loop 4</span><h4>Hill-Climbing Loop</h4><p>Use traces to improve tools, graders and escalation.</p></button>
+  </div>
+  <div class="loop-detail" id="loopDetail" role="tabpanel" aria-labelledby="loop-agent-tab" tabindex="0" aria-live="polite">
+    <h3>Loop 1 · Agent Loop — execute the work</h3>
+    <p>The model receives a goal and environment, calls tools, observes structured evidence and repeats until a stop condition is reached.</p>
+    <div class="detail-grid"><div><strong>Primitive</strong>Reason + Act + Observe</div><div><strong>Use when</strong>Multiple steps or conditional paths are required</div><div><strong>Exit guard</strong>Goal evidence, budget or escalation</div></div>
+  </div>
+</section>
+
+<div class="section-divider fade-in" id="patterns"><span class="level-pill lvl-inter">Intermediate</span><div class="section-number">04</div><h2>Common Loop Patterns</h2><p>Choose the smallest loop architecture that fits the task. Coordination cost is real cost.</p></div>
+<section class="fade-in">
+  <div class="pattern-cards">
+    <div class="pattern-card"><h4>1 · Retry Loop</h4><p>A bounded agent tries an atomic action, checks evidence and retries only after changing strategy.</p><div class="pattern-tags"><span>Unit tests</span><span>Schema validation</span><span>Link checks</span></div></div>
+    <div class="pattern-card"><h4>2 · Plan-Execute-Verify</h4><p>The agent makes a plan, executes a bounded step, verifies evidence, resumes or replans.</p><div class="pattern-tags"><span>Refactor</span><span>Migration</span><span>Multi-file feature</span></div></div>
+    <div class="pattern-card"><h4>3 · Explore-Narrow</h4><p>The agent tests hypotheses, ranks them with intermediate evidence and prunes weak paths.</p><div class="pattern-tags"><span>Debugging</span><span>Performance</span><span>API discovery</span></div></div>
+    <div class="pattern-card"><h4>4 · Human-in-the-Loop</h4><p>The loop pauses at ambiguity or risk, provides evidence and continues after judgment.</p><div class="pattern-tags"><span>Production</span><span>Auth</span><span>Payment</span><span>Policy</span></div></div>
+  </div>
+</section>
+
+<div class="section-divider fade-in" id="team"><span class="level-pill lvl-advanced">Advanced</span><div class="section-number">05</div><h2>Team-Level Software Delivery Loop</h2><p>Connect an operational trigger to a verified engineering outcome, then feed evidence back into the system.</p></div>
+<section class="fade-in">
+  <div class="team-stages">
+    <div class="team-stage"><span class="ts-num">01 · TRIGGER</span><h4>Accept work</h4><p>Ticket, pull request, alert, vulnerability notice or release event. Deduplicate and validate the event first.</p></div>
+    <div class="team-stage"><span class="ts-num">02 · EXECUTE</span><h4>Gather evidence</h4><p>Investigate, propose a bounded plan, make a focused change and retain relevant tool results.</p></div>
+    <div class="team-stage"><span class="ts-num">03 · VERIFY</span><h4>Check acceptance</h4><p>Run deterministic tests, policy checks and targeted human review based on impact and uncertainty.</p></div>
+    <div class="team-stage"><span class="ts-num">04 · OUTCOME</span><h4>Record accepted work</h4><p>Merge, mitigate, ship or explicitly fail/escalate. Generated output alone is not a successful outcome.</p></div>
+    <div class="team-stage"><span class="ts-num">05 · IMPROVE</span><h4>Learn from traces</h4><p>Use repeated failures and corrections to improve tools, checks, prompts, gates and acceptance criteria.</p></div>
+  </div>
+  <div class="diagram-card">
+    <h4>Nested team loop</h4>
+    <svg viewBox="0 0 920 300" role="img" aria-label="Team loop from trigger through execution, verification, outcome and improvement">
+      <rect x="20" y="100" width="150" height="70" rx="12" fill="#eff6ff" stroke="#0284c7"/><text x="95" y="128" text-anchor="middle" class="svg-text" style="fill:#0369a1">1 · Trigger</text><text x="95" y="150" text-anchor="middle" class="svg-text-sm">ticket · PR · alert</text>
+      <rect x="215" y="100" width="150" height="70" rx="12" fill="#eef2ff" stroke="#4f46e5"/><text x="290" y="128" text-anchor="middle" class="svg-text" style="fill:#4338ca">2 · Execute</text><text x="290" y="150" text-anchor="middle" class="svg-text-sm">investigate · change · test</text>
+      <rect x="410" y="100" width="150" height="70" rx="12" fill="#fff7ed" stroke="#d97706"/><text x="485" y="128" text-anchor="middle" class="svg-text" style="fill:#b45309">3 · Verify</text><text x="485" y="150" text-anchor="middle" class="svg-text-sm">checks · rubric · human</text>
+      <rect x="605" y="100" width="150" height="70" rx="12" fill="#f0fdf4" stroke="#16a34a"/><text x="680" y="128" text-anchor="middle" class="svg-text" style="fill:#15803d">4 · Outcome</text><text x="680" y="150" text-anchor="middle" class="svg-text-sm">merge · mitigate · ship</text>
+      <rect x="800" y="100" width="100" height="70" rx="12" fill="#f0fdfa" stroke="#0d9488"/><text x="850" y="128" text-anchor="middle" class="svg-text" style="fill:#0f766e">5 · Improve</text><text x="850" y="150" text-anchor="middle" class="svg-text-sm">trace</text>
+      <path d="M170 135 H215" class="svg-edge-active"/><path d="M365 135 H410" class="svg-edge-active"/><path d="M560 135 H605" class="svg-edge-teal"/><path d="M755 135 H800" class="svg-edge-teal"/>
+      <path d="M485 170 C485 225 290 225 290 170" fill="none" stroke="#d97706" stroke-width="2" stroke-dasharray="6 4"/><text x="388" y="232" text-anchor="middle" class="svg-text-sm" style="fill:#b45309">execute ↔ verify until acceptance or escalation</text>
+      <path d="M850 170 C850 260 95 260 95 170" fill="none" stroke="#0d9488" stroke-width="2" stroke-dasharray="6 4"/><text x="470" y="282" text-anchor="middle" class="svg-text-sm" style="fill:#0f766e">traces update prompts · tools · checks · gates · acceptance criteria</text>
+    </svg>
+  </div>
+  <div class="implementation-card"><h4>Staff design concern: event semantics</h4><p>Assume at-least-once delivery unless the source guarantees otherwise. Use a stable event key, persisted run state, bounded retries and a dead-letter/escalation path. Make side effects idempotent or place them behind explicit approval.</p></div>
+</section>
+
+<div class="section-divider fade-in" id="risk"><span class="level-pill lvl-advanced">Advanced</span><div class="section-number">06</div><h2>Autonomy, Risk and Human Gates</h2><p>Choose autonomy from impact and reversibility—not from model confidence.</p></div>
+<section class="fade-in">
+  <div class="risk-grid">
+    <div class="risk-cell low"><h4>Low · Reversible</h4><p>Formatting, documentation links or isolated test repair. Permit high autonomy with deterministic checks and sampled review.</p></div>
+    <div class="risk-cell medium"><h4>Medium · Bounded</h4><p>Feature changes with clear acceptance criteria. Allow execution, but require review before merge or external impact.</p></div>
+    <div class="risk-cell high"><h4>High · Material impact</h4><p>Authentication, production data or migrations. Require explicit approval before consequential actions and independent verification.</p></div>
+    <div class="risk-cell critical"><h4>Critical · Irreversible</h4><p>Financial or destructive actions. Keep the final action under explicit human authorization with auditable evidence.</p></div>
+  </div>
+  <div class="big-quote"><span>Gate on the system, not the prose:</span> approvals should bind to a specific action, scope and evidence set; a generic “looks good” should not authorize an expanded action.</div>
+  <div class="cmp-table-wrap"><table class="cmp-table"><thead><tr><th>Risk signal</th><th>What to assess</th><th>How it changes the loop</th></tr></thead><tbody>
+    <tr><td>Reversibility</td><td>Can the action be undone cheaply and completely?</td><td>Lower reversibility means earlier human approval and a tested rollback.</td></tr>
+    <tr><td>Blast radius</td><td>How many users, services or records can be affected?</td><td>Wider impact requires staged rollout, scoped credentials and stronger verification.</td></tr>
+    <tr><td>Uncertainty</td><td>Are requirements and evidence stable enough to grade?</td><td>Unresolved ambiguity pauses execution for clarification or escalation.</td></tr>
+    <tr><td>Sensitivity</td><td>Could private data, secrets or regulated decisions be exposed?</td><td>Minimize access and retention; add policy checks and audited review.</td></tr>
+  </tbody></table></div>
+</section>
+
+<div class="section-divider fade-in" id="exit"><span class="level-pill lvl-inter">Intermediate</span><div class="section-number">07</div><h2>Termination and Error Recovery</h2><p>A reliable loop knows how to succeed, retry differently, fail safely or ask for help.</p></div>
+<section class="fade-in">
+  <div class="exit-grid">
+    <div class="exit-card success"><h4>Success</h4><p>Independent acceptance evidence passes. Persist the result and stop; do not keep editing after completion.</p></div>
+    <div class="exit-card retry"><h4>Retry with a change</h4><p>The failure is recoverable, a new hypothesis exists and attempt/tool budgets remain. Preserve the exact failure signal.</p></div>
+    <div class="exit-card fail"><h4>Bounded failure</h4><p>Attempts, time, cost or tool-call budget is exhausted. Stop and report what was verified and what remains.</p></div>
+    <div class="exit-card escalate"><h4>Human escalation</h4><p>Requirements, permissions, policy or consequences need judgment. Send a concise evidence package and wait.</p></div>
+  </div>
+  <div class="implementation-card"><h4>Retry policy</h4><pre><code>if acceptance_passes:
+    stop_success()
+elif needs_human_judgment or action_is_out_of_scope:
+    stop_and_escalate(evidence)
+elif attempt_budget_remaining and next_attempt_changes_strategy:
+    retry_with_recorded_hypothesis()
+else:
+    stop_failure(evidence, remaining_work)</code></pre></div>
+  <p class="callout">Treat repeated identical errors as a stop signal. Capture the error, update the hypothesis, and retry only when the next action is meaningfully different.</p>
+</section>
+
+<div class="section-divider fade-in" id="selection"><span class="level-pill lvl-expert">Staff Engineer</span><div class="section-number">08</div><h2>Select the Smallest Loop That Works</h2><p>Match control structure to uncertainty, task shape and consequence. More agents are not automatically more capable.</p></div>
+<section class="fade-in">
+  <div class="cmp-table-wrap"><table class="cmp-table"><thead><tr><th>Situation</th><th>Choose</th><th>Avoid</th><th>Reason</th></tr></thead><tbody>
+    <tr><td>Fixed command or atomic output</td><td>Single bounded retry + deterministic check</td><td>Multi-agent orchestration</td><td>Coordination adds latency without useful independent work.</td></tr>
+    <tr><td>Feature spans ordered modules</td><td>Plan → execute → verify</td><td>One-shot generation</td><td>Small verified steps limit compounded errors.</td></tr>
+    <tr><td>Root cause is unknown</td><td>Explore → compare → narrow</td><td>Immediate implementation</td><td>Evidence can eliminate hypotheses before risky edits.</td></tr>
+    <tr><td>Acceptance target is ambiguous</td><td>Human checkpoint before execution</td><td>Autonomous self-grading</td><td>The system cannot reliably optimize an unsettled objective.</td></tr>
+    <tr><td>Work arrives as stable events</td><td>Event-driven workflow with persisted state</td><td>Manual repeated prompting</td><td>Infrastructure handles triggers, deduplication and recovery.</td></tr>
+    <tr><td>Regulated or destructive action</td><td>Deterministic controls + explicit human authorization</td><td>Agent-controlled final action</td><td>Impact and auditability dominate throughput.</td></tr>
+  </tbody></table></div>
+  <div class="prim-grid">
+    <div class="prim-card c-indigo"><h4>Trigger</h4><p>What starts a run, and how are duplicates or stale events handled?</p></div>
+    <div class="prim-card c-teal"><h4>Evidence</h4><p>What exact observable state proves the outcome is acceptable?</p></div>
+    <div class="prim-card c-amber"><h4>Ownership</h4><p>Who owns the result, failure queue and human escalation?</p></div>
+    <div class="prim-card c-rose"><h4>Recovery</h4><p>What is the budget, retry policy, persisted state and rollback path?</p></div>
+  </div>
+</section>
+
+<div class="section-divider fade-in" id="tradeoffs"><span class="level-pill lvl-expert">Staff Engineer</span><div class="section-number">09</div><h2>Trade-offs That Shape the System</h2><p>Optimize verified outcomes and total operating cost, not agent activity.</p></div>
+<section class="fade-in">
+  <div class="cmp-table-wrap"><table class="cmp-table"><thead><tr><th>Decision</th><th>Gain</th><th>Cost / risk</th><th>Choose it when</th></tr></thead><tbody>
+    <tr><td>Fast bounded retries</td><td>Low latency and cost</td><td>Less coverage of edge cases</td><td>Task is reversible and pass/fail is clear.</td></tr>
+    <tr><td>Independent verification</td><td>Fewer unsupported success claims</td><td>More runtime and compute</td><td>Escaped errors cost more than an extra check.</td></tr>
+    <tr><td>Event-driven automation</td><td>Consistent response at scale</td><td>State, idempotency and on-call burden</td><td>Events are stable and ownership is clear.</td></tr>
+    <tr><td>Human at every step</td><td>Frequent judgment</td><td>Queueing and review fatigue</td><td>Risk is high or the objective is unsettled.</td></tr>
+    <tr><td>Human on exceptions</td><td>Higher throughput</td><td>Depends on grader quality</td><td>Low-risk cases have reliable automated checks.</td></tr>
+    <tr><td>Specialist agents</td><td>Isolated goals and context</td><td>Coordination, handoff and observability</td><td>Subtasks are independent and separately verifiable.</td></tr>
+    <tr><td>Automatic harness changes</td><td>Fast iteration</td><td>Behavioral drift and unsafe feedback</td><td>Only in a sandbox with evals, review and rollback.</td></tr>
+  </tbody></table></div>
+</section>
+
+<div class="section-divider fade-in" id="budgets"><span class="level-pill lvl-advanced">Advanced</span><div class="section-number">10</div><h2>Context Budgets and Failure Modes</h2><p>Context, retries and tool calls are finite operational resources, not free capacity.</p></div>
+<section class="fade-in">
+  <div class="pattern-cards">
+    <div class="pattern-card"><h4>Keep useful state</h4><p>Maintain a compact attempt log with hypothesis, action, exact evidence and next step. Store large outputs externally and summarize older attempts.</p></div>
+    <div class="pattern-card"><h4>Budget each run</h4><p>Set iteration, time, cost and tool-call limits. A budget threshold should trigger a changed strategy or escalation—not a blind repeat.</p></div>
+    <div class="pattern-card"><h4>Prevent context rot</h4><p>Prune stale branches and irrelevant tool output. Preserve the original goal, acceptance criteria and failure evidence.</p></div>
+    <div class="pattern-card"><h4>Make retries useful</h4><p>Do not repeat a tool call when neither state nor context changed. Detect repeated errors and stop looping on the same cause.</p></div>
+  </div>
+  <div class="cmp-table-wrap"><table class="cmp-table"><thead><tr><th>Failure mode</th><th>Signal</th><th>Correction</th></tr></thead><tbody>
+    <tr><td>No exit condition</td><td>Repeated work or unsupported completion</td><td>Acceptance evidence plus a hard attempt ceiling.</td></tr>
+    <tr><td>Self-grading optimism</td><td>Agent says “done” without independent evidence</td><td>Run deterministic grading outside the agent.</td></tr>
+    <tr><td>Flaky verification</td><td>Same output alternates pass/fail</td><td>Stabilize tests and isolate external dependencies.</td></tr>
+    <tr><td>Over-aggressive autonomy</td><td>Action proceeds despite unresolved intent</td><td>Add a scoped approval gate and clear escalation package.</td></tr>
+    <tr><td>Context overflow</td><td>History crowds out current objective</td><td>Summarize, offload and prune while retaining key evidence.</td></tr>
+  </tbody></table></div>
+</section>
+
+<div class="section-divider fade-in" id="metrics"><span class="level-pill lvl-advanced">Advanced</span><div class="section-number">11</div><h2>Measure Outcomes, Not Activity</h2><p>Instrumentation should show quality, cost, latency and the human effort required to finish work.</p></div>
+<section class="fade-in">
+  <div class="loop-metrics">
+    <div class="loop-metric"><strong>Accepted outcomes / run</strong><p>End-to-end completion rate, segmented by task and risk class.</p></div>
+    <div class="loop-metric"><strong>Cost / accepted outcome</strong><p>Include model, tools, infrastructure and human review time.</p></div>
+    <div class="loop-metric"><strong>Time to verified outcome</strong><p>Measure trigger-to-acceptance, not just model response time.</p></div>
+    <div class="loop-metric"><strong>Retries and escalation</strong><p>Track attempts, repeated errors and percentage needing human judgment.</p></div>
+    <div class="loop-metric"><strong>False-pass rate</strong><p>Accepted by the loop but later corrected, rolled back or reopened.</p></div>
+    <div class="loop-metric"><strong>False-block rate</strong><p>Valid work rejected or escalated by an inaccurate grader.</p></div>
+    <div class="loop-metric"><strong>Human minutes / outcome</strong><p>Review and intervention effort needed to reach acceptance.</p></div>
+    <div class="loop-metric"><strong>Learning yield</strong><p>Share of repeated failure classes removed by a validated system change.</p></div>
+  </div>
+  <p class="callout">Token count and agent turns are useful cost/activity signals, but neither proves customer value or engineering success.</p>
+</section>
+
+<div class="section-divider fade-in" id="blueprint"><span class="level-pill lvl-expert">Production</span><div class="section-number">12</div><h2>A Minimum Production Blueprint</h2><p>Start narrow, make outcomes observable and add autonomy only after the loop is reliable.</p></div>
+<section class="fade-in">
+  <ol class="blueprint-list">
+    <li><strong>One explicit trigger</strong><span>Define source, event key, deduplication and freshness.</span></li>
+    <li><strong>Short acceptance rubric</strong><span>State what observable evidence counts as done.</span></li>
+    <li><strong>Bounded tool allow-list</strong><span>Grant only the capabilities required for this class of work.</span></li>
+    <li><strong>Structured attempt log</strong><span>Persist hypothesis, action, evidence and status outside model context.</span></li>
+    <li><strong>Deterministic verification</strong><span>Use tests, schemas, policies or invariants before subjective grading.</span></li>
+    <li><strong>Hard budgets</strong><span>Cap iterations, tool calls, time and spend; define stop behavior.</span></li>
+    <li><strong>Human escalation package</strong><span>Include exact decision needed, evidence, risk and safe next options.</span></li>
+    <li><strong>Durable state</strong><span>Recover after process restarts without assuming exactly-once execution.</span></li>
+    <li><strong>Idempotent side effects</strong><span>Protect against duplicate delivery and partial retries.</span></li>
+    <li><strong>Outcome traces and metrics</strong><span>Measure accepted work, errors, cost, latency and human effort.</span></li>
+    <li><strong>Governed improvement</strong><span>Evaluate harness changes against representative cases before rollout.</span></li>
+    <li><strong>Rollback path</strong><span>Make it possible to disable automation and restore a known-good version.</span></li>
+  </ol>
+  <div class="big-quote"><span>Build confidence in layers:</span> first prove a narrow loop finishes real work, then add event automation, broader autonomy or learning loops with evaluation and rollback.</div>
+  <a class="cta ghost" href="../../index.html">← Back to AI Hub</a>
+</section>
+</main>
+
+<footer>
+  <p>Loop Engineering — Zero to Hero · <a href="../../index.html">AI Engineering Hub</a> ·
+  <a href="harness-engineering-zero-to-hero.html">Harness Engineering</a> ·
+  <a href="ai-native-sdlc-zero-to-hero.html">AI-Native SDLC</a></p>
+</footer>
+
+<script>
+const progressBar = document.getElementById('progressBar');
+const updateProgress = () => {
+  const page = document.documentElement;
+  const scrollable = page.scrollHeight - page.clientHeight;
+  progressBar.style.width = (scrollable > 0 ? page.scrollTop / scrollable * 100 : 0) + '%';
+};
+window.addEventListener('scroll', updateProgress, { passive: true });
+window.addEventListener('resize', updateProgress);
+updateProgress();
+
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.08 });
+document.querySelectorAll('.fade-in').forEach(element => observer.observe(element));
+
+const loopDetails = {
+  agent: ['Loop 1 · Agent Loop — execute the work', 'The model receives a goal and environment, calls tools, observes structured evidence and repeats until a stop condition is reached.', ['Primitive', 'Reason + Act + Observe'], ['Use when', 'Multiple steps or conditional paths are required'], ['Exit guard', 'Goal evidence, budget or escalation']],
+  verify: ['Loop 2 · Verification Loop — prove progress', 'An independent grader evaluates the result. Deterministic checks should run first; semantic or human review handles what those checks cannot decide.', ['Primitive', 'Execute + grade + revise'], ['Use when', 'Correctness can be checked against evidence'], ['Exit guard', 'Passing criteria or bounded failure']],
+  event: ['Loop 3 · Event-Driven Loop — respond reliably', 'An external event starts work. Persist state and make side effects idempotent so duplicate delivery and process restarts do not create duplicate outcomes.', ['Primitive', 'Trigger + deduplicate + execute'], ['Use when', 'Work arrives through stable events'], ['Exit guard', 'Event handled, expired or escalated']],
+  improve: ['Loop 4 · Hill-Climbing Loop — improve from traces', 'Analyze outcomes, failures and human corrections to propose changes to prompts, tools, graders or gates. Evaluate changes before production rollout.', ['Primitive', 'Trace + evaluate + improve'], ['Use when', 'Repeated runs reveal quality gaps'], ['Exit guard', 'Validated change or no useful signal']]
+};
+const loopTabs = [...document.querySelectorAll('.loop-node')];
+const loopDetail = document.getElementById('loopDetail');
+const activateLoop = tab => {
+  loopTabs.forEach(item => {
+    const active = item === tab;
+    item.classList.toggle('active', active);
+    item.setAttribute('aria-selected', String(active));
+    item.setAttribute('tabindex', active ? '0' : '-1');
+  });
+  loopDetail.setAttribute('aria-labelledby', tab.id);
+  const detail = loopDetails[tab.dataset.loop];
+  loopDetail.innerHTML = '<h3>' + detail[0] + '</h3><p>' + detail[1] + '</p><div class="detail-grid">' +
+    detail.slice(2).map(item => '<div><strong>' + item[0] + '</strong>' + item[1] + '</div>').join('') + '</div>';
+};
+loopTabs.forEach((tab, index) => {
+  tab.addEventListener('click', () => activateLoop(tab));
+  tab.addEventListener('keydown', event => {
+    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+      event.preventDefault();
+      const direction = event.key === 'ArrowRight' ? 1 : -1;
+      const next = loopTabs[(index + direction + loopTabs.length) % loopTabs.length];
+      next.focus();
+      activateLoop(next);
+    }
+  });
+});
+loopTabs.forEach((tab, index) => tab.setAttribute('tabindex', index === 0 ? '0' : '-1'));
+
+document.querySelectorAll('.guide-menu > button').forEach(button => {
+  button.addEventListener('click', () => {
+    const menu = button.parentElement;
+    const open = menu.classList.toggle('open');
+    button.setAttribute('aria-expanded', String(open));
+  });
+});
+document.addEventListener('click', event => {
+  if (!event.target.closest('.guide-menu')) {
+    document.querySelectorAll('.guide-menu.open').forEach(menu => {
+      menu.classList.remove('open');
+      menu.querySelector('button').setAttribute('aria-expanded', 'false');
+    });
+  }
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') {
+    document.querySelectorAll('.guide-menu.open').forEach(menu => {
+      menu.classList.remove('open');
+      menu.querySelector('button').setAttribute('aria-expanded', 'false');
+      menu.querySelector('button').focus();
+    });
+  }
+});
+
+const sectionDividers = [...document.querySelectorAll('.section-divider')];
+const internalLinks = [...document.querySelectorAll('nav .nav-links a[href^="#"]')];
+const updateActiveSection = () => {
+  const y = window.scrollY + 140;
+  let activeId = '';
+  sectionDividers.forEach(divider => {
+    if (divider.offsetTop <= y) activeId = divider.id;
+  });
+  internalLinks.forEach(link => link.classList.toggle('active', link.getAttribute('href') === '#' + activeId));
+};
+window.addEventListener('scroll', updateActiveSection, { passive: true });
+window.addEventListener('resize', updateActiveSection);
+updateActiveSection();
+</script>
+</body>
+</html>

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Part 3: Designing a React Project for First-Prompt Accuracy (TDD, SDD &amp; AI-Native SDLC) | Agent Skills &amp; Harness</title>
+<meta name="description" content="A beginner-friendly guide to agentic software development.">
+<meta name="theme-color" content="#4f46e5">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>.topic-page{scroll-padding-top:82px}.topic-page nav .brand a{color:var(--brand);text-decoration:none}.topic-hero{min-height:54vh}.topic-kicker{font:600 .72rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--teal);margin-bottom:.75rem}.topic-meta{color:var(--ink-muted);font-size:.92rem;margin-top:.85rem}.topic-meta a{color:var(--brand)}.flow-read{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem;margin:1.2rem 0}.flow-read.steps-5{grid-template-columns:repeat(5,minmax(0,1fr))}.flow-read button{position:relative;text-align:left;background:var(--bg-card);border:1px solid var(--border);border-top:3px solid var(--brand);border-radius:11px;padding:.85rem;cursor:pointer;min-width:0;transition:var(--transition)}.flow-read.steps-5 button:nth-child(2n){border-top-color:var(--teal)}.flow-read button:hover,.flow-read button[aria-pressed=true]{border-color:var(--brand);background:var(--brand-soft);box-shadow:var(--shadow-lift)}.flow-read button strong{display:block;font:700 .88rem var(--display);color:var(--ink)}.flow-read button span{display:block;font-size:.79rem;line-height:1.5;color:var(--ink-muted);margin-top:.35rem}.flow-status{padding:.75rem 1rem;background:var(--bg-tint);border-left:3px solid var(--teal);border-radius:0 9px 9px 0;color:var(--ink-muted);font-size:.87rem}.source-content{max-width:100%;overflow-wrap:anywhere}.source-content h2{font-size:2rem;margin:2.4rem 0 .7rem}.source-content h3{font-size:1.4rem;margin:1.8rem 0 .6rem}.source-content h4{margin:1.4rem 0 .5rem}.source-content p,.source-content li{color:var(--ink-muted);font-size:.94rem}.source-content p{margin:.75rem 0}.source-content ul,.source-content ol{padding-left:1.5rem;margin:.75rem 0}.source-content li{margin:.35rem 0}.source-content blockquote{margin:1rem 0;padding:.85rem 1rem;border-left:4px solid var(--teal);background:var(--teal-soft);border-radius:0 10px 10px 0;color:var(--ink-muted)}.source-content hr{border:0;border-top:1px solid var(--border);margin:2rem 0}.source-content .cmp-table-wrap{margin:1.1rem 0}.source-content .cmp-table{min-width:680px}.source-content .md-code{margin:1rem 0;border-radius:12px;overflow:hidden;background:#0f172a;box-shadow:var(--shadow-card)}.source-content .md-code .code-label{padding:.5rem .85rem;color:#cbd5e1;background:#1e293b;font:600 .7rem var(--mono);text-transform:uppercase}.source-content pre{margin:0;padding:1rem;overflow:auto;max-width:100%;color:#e2e8f0;font:500 .78rem/1.65 var(--mono);tab-size:2}.source-content pre code{background:none;color:inherit;padding:0;border-radius:0;font:inherit;white-space:pre}.source-content .nested-item{margin-left:1.3rem}.source-content a{overflow-wrap:anywhere}.topic-pager{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:2rem 0}.topic-pager a{display:block;padding:1rem;border:1px solid var(--border);border-radius:12px;background:var(--bg-card);color:var(--brand);text-decoration:none;font-weight:700}.topic-pager a:last-child{text-align:right}.topic-pager span{display:block;font:600 .68rem var(--mono);color:var(--ink-dim);text-transform:uppercase}.source-note{padding:1rem 1.15rem;border:1px solid var(--border);border-radius:12px;background:var(--bg-card);font-size:.86rem;color:var(--ink-muted)}@media(max-width:900px){.flow-read,.flow-read.steps-5{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.flow-read,.flow-read.steps-5{grid-template-columns:1fr}.source-content h2{font-size:1.65rem}.topic-pager{grid-template-columns:1fr}.topic-pager a:last-child{text-align:left}}</style>
+</head>
+<body class="topic-page">
+<a class="skip" href="#main">Skip to content</a>
+<nav aria-label="Agent engineering topic navigation"><div class="brand"><a href="agent-skills-learning-path.html">Agent Skills &amp; Harness</a></div><ul class="nav-links"><li><a href="agent-skills-learning-path.html">← Learning path</a></li><li><a href="Agent-skill-harness.html">Full interactive guide</a></li><li><a href="agent-skills-progressive-disclosure.html">Skills</a></li><li><a href="harness-engineering-loops-subagents.html">Harness &amp; Loops</a></li><li><a href="react-project-blueprint-tdd-sdd.html">TDD / SDD</a></li><li><a href="react-harness-starter-templates.html">Templates</a></li></ul></nav>
+<div class="progress-bar" id="progressBar" aria-hidden="true"></div>
+<header class="hero topic-hero">
+  <div class="topic-kicker">PART 3 · AGENT SKILLS & HARNESS SERIES</div>
+  <h1>Part 3: Designing a React Project for First-Prompt Accuracy (TDD, SDD &amp; AI-Native SDLC)</h1>
+  <p class="subtitle">A beginner-friendly guide to agentic software development.</p>
+  <p class="topic-meta">This page presents the complete source guide below. <a href="../../part_3_react_project_blueprint_tdd_sdd_ai_native_sdlc.md">Open the original Markdown</a> · <a href="Agent-skill-harness.html">Full interactive guide</a></p>
+  <div class="cta-row"><a class="cta primary" href="#flow">▶ See the topic flow</a><a class="cta ghost" href="#source-content">Read the complete guide</a><a class="cta ghost" href="#expanded-guide">Extra implementation details</a><a class="cta ghost" href="agent-skills-learning-path.html">All four topics</a></div>
+</header>
+<main id="main">
+<div class="section-divider fade-in" id="flow"><span class="level-pill lvl-inter">Quick mental model</span><div class="section-number">01</div><h2>How This Topic Fits Together</h2><p>Each step includes its explanation directly. Select a step to spotlight it; no hidden lesson content is required.</p></div>
+<section class="fade-in"><div class="diagram-card"><h4>Interactive concept flow</h4><div class="flow-read steps-5" role="group" aria-label="Topic steps"><button type="button" class="flow-step" aria-pressed="false"><strong>Discover</strong><span>Read the story, repository architecture, existing examples, and unresolved requirements.</span></button>
+<button type="button" class="flow-step" aria-pressed="false"><strong>Specify and plan</strong><span>Record scope, component and API contracts, edge cases, dependencies, and acceptance evidence.</span></button>
+<button type="button" class="flow-step" aria-pressed="false"><strong>Test first</strong><span>Write accessible, behavior-focused failing tests for omitted, valid, invalid, and interaction cases.</span></button>
+<button type="button" class="flow-step" aria-pressed="false"><strong>Implement and sense</strong><span>Make the smallest change and use hooks, types, lint, tests, and CI as feedback.</span></button>
+<button type="button" class="flow-step" aria-pressed="false"><strong>Review and measure</strong><span>Review intent and trade-offs, then track first-pass rate, rework, time, and cost per accepted change.</span></button></div><p class="flow-status" aria-live="polite">All steps are visible. Select one to highlight the current idea.</p></div></section>
+<div class="section-divider fade-in" id="source-content"><span class="level-pill lvl-beginner">Complete source · nothing omitted</span><div class="section-number">02</div><h2>The Full Guide</h2><p>The content below is converted from the matching source Markdown. Tables, examples, diagrams-as-source, templates, and checklists are kept in reading order.</p></div>
+<section><div class="source-note">Source: <code>part_3_react_project_blueprint_tdd_sdd_ai_native_sdlc.md</code>. The complete source is preserved below; Mermaid diagrams render as visuals, with their original syntax available on demand.</div><article class="source-content"><blockquote><p><strong>Goal:</strong> Learn how a well-designed software repository combines <strong>House Rules</strong>, <strong>Scoped Instructions</strong>, <strong>Skills</strong>, <strong>Sub-Agents</strong>, and <strong>Hooks</strong> so that every developer—Junior, Senior, or Expert—gets the <strong>same high-quality, test-verified React code on the first prompt</strong>, with minimal manual edits.</p></blockquote>
+<hr>
+<h2>1. Why First-Prompt Accuracy Happens by Design (Not Luck)</h2>
+<p>Fast AI coding is not about typing faster prompts. It is about <strong>eliminating guesswork</strong>. When your React repository encodes its architecture, styling, component interaction rules, and test standards into the harness, the agent doesn&#39;t have to guess:</p>
+<ul><li><strong>Same CSS / Styling every time:</strong> Scoped rules + a skill reference (<code>mui-theme-tokens.md</code>) force the agent to use your exact MUI <code>sx</code> tokens and spacing—never random inline CSS or Tailwind classes.</li><li><strong>Same Component Interaction every time:</strong> Rules enforce a clean separation: presentational components accept typed props (<code>value</code>, <code>onChange</code>), while container components/hooks manage API state.</li><li><strong>Same Tests (TDD) every time:</strong> <code>test.instructions.md</code> + <code>SKILL.md</code> force colocated Jest/React Testing Library tests using accessible <code>getByRole</code> queries, verified automatically by hooks.</li></ul>
+<hr>
+<h2>2. Real-World Case Study: Enterprise React/Nx Monorepo Setup</h2>
+<p>Here is how a production React/Nx monorepo organizes its <code>.github/</code> folder to achieve consistent output:</p>
+<div class="md-code"><div class="code-label">text</div><pre><code class="language-text">my-react-monorepo/
+├── .github/
+│   ├── copilot-instructions.md          # House Rules: pnpm, Nx, micro-frontend boundaries
+│   ├── instructions/
+│   │   ├── ts-react.instructions.md     # applyTo: &quot;apps/**/src/**/*.ts[x]&quot; (Props, MUI, hooks)
+│   │   └── test.instructions.md         # applyTo: &quot;**/*.spec.ts[x]&quot; (RTL, getByRole, TDD)
+│   ├── skills/
+│   │   ├── new-react-component/SKILL.md # Recipe: Component layout, MUI styling, colocated tests
+│   │   └── verify-ui/SKILL.md           # Recipe: Fixing test, lint, and build failures
+│   └── agents/
+│       ├── discover-story.agent.md      # Phase 1: Read Jira story, map code, propose approach
+│       ├── plan-story.agent.md          # Phase 2: Save durable agent_artifacts/plan_&lt;id&gt;.md
+│       ├── implement-story.agent.md     # Phase 3: Execute plan in order, check off tasks
+│       ├── review-story.agent.md        # Phase 4: Compare Git diff against plan &amp; criteria
+│       └── test-analyzer.agent.md       # Specialist: Read-only audit of test quality
+└── agent_artifacts/
+    └── plan_ORD-402.md                  # Durable SDD plan surviving across sessions</code></pre></div>
+<hr>
+<h2>3. How SDD, TDD, and AI-Native SDLC Work Together</h2>
+<figure class="md-diagram diagram-wide"><figcaption>Spec-driven discovery and test-driven implementation feed quality gates and human review</figcaption><div class="diagram-scroll" tabindex="0" role="region" aria-label="Scrollable diagram: Spec-driven discovery and test-driven implementation feed quality gates and human review"><svg class="agent-diagram" viewBox="0 0 1120 500" role="img" aria-labelledby="sdlc-title sdlc-desc"><title id="sdlc-title">SDD, TDD and AI-native SDLC workflow</title><desc id="sdlc-desc">Discovery and planning define contracts and edge cases. Failing-first tests guide implementation, hooks verify it, and review and a human check the completed work. Test failures loop back to implementation.</desc><defs><marker id="sdlc-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#64748b"/></marker></defs>
+<rect class="diag-band blue" x="14" y="74" width="390" height="190" rx="14"/><rect class="diag-band green" x="418" y="74" width="690" height="190" rx="14"/><rect class="diag-band violet" x="636" y="300" width="472" height="160" rx="14"/><text class="diag-label" x="205" y="100">1 · SDD · SPEC-DRIVEN DEVELOPMENT</text><text class="diag-label" x="763" y="100">2 · TDD · TEST-DRIVEN DEVELOPMENT</text><text class="diag-label" x="872" y="326">3 · AI-NATIVE SDLC REVIEW</text>
+<g class="diag-node blue"><rect x="32" y="136" width="166" height="82" rx="12"/><text class="diag-title" x="115" y="168">Discover story</text><text class="diag-copy" x="115" y="191">Ticket + codebase</text></g><g class="diag-node blue"><rect x="220" y="136" width="166" height="82" rx="12"/><text class="diag-title" x="303" y="168">Write plan</text><text class="diag-copy" x="303" y="191">Contract + edge cases</text></g><g class="diag-node green"><rect x="434" y="136" width="170" height="82" rx="12"/><text class="diag-title" x="519" y="168">Red · failing tests</text><text class="diag-copy" x="519" y="191">Omitted · valid · invalid</text></g><g class="diag-node green"><rect x="644" y="136" width="170" height="82" rx="12"/><text class="diag-title" x="729" y="168">Green · implement</text><text class="diag-copy" x="729" y="191">MUI sx · typed props</text></g><g class="diag-node green"><rect x="854" y="136" width="232" height="82" rx="12"/><text class="diag-title" x="970" y="168">Hook / sensor</text><text class="diag-copy" x="970" y="191">Prettier · ESLint · Jest</text></g>
+<path class="diag-edge" d="M198 177H218M386 177H432M604 177H642M814 177H852" marker-end="url(#sdlc-arrow)"/>
+<g class="diag-node violet"><rect x="660" y="362" width="190" height="70" rx="12"/><text class="diag-title" x="755" y="391">Review diff vs. plan</text><text class="diag-copy" x="755" y="414">Check acceptance criteria</text></g><g class="diag-node violet"><rect x="884" y="362" width="200" height="70" rx="12"/><text class="diag-title" x="984" y="391">Human reviewer</text><text class="diag-copy" x="984" y="414">Intent + trade-offs</text></g><path class="diag-edge" d="M970 219V285H755V360M850 397H882" marker-end="url(#sdlc-arrow)"/><path class="diag-edge" d="M970 219V278H729V220" marker-end="url(#sdlc-arrow)"/><text class="diag-label" x="850" y="270">Tests fail · fix and rerun</text><text class="diag-label" x="1030" y="343">All green</text></svg></div><details class="diagram-source"><summary>Show Mermaid source</summary><pre><code class="language-mermaid">flowchart LR
+    classDef sdd fill:#e1f5fe,stroke:#01579b,stroke-width:2px,color:#000
+    classDef tdd fill:#e8f5e9,stroke:#1b5e20,stroke-width:2px,color:#000
+    classDef sdlc fill:#f3e5f5,stroke:#4a148c,stroke-width:2px,color:#000
+
+    subgraph SDD[&quot;1. SDD (Spec-Driven Development)&quot;]
+        Discover[&quot;discover-story Agent&lt;br/&gt;Reads Ticket &amp; Codebase&quot;]:::sdd
+        Plan[&quot;plan-story Agent&lt;br/&gt;Writes plan_ORD-402.md&lt;br/&gt;(Props Contract + Edge Cases)&quot;]:::sdd
+    end
+
+    subgraph TDD[&quot;2. TDD (Test-Driven Development)&quot;]
+        Red[&quot;Write Failing RTL Tests First&lt;br/&gt;(Omitted, Valid, Invalid Status)&quot;]:::tdd
+        Green[&quot;Implement React Component&lt;br/&gt;(MUI sx + Typed Props)&quot;]:::tdd
+        Hook[&quot;Post-Edit Hook / Sensor&lt;br/&gt;Runs Prettier + ESLint + Jest&quot;]:::tdd
+    end
+
+    subgraph SDLC[&quot;3. AI-Native SDLC Review&quot;]
+        Review[&quot;review-story &amp; test-analyzer&lt;br/&gt;Audits Diff vs. Plan&quot;]:::sdlc
+        Human[&quot;Human Reviewer&lt;br/&gt;Checks Intent &amp; Trade-offs&quot;]:::sdlc
+    end
+
+    Discover --&gt; Plan --&gt; Red --&gt; Green --&gt; Hook
+    Hook --&gt;|Test Fails -&gt; Auto-Fix| Green
+    Hook --&gt;|All Green| Review --&gt; Human</code></pre></details></figure>
+<h3>Why Each Methodology Multiplies AI Accuracy</h3>
+<ol><li><strong>SDD (Spec-Driven Development):</strong> Instead of jumping straight into code, <code>plan-story</code> writes <code>agent_artifacts/plan_ORD-402.md</code> listing the exact files to touch, the component props interface, and the acceptance criteria. This stops the AI from hallucinating requirements.</li><li><strong>TDD (Test-Driven Development):</strong> The <code>new-react-component</code> skill instructs the agent to write failing React Testing Library tests <em>first</em> (e.g., testing that selecting <code>&quot;SHIPPED&quot;</code> calls <code>onChange(&quot;SHIPPED&quot;)</code>). The harness loop runs Jest automatically until every test passes.</li><li><strong>AI-Native SDLC (Shifting Quality Left):</strong></li><li class="nested-item"><strong>While editing:</strong> Hooks run Prettier, TypeScript, ESLint, and affected Jest tests.</li><li class="nested-item"><strong>In CI:</strong> Integration tests, dependency boundary checks, and build verification run.</li><li class="nested-item"><strong>Human PR Review:</strong> Because formatting, styling, types, and unit tests are already verified, human reviewers stop nitpicking syntax and focus on <strong>architecture, UX, and business intent</strong>.</li></ol>
+<hr>
+<h2>4. Team Impact: Junior vs. Senior vs. Expert Engineers</h2>
+<p>When three engineers with different experience levels implement the same React story (<em>&quot;Add <code>StatusFilter</code> to Orders&quot;</em>), look at how a shared harness equalizes baseline quality:</p>
+<div class="cmp-table-wrap" tabindex="0" role="region" aria-label="Source comparison table"><table class="cmp-table"><thead><tr><th scope="col">Engineering Decision</th><th scope="col">Without Shared Harness (Junior / Senior / Expert)</th><th scope="col">With Shared Harness (All Three Engineers)</th></tr></thead><tbody><tr><td><strong>Package Manager</strong></td><td><code>npm</code> (guessed) / <code>pnpm</code> / <code>pnpm + Nx</code></td><td><code>pnpm nx affected</code> (<code>copilot-instructions.md</code>)</td></tr><tr><td><strong>Component Styling</strong></td><td>Inline CSS / MUI <code>makeStyles</code> / MUI <code>sx</code></td><td>MUI <code>sx</code> + theme tokens (<code>new-react-component/SKILL.md</code>)</td></tr><tr><td><strong>Props &amp; Types</strong></td><td>Inline <code>any</code> / <code>type Props</code> / <code>interface Props</code></td><td>Named <code>export interface</code> (<code>ts-react.instructions.md</code>)</td></tr><tr><td><strong>State &amp; Interaction</strong></td><td>Fetches API inside dropdown / Controlled / Controlled + Memo</td><td>Controlled via <code>value</code> &amp; <code>onChange</code> (<code>SKILL.md</code> step 3)</td></tr><tr><td><strong>Unit Tests (TDD)</strong></td><td>1 snapshot test / RTL click test / RTL + a11y tests</td><td>Accessible <code>getByRole</code> tests for all cases (<code>test.instructions.md</code>)</td></tr><tr><td><strong>PR Handoff Evidence</strong></td><td><em>&quot;Works on my machine&quot;</em> / PR notes / Detailed ADR</td><td>Diff + test cases checked + command output (<code>review-story</code>)</td></tr></tbody></table></div>
+<blockquote><p><strong>Be Realistic About &quot;Same Code&quot;:</strong> Identical character-for-character code only happens where a formatter or template decides it. The real goal is <strong>equivalent structure, behavior, styling, and test evidence</strong>—so any teammate can maintain the code effortlessly.</p></blockquote>
+<hr>
+<h2>5. How to Measure Your Harness ROI</h2>
+<p>Track these 4 metrics before and after setting up your skills, instructions, and hooks:</p>
+<ol><li><strong>First-Pass Check Rate:</strong> Percentage of AI-generated changes that pass <code>tsc</code>, ESLint, and Jest on the first run.</li><li><strong>Manual Edit Ratio:</strong> How many lines a developer has to manually fix after the AI&#39;s first prompt.</li><li><strong>Review Rework Cycles:</strong> Number of PR comment rounds required before approval.</li><li><strong>Time to Accepted Change:</strong> Total time from Jira story pickup to merged PR.</li></ol></article>
+<article class="source-content expanded-guide" id="expanded-guide">
+<h2>More Detail: Enterprise Architecture, Handoffs, and Staff-Level Decisions</h2>
+<h3>Make repository boundaries explicit</h3>
+<p>In a React/Nx monorepo with independently built micro-frontends, repository guidance should identify the supported package manager and affected targets, keep host-facing federation contracts stable, and show how shared modules are imported through supported aliases. Scoped instructions can then describe React component rules and test rules separately. Before copying any example, inspect the target package's actual scripts, dependency declarations and nearby tests.</p>
+<h3>Carry decisions through a durable story workflow</h3>
+<div class="cmp-table-wrap" tabindex="0" role="region" aria-label="Story workflow handoffs"><table class="cmp-table"><thead><tr><th scope="col">Stage</th><th scope="col">Artifact and responsibility</th><th scope="col">Handoff evidence</th></tr></thead><tbody>
+<tr><th scope="row">Discover</th><td>Read the story, inspect the current code and constraints, clarify gaps, propose an approach.</td><td>Selected approach, acceptance criteria, affected areas and open questions.</td></tr>
+<tr><th scope="row">Plan</th><td>Write phases, dependencies, file ownership, contracts and verification in a durable plan such as <code>agent_artifacts/plan_&lt;story-id&gt;.md</code>.</td><td>A plan another agent or teammate can reopen after a session change.</td></tr>
+<tr><th scope="row">Implement</th><td>Follow the approved plan, use scoped rules and matching skills, and record progress and deviations.</td><td>Focused diff, checks run, results and remaining blockers.</td></tr>
+<tr><th scope="row">Review</th><td>Compare the diff with the plan and acceptance criteria; keep test-quality review read-only where possible.</td><td>Reproducible findings tied to changed paths, plus explicit gaps or accepted deviations.</td></tr>
+</tbody></table></div>
+<p>A plan is useful only if it preserves decisions and dependencies, not just a list of files. A review should distinguish a real acceptance gap from an intentional, documented deviation.</p>
+<h3>Reconcile guidance before it reaches the team</h3>
+<p>The original case study calls out a realistic configuration defect: repository instructions require pnpm and Nx, while a component skill or verification recipe shows Yarn commands. That mismatch can make an otherwise good skill fail. Treat examples as templates: align commands with the repository's declared package manager, confirm the target project's scripts, and run the actual affected checks before handing off.</p>
+<h3>Staff-level quality is equivalent behavior and evidence</h3>
+<div class="cmp-table-wrap" tabindex="0" role="region" aria-label="Engineering intent and evidence"><table class="cmp-table"><thead><tr><th scope="col">Intent</th><th scope="col">Put it in</th><th scope="col">Evidence</th></tr></thead><tbody>
+<tr><th scope="row">Keep endpoints thin</th><td>Architecture notes and a good example linked from repository guidance.</td><td>Dependency rules block route-to-database imports; review checks responsibility boundaries.</td></tr>
+<tr><th scope="row">Preserve behavior</th><td>Feature specification and compatibility steps in the skill.</td><td>Contract tests cover existing callers and new edge cases.</td></tr>
+<tr><th scope="row">Keep changes readable</th><td>Formatter, linter, naming examples and a focused diff.</td><td>Deterministic gates pass; review looks for needless abstractions and unclear errors.</td></tr>
+<tr><th scope="row">Avoid repeated investigation</th><td>Stable fixtures, a runnable test entry point and an owned plan.</td><td>A teammate can reproduce the checks and locate failures from the recorded evidence.</td></tr>
+</tbody></table></div>
+<p>Junior, senior and staff engineers should not be expected to produce identical source text. The target is equivalent structure, behavior and verification evidence. Senior and staff judgment remains necessary for API compatibility, risk, architecture and intentional exceptions.</p>
+<p>Measure a harness change across representative tasks: first-pass check rate, manual edit ratio, review rework, time to accepted change, escaped defects and cost per accepted change. Keep model and skill versions controlled during comparisons, and include tasks where a skill should <em>not</em> activate to detect over-triggering.</p>
+</article>
+<nav class="topic-pager" aria-label="Previous and next topic"><a href="harness-engineering-loops-subagents.html"><span>Previous</span>Part 2: Harness Engineering, Loop Engineering &amp; Sub-Agents</a><a href="react-harness-starter-templates.html"><span>Next</span>Part 4: Copy-Pasteable React Harness Starter Templates</a></nav>
+<p><a class="cta ghost" href="agent-skills-learning-path.html">← Return to the four-part learning path</a></p></section>
+</main>
+<footer><p>Agent Skills &amp; Harness Engineering · <a href="agent-skills-learning-path.html">Learning path</a> · <a href="Agent-skill-harness.html">Full interactive guide</a> · <a href="../../index.html">AI Hub</a></p></footer>
+<script>
+const progress = document.getElementById('progressBar');
+const updateProgress = () => { const root = document.documentElement; const distance = root.scrollHeight - root.clientHeight; progress.style.width = (distance > 0 ? root.scrollTop / distance * 100 : 0) + '%'; };
+window.addEventListener('scroll', updateProgress, { passive: true }); window.addEventListener('resize', updateProgress); updateProgress();
+if ('IntersectionObserver' in window) { const observer = new IntersectionObserver(entries => entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('visible'); observer.unobserve(entry.target); } }), { threshold: .08 }); document.querySelectorAll('.fade-in').forEach(element => observer.observe(element)); } else { document.querySelectorAll('.fade-in').forEach(element => element.classList.add('visible')); }
+const steps = [...document.querySelectorAll('.flow-step')]; steps.forEach(step => step.addEventListener('click', () => { steps.forEach(item => item.setAttribute('aria-pressed', String(item === step))); document.querySelector('.flow-status').textContent = 'Selected: ' + step.querySelector('strong').textContent + '. The full explanation remains visible in the card and in the complete guide below.'; }));
+</script>
+
+</body>
+</html>

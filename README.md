@@ -1,15 +1,17 @@
 # Engineering Learning Hub — System Design & Applied AI
 
-A unified, two-track learning hub covering **Distributed System Design** and **Applied AI Engineering**. All 18 Markdown guides live in the **same directory** as this `README.md` and include Mermaid architecture, sequence, and decision diagrams.
+A unified, two-track learning hub covering **Distributed System Design** and **Applied AI Engineering**. All 23 Markdown guides live in the **same directory** as this `README.md` and include Mermaid architecture, sequence, and decision diagrams.
 
 **Companion Interactive Website:** https://mayankramani.github.io/AI
+
+**Agent Skills & Harness Learning Path:** [Open the four-part visual guide](pages/AI/agent-skills-learning-path.html) for the beginner-focused pages, interactive flows, and full source content.
 
 ## Hub Tracks at a Glance
 
 | Track | Guides | Core Domains | Start Here |
 | :--- | :---: | :--- | :--- |
 | **Track A · System Design & Architecture** | **10** | Streaming (Kafka/RabbitMQ/SQS), E-Commerce Architecture, Microservices, OpenSearch, Micro-Frontends, React Performance, Security & OAuth PKCE | [**Microservices Design Patterns**](microservices-patterns.md) · [**Kafka — Zero to Hero**](kafka-zero-to-hero.md) |
-| **Track B · Applied AI Engineering** | **8** | RAG, Knowledge Graphs, Agentic AI, Agentic RAG, MCP & WebMCP, Context Engineering, Harness Engineering, AI-Native SDLC | [**RAG — Zero to Hero**](rag-zero-to-hero.md) · [**MCP — Zero to Hero**](MCP-zero-to-hero.md) |
+| **Track B · Applied AI Engineering** | **13** | RAG, Knowledge Graphs, Agentic AI, Agentic RAG, MCP & WebMCP, Context Engineering, Harness Engineering, Loop Engineering, AI-Native SDLC, Agent Skills & React Harness Design | [**RAG — Zero to Hero**](rag-zero-to-hero.md) · [**MCP — Zero to Hero**](MCP-zero-to-hero.md) |
 
 ---
 
@@ -49,7 +51,7 @@ flowchart LR
 
 ---
 
-## Track B · Applied AI Engineering (8 Guides)
+## Track B · Applied AI Engineering (13 Guides)
 
 | # | Guide | Technical Focus |
 | :---: | :--- | :--- |
@@ -60,7 +62,12 @@ flowchart LR
 | **5** | [**MCP — Model Context Protocol (Zero to Hero)**](MCP-zero-to-hero.md) | N+M tool connectivity via Host/Client/Server 1:1 isolation over JSON-RPC 2.0, Tools/Resources/Prompts, Roots & Sampling, session lifecycle, Claude Desktop setup, browser-native WebMCP, security, and the 2026-07-28 stateless RC. |
 | **6** | [**Context Engineering — Zero to Hero**](context-engineering-zero-to-hero.md) | Managing finite context windows: context layers, one-shot vs. iterative loops, context rot curves, dynamic retrieval, compaction/summarization, and sub-agent context isolation. |
 | **7** | [**Harness Engineering — Zero to Hero**](harness-engineering-zero-to-hero.md) | Engineering the runtime harness (`Model + Harness = Agent`): ReAct loops with stop-hook back-pressure, progressive disclosure, sub-agent firewalls, Ralph loops, and Smart vs. Dumb Zone control. |
-| **8** | [**AI-Native SDLC — Zero to Hero**](ai-native-sdlc-zero-to-hero.md) | Bottleneck shifts, committed-artifact loops across 6 SDLC stages, settings precedence, governance ladders, regulated baselines, adoption waves, metrics, and a 12-item self-assessment checklist. |
+| **8** | [**Loop Engineering — Zero to Hero**](loop-engineering-zero-to-hero.md) | Agent, verification, event-driven and hill-climbing loops; retry, plan-execute-verify and explore-narrow patterns; termination, autonomy gates, trade-offs, outcome metrics and a production blueprint. |
+| **9** | [**AI-Native SDLC — Zero to Hero**](ai-native-sdlc-zero-to-hero.md) | Bottleneck shifts, committed-artifact loops across 6 SDLC stages, settings precedence, governance ladders, regulated baselines, adoption waves, metrics, and a 12-item self-assessment checklist. |
+| **10** | [**Agent Skills, Instruction Files & Progressive Disclosure**](part_1_agent_skills_instructions_progressive_disclosure.md) | Beginner's guide to AGENTS.md vs. SKILL.md, scoped instructions, layered configuration, skill anatomy, task matching and progressive disclosure/token economics. |
+| **11** | [**Harness Engineering, Loop Engineering & Sub-Agents**](part_2_harness_engineering_loops_sub_agents.md) | Harness context, memory, skills and control; plan-act-observe-verify loops; guides vs. sensors; hooks; parent/worker boundaries; and delegation decisions. |
+| **12** | [**React Project Blueprint: TDD, SDD & AI-Native SDLC**](part_3_react_project_blueprint_tdd_sdd_ai_native_sdlc.md) | A React/Nx repository blueprint connecting architecture rules, durable plans, failing-first tests, automatic quality checks, review handoffs and measurable harness ROI. |
+| **13** | [**React Harness Starter Templates**](part_4_react_harness_starter_templates.md) | Copyable AGENTS.md, CLAUDE.md, scoped instructions, component skill, verification script, lifecycle hooks and a practical quick-start checklist. |
 
 ### How the Applied AI Guides Connect
 
@@ -71,7 +78,8 @@ flowchart LR
     AAI["3. Agentic AI"] --> ARAG
     ARAG --> MCP["5. MCP & WebMCP"]
     MCP -. "RAG & KG as MCP Resources/Tools" .-> RAG
-    MCP --> CE["6. Context Engineering"] --> HE["7. Harness Engineering"] --> SDLC["8. AI-Native SDLC"]
+    MCP --> CE["6. Context Engineering"] --> HE["7. Harness Engineering"] --> LE["8. Loop Engineering"] --> SDLC["9. AI-Native SDLC"]
+    SDLC --> SK["10–13. Agent Skills & Harness Practice"]
 ```
 
 ---
@@ -79,4 +87,4 @@ flowchart LR
 ## Recommended Reading Order
 
 1. **System Design Track:** Start with [**Microservices Design Patterns**](microservices-patterns.md) and [**Kafka vs. RabbitMQ vs. SQS**](kafka-vs-rabbitmq-vs-sqs.md) → go deep on [**Kafka**](kafka-zero-to-hero.md) and [**OpenSearch**](opensearch-zero-to-hero.md) → master frontend & security with [**Micro-Frontends**](micro-frontends-zero-to-hero.md), [**React Performance**](react-architecture-performance.md), [**OAuth + PKCE**](oauth-pkce-zero-to-hero.md), and [**Security Flows**](security-identity-flows.md).
-2. **Applied AI Track:** Start with [**RAG**](rag-zero-to-hero.md) and [**Knowledge Graphs**](knowledge-graph.md) → progress to [**Agentic AI**](AgenticAI.md), [**Agentic RAG**](agentic-rag-zero-to-hero.md), and [**MCP**](MCP-zero-to-hero.md) → finish with [**Context Engineering**](context-engineering-zero-to-hero.md), [**Harness Engineering**](harness-engineering-zero-to-hero.md), and [**AI-Native SDLC**](ai-native-sdlc-zero-to-hero.md).
+2. **Applied AI Track:** Start with [**RAG**](rag-zero-to-hero.md) and [**Knowledge Graphs**](knowledge-graph.md) → progress to [**Agentic AI**](AgenticAI.md), [**Agentic RAG**](agentic-rag-zero-to-hero.md), and [**MCP**](MCP-zero-to-hero.md) → continue with [**Context Engineering**](context-engineering-zero-to-hero.md), [**Harness Engineering**](harness-engineering-zero-to-hero.md), [**Loop Engineering**](loop-engineering-zero-to-hero.md), and [**AI-Native SDLC**](ai-native-sdlc-zero-to-hero.md) → apply the ideas with the four-part [**Agent Skills & React Harness series**](part_1_agent_skills_instructions_progressive_disclosure.md).

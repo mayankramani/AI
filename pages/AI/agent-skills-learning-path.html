@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agent Skills &amp; Harness Engineering — Learning Path</title>
+<meta name="description" content="A beginner-friendly learning path through agent skills, progressive disclosure, harness and loop engineering, sub-agents, React TDD/SDD and starter templates.">
+<meta name="theme-color" content="#4f46e5">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+.learning-path{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem;margin:1.2rem 0}
+.learning-step{position:relative;display:block;text-decoration:none;color:var(--ink);background:var(--bg-card);border:1px solid var(--border);border-top:4px solid var(--brand);border-radius:13px;padding:1rem;transition:var(--transition);box-shadow:var(--shadow-sm)}
+.learning-step:nth-child(2){border-top-color:var(--sky)}.learning-step:nth-child(3){border-top-color:var(--teal)}.learning-step:nth-child(4){border-top-color:var(--amber)}
+.learning-step:hover,.learning-step:focus-visible{transform:translateY(-3px);box-shadow:var(--shadow-lift)}
+.learning-step .step-label{font:600 .68rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-dim)}
+.learning-step h3{margin:.35rem 0;font-size:1.05rem}.learning-step p{font-size:.84rem;color:var(--ink-muted)}
+.learning-step .step-meta{display:block;margin-top:.7rem;font:600 .7rem var(--mono);color:var(--brand)}
+.core-model{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem;margin:1.2rem 0}
+.core-model article{background:var(--bg-card);border:1px solid var(--border);border-radius:11px;padding:.85rem}
+.core-model strong{display:block;font:700 .83rem var(--display);color:var(--brand)}
+.core-model p{font-size:.8rem;color:var(--ink-muted);margin-top:.25rem}
+.compare-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;margin:1rem 0}
+.compare-grid article{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:1rem}
+.compare-grid h3{font-size:1rem;margin:0 0 .4rem}.compare-grid p{font-size:.84rem;color:var(--ink-muted)}
+.guide-callout{padding:1rem 1.2rem;border-left:4px solid var(--teal);background:var(--teal-soft);border-radius:0 12px 12px 0;color:var(--ink-muted);margin:1rem 0}
+@media(max-width:900px){.learning-path{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.learning-path,.core-model,.compare-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav aria-label="Agent engineering learning path">
+  <div class="brand"><span>Agent Skills &amp; Harness</span></div>
+  <ul class="nav-links">
+    <li><a href="../../index.html">← AI Hub</a></li>
+    <li><a href="Agent-skill-harness.html">Full interactive guide</a></li>
+    <li><a href="#path">Learning path</a></li>
+    <li><a href="#model">Core model</a></li>
+    <li><a href="#choose">Choose a topic</a></li>
+  </ul>
+</nav>
+<div class="progress-bar" id="progressBar"></div>
+
+<header class="hero">
+  <div class="eyebrow">First-time learner · Coding agents · Practical engineering</div>
+  <h1>Agent Skills &amp; Harness Engineering<span class="h1-sub">From task instructions to verified, repeatable software delivery</span></h1>
+  <p class="subtitle">Start with the simple pieces—<strong>house rules, skills, and checks</strong>—then see how a harness executes work, recovers from failures, delegates safely, and connects to TDD, SDD, and the software lifecycle. These pages explain the whole topic without hiding the lesson behind buttons.</p>
+  <div class="cta-row">
+    <a class="cta primary" href="#path">▶ Follow the four-part path</a>
+    <a class="cta ghost" href="Agent-skill-harness.html">Open the full interactive guide</a>
+  </div>
+</header>
+
+<main>
+<div class="section-divider fade-in" id="path">
+  <span class="level-pill lvl-beginner">Start here · read in order</span>
+  <div class="section-number">01</div>
+  <h2>Four Topics, One Connected Engineering Workflow</h2>
+  <p>Each page keeps its complete source Markdown and adds relevant implementation detail from the full interactive guide. Mermaid diagrams are rendered as responsive visuals, with their original source available on demand. Flow cards are interactive, but their explanations remain visible.</p>
+</div>
+<section class="fade-in">
+  <div class="learning-path">
+    <a class="learning-step" href="agent-skills-progressive-disclosure.html">
+      <span class="step-label">Part 1 · Beginner</span>
+      <h3>Agent Skills &amp; Instructions</h3>
+      <p>Learn what belongs in AGENTS.md, scoped instructions, SKILL.md, and automated checks—and how progressive disclosure protects context.</p>
+      <span class="step-meta">Rules → recipe → evidence ↗</span>
+    </a>
+    <a class="learning-step" href="harness-engineering-loops-subagents.html">
+      <span class="step-label">Part 2 · Execution</span>
+      <h3>Harness, Loops &amp; Sub-agents</h3>
+      <p>See how context, memory, skills, policies and sensors control a plan–act–observe–verify loop, including safe delegation.</p>
+      <span class="step-meta">Guide → act → verify ↗</span>
+    </a>
+    <a class="learning-step" href="react-project-blueprint-tdd-sdd.html">
+      <span class="step-label">Part 3 · Team design</span>
+      <h3>React Blueprint: TDD + SDD</h3>
+      <p>Connect repository architecture, written plans, failing-first tests, quality gates and human review into one repeatable delivery system.</p>
+      <span class="step-meta">Discover → specify → build ↗</span>
+    </a>
+    <a class="learning-step" href="react-harness-starter-templates.html">
+      <span class="step-label">Part 4 · Apply it</span>
+      <h3>Copyable Harness Templates</h3>
+      <p>Use the supplied repository layout, house rules, scoped rules, component skill, verification script, hooks and practice checklist.</p>
+      <span class="step-meta">Configure → practice → improve ↗</span>
+    </a>
+  </div>
+</section>
+
+<div class="section-divider fade-in" id="model">
+  <span class="level-pill lvl-inter">The whole system</span>
+  <div class="section-number">02</div>
+  <h2>How Agentic Development Becomes Reliable</h2>
+  <p>The model proposes. The surrounding system gives it relevant guidance, limits actions, checks results, and retains state across retries or sessions.</p>
+</div>
+<section class="fade-in">
+  <div class="diagram-card">
+    <h4>Read the flow left to right; all explanations stay on screen</h4>
+    <div class="core-model" role="group" aria-label="Agent engineering lifecycle">
+      <article><strong>1 · Guide</strong><p>House rules set repository-wide constraints. Scoped instructions and task-matched skills add relevant detail.</p></article>
+      <article><strong>2 · Execute</strong><p>The harness assembles context, applies policy, runs tools, and records durable task state.</p></article>
+      <article><strong>3 · Verify</strong><p>Tests, type checks, lint, hooks and focused review provide evidence; failures return to the loop.</p></article>
+      <article><strong>4 · Improve</strong><p>Humans resolve intent and risk. Repeated issues become a clearer guide, test or deterministic control.</p></article>
+    </div>
+    <div class="guide-callout"><strong>Practical principle:</strong> use instructions to steer, skills to teach recurring procedures, and deterministic checks to enforce measurable requirements. A passing test is evidence for its tested behavior—not proof that the entire change is safe or correct.</div>
+  </div>
+  <div class="compare-grid">
+    <article><h3>Skills do not replace engineering</h3><p>A well-written recipe reduces rediscovery, but agents can still misunderstand requirements, choose the wrong path, or miss untested behavior. Acceptance criteria and review remain necessary.</p></article>
+    <article><h3>More agents are not automatically better</h3><p>Delegate only when work is meaningfully separable, contracts are explicit, ownership does not overlap, and the parent can independently integrate and verify.</p></article>
+    <article><h3>Quality gates must be real</h3><p>Markdown asks the agent to behave. Hooks, tests, permissions, CI policies and human approvals provide enforcement where failure matters.</p></article>
+  </div>
+</section>
+
+<div class="section-divider fade-in" id="choose">
+  <span class="level-pill lvl-advanced">Choose your reading depth</span>
+  <div class="section-number">03</div>
+  <h2>Quick Start or Full Interactive Labs</h2>
+  <p>Use the topic pages for a direct, low-click explanation. The original long-form page remains available for readers who want simulations and self-checks.</p>
+</div>
+<section class="fade-in">
+  <div class="cta-row">
+    <a class="cta primary" href="agent-skills-progressive-disclosure.html">Start with Agent Skills</a>
+    <a class="cta ghost" href="Agent-skill-harness.html">Full guide: 14 sections and interactive labs</a>
+    <a class="cta ghost" href="harness-engineering-zero-to-hero.html">Related: Harness Engineering</a>
+    <a class="cta ghost" href="loop-engineering-zero-to-hero.html">Related: Loop Engineering</a>
+  </div>
+</section>
+</main>
+<footer><p>Agent Skills &amp; Harness Engineering · <a href="../../index.html">AI Hub</a> · <a href="Agent-skill-harness.html">Full interactive guide</a></p></footer>
+<script>
+const bar = document.getElementById('progressBar');
+const updateProgress = () => {
+  const root = document.documentElement;
+  const distance = root.scrollHeight - root.clientHeight;
+  bar.style.width = (distance > 0 ? root.scrollTop / distance * 100 : 0) + '%';
+};
+window.addEventListener('scroll', updateProgress, { passive: true });
+window.addEventListener('resize', updateProgress);
+updateProgress();
+if ('IntersectionObserver' in window) {
+  const observer = new IntersectionObserver(entries => entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      observer.unobserve(entry.target);
+    }
+  }), { threshold: 0.08 });
+  document.querySelectorAll('.fade-in').forEach(element => observer.observe(element));
+} else {
+  document.querySelectorAll('.fade-in').forEach(element => element.classList.add('visible'));
+}
+</script>
+</body>
+</html>

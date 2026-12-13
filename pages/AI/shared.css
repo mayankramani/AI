@@ -434,6 +434,44 @@ footer a { color: var(--brand); text-decoration: none; }
   nav .nav-links li:nth-child(n+3) { display: none; }
   nav .nav-links li.guide-menu > button { padding: 6px 8px; }
   nav .nav-links a { padding: 6px 8px; }
+}
+
+body.topic-page .source-note code { overflow-wrap: anywhere; word-break: break-word; }
+body.topic-page .source-content .cmp-table-wrap { max-width: 100%; overflow-x: auto; }
+body.topic-page .md-diagram { margin: 1.25rem 0; padding: 1rem; border: 1px solid var(--border); border-radius: 14px; background: var(--bg-card); box-shadow: var(--shadow-card); }
+body.topic-page .md-diagram figcaption { margin: 0 0 .75rem; color: var(--ink); font: 700 1rem var(--display); }
+body.topic-page .md-diagram .diagram-scroll { max-width: 100%; overflow-x: auto; border-radius: 10px; background: var(--bg-tint); }
+body.topic-page .agent-diagram { display: block; width: 100%; max-width: 760px; height: auto; margin: 0 auto; font-family: var(--font); font-synthesis: none; }
+body.topic-page .md-diagram.diagram-wide .agent-diagram,
+body.topic-page .md-diagram.diagram-sequence .agent-diagram { min-width: 980px; max-width: none; }
+body.topic-page .md-diagram.diagram-tall .agent-diagram { min-width: 640px; max-width: none; }
+body.topic-page .agent-diagram .diag-node { fill: #fff; stroke: #4f46e5; stroke-width: 2; }
+body.topic-page .agent-diagram .diag-node.blue { fill: #eff6ff; stroke: #0284c7; }
+body.topic-page .agent-diagram .diag-node.green { fill: #f0fdf4; stroke: #16a34a; }
+body.topic-page .agent-diagram .diag-node.amber { fill: #fff7ed; stroke: #d97706; }
+body.topic-page .agent-diagram .diag-node.rose { fill: #fff1f3; stroke: #e11d48; }
+body.topic-page .agent-diagram .diag-node.violet { fill: #f5f3ff; stroke: #7c3aed; }
+body.topic-page .agent-diagram .diag-title { fill: #0f172a; font: 500 15px var(--font); text-anchor: middle; }
+body.topic-page .agent-diagram .diag-copy { fill: #475569; font: 400 12px var(--font); text-anchor: middle; }
+body.topic-page .agent-diagram .diag-edge { fill: none; stroke: #64748b; stroke-width: 2; }
+body.topic-page .agent-diagram .diag-edge.dashed { stroke-dasharray: 6 5; }
+body.topic-page .agent-diagram .diag-label { fill: #334155; font: 500 12px var(--font); text-anchor: middle; }
+body.topic-page .agent-diagram text { filter: none; text-shadow: none; }
+body.topic-page .agent-diagram .diag-band { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
+body.topic-page .agent-diagram .diag-band.blue { fill: #eff6ff; stroke: #93c5fd; }
+body.topic-page .agent-diagram .diag-band.green { fill: #f0fdf4; stroke: #86efac; }
+body.topic-page .agent-diagram .diag-band.violet { fill: #f5f3ff; stroke: #c4b5fd; }
+body.topic-page .diagram-source { margin-top: .75rem; border-top: 1px solid var(--border); padding-top: .6rem; }
+body.topic-page .diagram-source summary { color: var(--brand); cursor: pointer; font-size: .82rem; font-weight: 600; }
+body.topic-page .diagram-source pre { margin-top: .5rem; border-radius: 8px; background: #0f172a; color: #e2e8f0; }
+body.topic-page .flow-read button strong { font: 500 .88rem var(--font); letter-spacing: 0; text-shadow: none; }
+body.topic-page .flow-read button span { font-family: var(--font); font-weight: 400; text-shadow: none; }
+@media (max-width: 768px) {
+  body.topic-page nav { padding: 0 0.75rem; gap: 0.5rem; }
+  body.topic-page nav .brand { display: none; }
+  body.topic-page nav .nav-links { flex: 1; min-width: 0; justify-content: flex-start; }
+  body.topic-page nav .nav-links a { padding: 5px 6px; font-size: 0.68rem; }
+  body.topic-page .md-diagram { padding: .75rem; }
   .guide-dropdown { position: fixed; top: 58px; left: 0.75rem; right: 0.75rem; width: auto; }
   section, .section-divider, .hero, footer { padding-left: 1.25rem; padding-right: 1.25rem; }
   h2 { font-size: 1.9rem; }

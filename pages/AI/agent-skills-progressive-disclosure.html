@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Part 1: Agent Skills, Instruction Files &amp; Progressive Disclosure | Agent Skills &amp; Harness</title>
+<meta name="description" content="Who is this guide for? First-time learners who want to understand how AI coding agents (Claude Code, GitHub Copilot, Codex, Cursor) read project files to write accurate, consistent code on the very first prompt.">
+<meta name="theme-color" content="#4f46e5">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>.topic-page{scroll-padding-top:82px}.topic-page nav .brand a{color:var(--brand);text-decoration:none}.topic-hero{min-height:54vh}.topic-kicker{font:600 .72rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--teal);margin-bottom:.75rem}.topic-meta{color:var(--ink-muted);font-size:.92rem;margin-top:.85rem}.topic-meta a{color:var(--brand)}.flow-read{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem;margin:1.2rem 0}.flow-read.steps-5{grid-template-columns:repeat(5,minmax(0,1fr))}.flow-read button{position:relative;text-align:left;background:var(--bg-card);border:1px solid var(--border);border-top:3px solid var(--brand);border-radius:11px;padding:.85rem;cursor:pointer;min-width:0;transition:var(--transition)}.flow-read.steps-5 button:nth-child(2n){border-top-color:var(--teal)}.flow-read button:hover,.flow-read button[aria-pressed=true]{border-color:var(--brand);background:var(--brand-soft);box-shadow:var(--shadow-lift)}.flow-read button strong{display:block;font:700 .88rem var(--display);color:var(--ink)}.flow-read button span{display:block;font-size:.79rem;line-height:1.5;color:var(--ink-muted);margin-top:.35rem}.flow-status{padding:.75rem 1rem;background:var(--bg-tint);border-left:3px solid var(--teal);border-radius:0 9px 9px 0;color:var(--ink-muted);font-size:.87rem}.source-content{max-width:100%;overflow-wrap:anywhere}.source-content h2{font-size:2rem;margin:2.4rem 0 .7rem}.source-content h3{font-size:1.4rem;margin:1.8rem 0 .6rem}.source-content h4{margin:1.4rem 0 .5rem}.source-content p,.source-content li{color:var(--ink-muted);font-size:.94rem}.source-content p{margin:.75rem 0}.source-content ul,.source-content ol{padding-left:1.5rem;margin:.75rem 0}.source-content li{margin:.35rem 0}.source-content blockquote{margin:1rem 0;padding:.85rem 1rem;border-left:4px solid var(--teal);background:var(--teal-soft);border-radius:0 10px 10px 0;color:var(--ink-muted)}.source-content hr{border:0;border-top:1px solid var(--border);margin:2rem 0}.source-content .cmp-table-wrap{margin:1.1rem 0}.source-content .cmp-table{min-width:680px}.source-content .md-code{margin:1rem 0;border-radius:12px;overflow:hidden;background:#0f172a;box-shadow:var(--shadow-card)}.source-content .md-code .code-label{padding:.5rem .85rem;color:#cbd5e1;background:#1e293b;font:600 .7rem var(--mono);text-transform:uppercase}.source-content pre{margin:0;padding:1rem;overflow:auto;max-width:100%;color:#e2e8f0;font:500 .78rem/1.65 var(--mono);tab-size:2}.source-content pre code{background:none;color:inherit;padding:0;border-radius:0;font:inherit;white-space:pre}.source-content .nested-item{margin-left:1.3rem}.source-content a{overflow-wrap:anywhere}.topic-pager{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:2rem 0}.topic-pager a{display:block;padding:1rem;border:1px solid var(--border);border-radius:12px;background:var(--bg-card);color:var(--brand);text-decoration:none;font-weight:700}.topic-pager a:last-child{text-align:right}.topic-pager span{display:block;font:600 .68rem var(--mono);color:var(--ink-dim);text-transform:uppercase}.source-note{padding:1rem 1.15rem;border:1px solid var(--border);border-radius:12px;background:var(--bg-card);font-size:.86rem;color:var(--ink-muted)}@media(max-width:900px){.flow-read,.flow-read.steps-5{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.flow-read,.flow-read.steps-5{grid-template-columns:1fr}.source-content h2{font-size:1.65rem}.topic-pager{grid-template-columns:1fr}.topic-pager a:last-child{text-align:left}}</style>
+</head>
+<body class="topic-page">
+<a class="skip" href="#main">Skip to content</a>
+<nav aria-label="Agent engineering topic navigation"><div class="brand"><a href="agent-skills-learning-path.html">Agent Skills &amp; Harness</a></div><ul class="nav-links"><li><a href="agent-skills-learning-path.html">← Learning path</a></li><li><a href="Agent-skill-harness.html">Full interactive guide</a></li><li><a href="agent-skills-progressive-disclosure.html">Skills</a></li><li><a href="harness-engineering-loops-subagents.html">Harness &amp; Loops</a></li><li><a href="react-project-blueprint-tdd-sdd.html">TDD / SDD</a></li><li><a href="react-harness-starter-templates.html">Templates</a></li></ul></nav>
+<div class="progress-bar" id="progressBar" aria-hidden="true"></div>
+<header class="hero topic-hero">
+  <div class="topic-kicker">PART 1 · AGENT SKILLS & HARNESS SERIES</div>
+  <h1>Part 1: Agent Skills, Instruction Files &amp; Progressive Disclosure</h1>
+  <p class="subtitle">Who is this guide for? First-time learners who want to understand how AI coding agents (Claude Code, GitHub Copilot, Codex, Cursor) read project files to write accurate, consistent code on the very first prompt.</p>
+  <p class="topic-meta">This page presents the complete source guide below. <a href="../../part_1_agent_skills_instructions_progressive_disclosure.md">Open the original Markdown</a> · <a href="Agent-skill-harness.html">Full interactive guide</a></p>
+  <div class="cta-row"><a class="cta primary" href="#flow">▶ See the topic flow</a><a class="cta ghost" href="#source-content">Read the complete guide</a><a class="cta ghost" href="#expanded-guide">Extra implementation details</a><a class="cta ghost" href="agent-skills-learning-path.html">All four topics</a></div>
+</header>
+<main id="main">
+<div class="section-divider fade-in" id="flow"><span class="level-pill lvl-inter">Quick mental model</span><div class="section-number">01</div><h2>How This Topic Fits Together</h2><p>Each step includes its explanation directly. Select a step to spotlight it; no hidden lesson content is required.</p></div>
+<section class="fade-in"><div class="diagram-card"><h4>Interactive concept flow</h4><div class="flow-read " role="group" aria-label="Topic steps"><button type="button" class="flow-step" aria-pressed="false"><strong>House rules</strong><span>Keep always-on repository commands, architecture boundaries, and safety conventions short and shared.</span></button>
+<button type="button" class="flow-step" aria-pressed="false"><strong>Task match</strong><span>Use the skill name and description to identify a reusable procedure relevant to the request.</span></button>
+<button type="button" class="flow-step" aria-pressed="false"><strong>Load details just in time</strong><span>Read the matched SKILL.md body, then open only references, scripts, or assets required by the next step.</span></button>
+<button type="button" class="flow-step" aria-pressed="false"><strong>Verify</strong><span>Run deterministic checks and report concrete evidence; instructions alone do not enforce correctness.</span></button></div><p class="flow-status" aria-live="polite">All steps are visible. Select one to highlight the current idea.</p></div></section>
+<div class="section-divider fade-in" id="source-content"><span class="level-pill lvl-beginner">Complete source · nothing omitted</span><div class="section-number">02</div><h2>The Full Guide</h2><p>The content below is converted from the matching source Markdown. Tables, examples, diagrams-as-source, templates, and checklists are kept in reading order.</p></div>
+<section><div class="source-note">Source: <code>part_1_agent_skills_instructions_progressive_disclosure.md</code>. The complete source is preserved below; Mermaid diagrams render as visuals, with their original syntax available on demand.</div><article class="source-content"><blockquote><p><strong>Who is this guide for?</strong> First-time learners who want to understand how AI coding agents (Claude Code, GitHub Copilot, Codex, Cursor) read project files to write accurate, consistent code on the very first prompt.</p></blockquote>
+<hr>
+<h2>1. What Is an Agent Skill &amp; Why Does It Matter?</h2>
+<p>An <strong>Agent Skill</strong> is a reusable, version-controlled folder containing a <code>SKILL.md</code> file (plus optional scripts, reference docs, and templates) that teaches an AI agent <strong>how to perform one specific, repeatable task</strong> the exact way your team does it.</p>
+<h3>The Beginner Mental Model: The New Contractor</h3>
+<p>Imagine hiring a skilled contractor on day one to renovate your house:</p>
+<ul><li><strong>The AI Model</strong> is the contractor—smart and capable, but completely new to your house.</li><li><strong><code>AGENTS.md</code> / <code>CLAUDE.md</code></strong> is the <strong>note on the fridge</strong> (<em>&quot;Shoes off, recycling goes here, ask before knocking down walls&quot;</em>).</li><li><strong><code>SKILL.md</code></strong> is a <strong>recipe card in the kitchen drawer</strong>—the contractor only pulls it out when asked to cook that specific dish.</li></ul>
+<h3>How Skills Improve AI Code Development</h3>
+<p>Without skills, an AI coding agent has to guess your team&#39;s conventions by scanning random files. With skills:</p>
+<ol><li><strong>Zero Rediscovery:</strong> The agent doesn&#39;t waste turns guessing your package manager (<code>pnpm</code> vs <code>npm</code>), styling library (MUI vs Tailwind), or test runner (Jest vs Vitest).</li><li><strong>No Legacy Pattern Copying:</strong> If your repo has old messy code next to new clean code, a skill ensures the agent follows the <em>new standard</em>, not the old file it happened to open.</li><li><strong>First-Prompt Accuracy:</strong> Because styling, props, accessibility, and tests are baked into the recipe, you get production-ready code on the first prompt with minimal manual editing.</li></ol>
+<hr>
+<h2>2. &quot;Rules of the House&quot; vs. &quot;Recipe of Project Features&quot;</h2>
+<p>A common beginner mistake is putting <em>everything</em> into <code>AGENTS.md</code> or <code>CLAUDE.md</code>. That slows the AI down and wastes its memory (context window). Instead, separate <strong>always-on rules</strong> from <strong>on-demand recipes</strong> and <strong>automated checks</strong>.</p>
+<div class="cmp-table-wrap" tabindex="0" role="region" aria-label="Source comparison table"><table class="cmp-table"><thead><tr><th scope="col">Dimension</th><th scope="col"><code>AGENTS.md</code> / <code>CLAUDE.md</code> (Rules of the House)</th><th scope="col"><code>SKILL.md</code> (Recipe of Project Features)</th><th scope="col">Automated Checks / Hooks (Building Inspector)</th></tr></thead><tbody><tr><td><strong>Scope</strong></td><td>The entire repository.</td><td>One specific, repeatable feature or workflow.</td><td>Hard rules that must <strong>never</strong> be broken.</td></tr><tr><td><strong>When It Loads</strong></td><td><strong>Always on</strong> (every single prompt/session).</td><td><strong>On demand</strong> (only when your prompt matches the skill).</td><td><strong>Automatically</strong> on file save, pre-commit, or CI.</td></tr><tr><td><strong>Size</strong></td><td><strong>Short &amp; concise</strong> (every line costs tokens on every turn).</td><td><strong>Detailed</strong> (can link to scripts, docs, and templates).</td><td>Deterministic code (0 prompt tokens until an error occurs).</td></tr><tr><td><strong>React Example</strong></td><td><em>&quot;Use <code>pnpm</code> and <code>Nx</code>. Use TypeScript strict mode. Never import server code into UI components.&quot;</em></td><td><em>&quot;How to scaffold a new React component with MUI <code>sx</code> styling, named Props interface, and Jest/RTL tests.&quot;</em></td><td>Prettier auto-format, ESLint, TypeScript <code>tsc</code>, dependency-cruiser.</td></tr></tbody></table></div>
+<blockquote><p><strong>Key Rule:</strong> Markdown instructions are <em>advice</em>; automated checks are <em>enforcement</em>.</p></blockquote>
+<hr>
+<h2>3. Direct Prompting vs. Full Skill &amp; Instruction Setup</h2>
+<p>Let&#39;s compare what happens when you give an AI the exact same prompt in a React project:</p>
+<blockquote><p><strong>Prompt:</strong> <em>&quot;Create a <code>StatusFilter</code> dropdown component for the Orders page.&quot;</em></p></blockquote>
+<div class="cmp-table-wrap" tabindex="0" role="region" aria-label="Source comparison table"><table class="cmp-table"><thead><tr><th scope="col">Step</th><th scope="col">Direct Prompting (No Setup)</th><th scope="col">With <code>AGENTS.md</code> Only</th><th scope="col">Full Setup (<code>AGENTS.md</code> + <code>SKILL.md</code> + Scoped Rules)</th></tr></thead><tbody><tr><td><strong>1. Styling</strong></td><td>Guesses inline CSS or Tailwind, clashing with your app&#39;s MUI theme.</td><td>Knows the app uses MUI, but might use deprecated <code>makeStyles</code>.</td><td>Uses your exact MUI <code>sx</code> tokens and design-system spacing from <code>SKILL.md</code>.</td></tr><tr><td><strong>2. TypeScript</strong></td><td>Uses <code>any</code> or inline prop types.</td><td>Uses TypeScript, but inconsistent naming.</td><td>Creates a named <code>export interface StatusFilterProps</code> as required by <code>ts-react.instructions.md</code>.</td></tr><tr><td><strong>3. Component Interaction</strong></td><td>Fetches data directly inside the dropdown (tight coupling).</td><td>Keeps it mostly clean, but misses your custom state hook.</td><td>Accepts controlled <code>value</code> and <code>onChange</code> props, integrating cleanly with the parent Orders container.</td></tr><tr><td><strong>4. Testing (TDD)</strong></td><td>Writes no tests, or uses fragile CSS class selectors.</td><td>Writes basic tests, maybe with <code>npm test</code> (fails on <code>pnpm</code>).</td><td>Writes colocated <code>StatusFilter.spec.tsx</code> using accessible <code>getByRole(&#39;combobox&#39;)</code> queries and runs <code>pnpm nx test orders</code>.</td></tr><tr><td><strong>5. Manual Edits Needed</strong></td><td><strong>High</strong> (you rewrite CSS, types, and tests).</td><td><strong>Medium</strong> (you fix edge cases and test style).</td><td><strong>Very Low</strong> (ready for PR review on the first prompt).</td></tr></tbody></table></div>
+<hr>
+<h2>4. Comparing All Instruction Files &amp; How They Layer</h2>
+<p>All of these are plain Markdown files. What makes them work is <strong>where they live</strong> and <strong>their exact filename</strong>. Tools stack them from most general (always on) to most specific (only for this file or task).</p>
+<figure class="md-diagram diagram-tall"><figcaption>Instruction and skill context loads from policy through the current task</figcaption><div class="diagram-scroll" tabindex="0" role="region" aria-label="Scrollable diagram: Instruction and skill context loads from policy through the current task"><svg class="agent-diagram" viewBox="0 0 760 650" role="img" aria-labelledby="layers-title layers-desc"><title id="layers-title">Instruction and context layers</title><desc id="layers-desc">Seven layers feed into the current task: host policy, personal guidance, repository guidance, path-specific rules, selected agents, matched skills, and current prompt and tool output.</desc><defs><marker id="layers-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#64748b"/></marker></defs>
+<g class="diag-node blue"><rect x="55" y="18" width="650" height="62" rx="12"/><text class="diag-title" x="380" y="43">L1 · Host &amp; organization policy</text><text class="diag-copy" x="380" y="64">Sandbox and permissions · always enforced</text></g><path class="diag-edge" d="M380 80V101" marker-end="url(#layers-arrow)"/>
+<g class="diag-node violet"><rect x="55" y="106" width="650" height="62" rx="12"/><text class="diag-title" x="380" y="131">L2 · Personal rules</text><text class="diag-copy" x="380" y="152">User-level guidance · always for you</text></g><path class="diag-edge" d="M380 168V189" marker-end="url(#layers-arrow)"/>
+<g class="diag-node"><rect x="55" y="194" width="650" height="62" rx="12"/><text class="diag-title" x="380" y="219">L3 · Repository house rules</text><text class="diag-copy" x="380" y="240">AGENTS.md · CLAUDE.md · copilot-instructions.md</text></g><path class="diag-edge" d="M380 256V277" marker-end="url(#layers-arrow)"/>
+<g class="diag-node green"><rect x="55" y="282" width="650" height="62" rx="12"/><text class="diag-title" x="380" y="307">L4 · Path-scoped rules</text><text class="diag-copy" x="380" y="328">*.instructions.md · activated by file glob</text></g><path class="diag-edge" d="M380 344V365" marker-end="url(#layers-arrow)"/>
+<g class="diag-node amber"><rect x="55" y="370" width="650" height="62" rx="12"/><text class="diag-title" x="380" y="395">L5 · Custom agent role</text><text class="diag-copy" x="380" y="416">*.agent.md · active when selected or delegated</text></g><path class="diag-edge" d="M380 432V453" marker-end="url(#layers-arrow)"/>
+<g class="diag-node violet"><rect x="55" y="458" width="650" height="62" rx="12"/><text class="diag-title" x="380" y="483">L6 · Agent skills</text><text class="diag-copy" x="380" y="504">skills/&lt;name&gt;/SKILL.md · loaded on task match</text></g><path class="diag-edge" d="M380 520V541" marker-end="url(#layers-arrow)"/>
+<g class="diag-node green"><rect x="55" y="546" width="650" height="62" rx="12"/><text class="diag-title" x="380" y="571">L7 · Current prompt &amp; tool output</text><text class="diag-copy" x="380" y="592">The active task, fresh evidence, and next decision</text></g></svg></div><details class="diagram-source"><summary>Show Mermaid source</summary><pre><code class="language-mermaid">flowchart TD
+    L1[&quot;L1: Host &amp; Org Policy (Sandbox, Permissions) — Always Enforced&quot;]
+    L2[&quot;L2: Personal Rules (~/.claude/CLAUDE.md) — Always For You&quot;]
+    L3[&quot;L3: Repo House Rules (AGENTS.md / CLAUDE.md / copilot-instructions.md) — Always This Repo&quot;]
+    L4[&quot;L4: Path-Scoped Rules (.github/instructions/*.instructions.md) — By File Glob&quot;]
+    L5[&quot;L5: Custom Agent Role (.github/agents/*.agent.md) — When Delegated&quot;]
+    L6[&quot;L6: Agent Skills (skills/&lt;name&gt;/SKILL.md) — On Task Match&quot;]
+    L7[&quot;L7: Current Prompt &amp; Tool Output — Every Turn&quot;]
+
+    L1 --&gt; L2 --&gt; L3 --&gt; L4 --&gt; L5 --&gt; L6 --&gt; L7</code></pre></details></figure>
+<h3>Side-by-Side File Reference</h3>
+<div class="cmp-table-wrap" tabindex="0" role="region" aria-label="Source comparison table"><table class="cmp-table"><thead><tr><th scope="col">File Name / Path</th><th scope="col">Tool Support</th><th scope="col">When It Loads</th><th scope="col">Best Used For</th></tr></thead><tbody><tr><td><strong><code>README.md</code></strong></td><td>Humans first</td><td>Only if the agent manually opens it.</td><td>Project overview and human setup instructions.</td></tr><tr><td><strong><code>AGENTS.md</code></strong></td><td>Open standard (Codex, Copilot, Cursor)</td><td>Session start (walks from repo root to current folder).</td><td>Canonical, tool-agnostic house rules: commands, architecture, safety.</td></tr><tr><td><strong><code>CLAUDE.md</code></strong></td><td>Claude Code</td><td>Session start (user, repo root, and subfolders).</td><td>Claude house rules. <em>Tip: Put <code>@AGENTS.md</code> inside to avoid duplicating rules.</em></td></tr><tr><td><strong><code>.github/copilot-instructions.md</code></strong></td><td>GitHub Copilot</td><td>Session start on Copilot surfaces.</td><td>Repository-wide conventions for Copilot users.</td></tr><tr><td><strong><code>*.instructions.md</code></strong></td><td>GitHub Copilot (<code>.github/instructions/</code>)</td><td>Automatically when editing files matching its <code>applyTo</code> glob.</td><td>Room-specific rules (e.g., <code>ts-react.instructions.md</code> for <code>**/*.tsx</code>, <code>test.instructions.md</code> for <code>**/*.spec.tsx</code>).</td></tr><tr><td><strong><code>*.agent.md</code></strong></td><td>VS Code Copilot (<code>.github/agents/</code>) / Claude (<code>.claude/agents/</code>)</td><td>Only when that specialist agent is selected or delegated to.</td><td>Specialist persona, restricted tools (e.g., read-only reviewer), and handoffs.</td></tr><tr><td><strong><code>SKILL.md</code></strong></td><td>Universal Agent Skills Spec</td><td>Frontmatter at startup; body only when the task matches.</td><td>Repeatable multi-step recipes, edge cases, verification scripts, and templates.</td></tr></tbody></table></div>
+<blockquote><p><strong>Important:</strong> Exact names matter! A file named <code>agent.md</code>, <code>instruction.md</code>, or <code>clude.md</code> is just ordinary Markdown—no tool will auto-load it.</p></blockquote>
+<h3>Scenario Walkthrough (React Monorepo)</h3>
+<ul><li><strong>Editing <code>apps/orders/src/StatusFilter.tsx</code>:</strong> Loads <code>copilot-instructions.md</code> + <code>ts-react.instructions.md</code> + <code>new-react-component/SKILL.md</code>.</li><li><strong>Editing <code>apps/orders/src/StatusFilter.spec.tsx</code>:</strong> Loads <code>copilot-instructions.md</code> + <code>ts-react.instructions.md</code> + <code>test.instructions.md</code>.</li><li><strong>Editing <code>docs/orders.md</code>:</strong> Loads <code>copilot-instructions.md</code> only (no React or test rules clutter the context).</li></ul>
+<hr>
+<h2>5. Anatomy &amp; Layers of a <code>SKILL.md</code> File</h2>
+<p>A skill is a folder with <strong>3 layers</strong>:</p>
+<ol><li><strong>Layer 1 (Frontmatter):</strong> YAML metadata at the top of <code>SKILL.md</code> (<code>name</code> and <code>description</code>). Always visible for discovery.</li><li><strong>Layer 2 (Markdown Body):</strong> The step-by-step workflow, edge cases, and verification commands inside <code>SKILL.md</code>. Loaded only when activated.</li><li><strong>Layer 3 (Supporting Folders):</strong> <code>references/</code>, <code>scripts/</code>, and <code>assets/</code> on disk. Loaded or executed <em>only</em> when a specific step points to them.</li></ol>
+<div class="md-code"><div class="code-label">text</div><pre><code class="language-text">.github/skills/new-react-component/
+├── SKILL.md                       # Layer 1 (YAML) + Layer 2 (Recipe Body)
+├── references/
+│   └── mui-theme-tokens.md        # Layer 3: Read only when styling
+├── scripts/
+│   └── verify-component.sh        # Layer 3: Run tests + lint; returns stdout only
+└── assets/
+    └── component-template.tsx     # Layer 3: Boilerplate template</code></pre></div>
+<h3>Example <code>SKILL.md</code> for a React Component</h3>
+<div class="md-code"><div class="code-label">markdown</div><pre><code class="language-markdown">---
+name: new-react-component
+description: &gt;-
+  Scaffold a new reusable React component with TypeScript props, MUI styling,
+  and colocated Jest/React Testing Library tests. Use when creating a new UI
+  component or widget.
+compatibility: Requires Node 22, pnpm, Nx, React 18, MUI v5
+metadata:
+  owner: frontend-platform
+  version: &quot;1.0&quot;
+---
+
+# Create a New React Component
+Build accessible, theme-aligned React components with colocated tests.
+
+## When to use
+- Creating a new UI component under `apps/` or `libs/shared-ui/`.
+- Not for pure utility functions or backend API routes.
+
+## Before editing
+Read `references/mui-theme-tokens.md` for approved spacing and color tokens.
+
+## Workflow
+1. Create `ComponentName.tsx` with a named `export interface ComponentNameProps`.
+2. Style using MUI `sx` prop and theme tokens only (no inline CSS or raw hex colors).
+3. Keep the component controlled via props (`value`, `onChange`) so parent containers own state.
+4. Create colocated `ComponentName.spec.tsx` testing user-visible behavior via `getByRole`.
+
+## Verify
+Run `pnpm nx test &lt;project&gt;` and `scripts/verify-component.sh`.
+
+## Output
+Report created files, test cases covered, and command output.</code></pre></div>
+<hr>
+<h2>6. How Skills Enable Progressive Disclosure</h2>
+<p><strong>Progressive Disclosure</strong> means showing the AI a tiny menu first, and revealing the full recipe and tools <strong>only when needed</strong>. This prevents <strong>Context Rot</strong> (where an AI gets confused because its context window is stuffed with irrelevant instructions).</p>
+<figure class="md-diagram diagram-sequence"><figcaption>Progressive disclosure: discover, activate, then execute only what the task needs</figcaption><div class="diagram-scroll" tabindex="0" role="region" aria-label="Scrollable diagram: Progressive disclosure: discover, activate, then execute only what the task needs"><svg class="agent-diagram" viewBox="0 0 1100 620" role="img" aria-labelledby="sequence-title sequence-desc"><title id="sequence-title">Progressive disclosure sequence</title><desc id="sequence-desc">The harness first loads lightweight skill metadata, then activates one matching skill, then reads only the reference or runs the script needed for the task.</desc><defs><marker id="sequence-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#64748b"/></marker></defs>
+<rect class="diag-band blue" x="12" y="88" width="1076" height="115" rx="12"/><rect class="diag-band green" x="12" y="215" width="1076" height="174" rx="12"/><rect class="diag-band violet" x="12" y="401" width="1076" height="180" rx="12"/>
+<text class="diag-label" x="100" y="108">1 · DISCOVER</text><text class="diag-label" x="100" y="235">2 · ACTIVATE</text><text class="diag-label" x="100" y="421">3 · EXECUTE</text>
+<g class="diag-node"><rect x="28" y="18" width="205" height="52" rx="10"/><text class="diag-title" x="130" y="49">Developer</text></g><g class="diag-node blue"><rect x="298" y="18" width="205" height="52" rx="10"/><text class="diag-title" x="400" y="49">Agent Harness</text></g><g class="diag-node violet"><rect x="568" y="18" width="205" height="52" rx="10"/><text class="diag-title" x="670" y="49">AI Model</text></g><g class="diag-node green"><rect x="838" y="18" width="205" height="52" rx="10"/><text class="diag-title" x="940" y="49">Skill Folder · Disk</text></g>
+<path class="diag-edge dashed" d="M130 72V570M400 72V570M670 72V570M940 72V570"/>
+<path class="diag-edge" d="M400 128H940" marker-end="url(#sequence-arrow)"/><text class="diag-label" x="670" y="119">Read frontmatter of 50 skills</text>
+<path class="diag-edge dashed" d="M940 151H400" marker-end="url(#sequence-arrow)"/><text class="diag-label" x="670" y="143">Names + descriptions · ~100 tokens each</text>
+<path class="diag-edge" d="M400 180H670" marker-end="url(#sequence-arrow)"/><text class="diag-label" x="535" y="172">Inject catalog · ~5,000 tokens</text>
+<path class="diag-edge" d="M130 270H670" marker-end="url(#sequence-arrow)"/><text class="diag-label" x="400" y="262">“Create a StatusFilter React component”</text>
+<path class="diag-edge" d="M670 305H400" marker-end="url(#sequence-arrow)"/><text class="diag-label" x="535" y="297">Match new-react-component</text>
+<path class="diag-edge" d="M400 340H940" marker-end="url(#sequence-arrow)"/><text class="diag-label" x="670" y="332">Read the matching SKILL.md body</text>
+<path class="diag-edge dashed" d="M940 375H670" marker-end="url(#sequence-arrow)"/><text class="diag-label" x="805" y="367">Load ~3,000 tokens; 49 other bodies stay on disk</text>
+<path class="diag-edge" d="M670 455H400" marker-end="url(#sequence-arrow)"/><text class="diag-label" x="535" y="447">Request theme tokens + verification</text>
+<path class="diag-edge" d="M400 490H940" marker-end="url(#sequence-arrow)"/><text class="diag-label" x="670" y="482">Read mui-theme-tokens.md</text>
+<path class="diag-edge" d="M400 525H940" marker-end="url(#sequence-arrow)"/><text class="diag-label" x="670" y="517">Run verify-component.sh</text>
+<path class="diag-edge dashed" d="M940 560H670" marker-end="url(#sequence-arrow)"/><text class="diag-label" x="805" y="552">Return only script output as evidence</text></svg></div><details class="diagram-source"><summary>Show Mermaid source</summary><pre><code class="language-mermaid">sequenceDiagram
+    autonumber
+    actor Dev as Developer
+    participant Harness as Agent Harness
+    participant LLM as AI Model
+    participant Disk as Skill Folder (Disk)
+
+    Note over Harness, Disk: Phase 1: DISCOVER (Session Start)
+    Harness-&gt;&gt;Disk: Read YAML frontmatter of all 50 skills
+    Disk--&gt;&gt;Harness: Return names + descriptions (~100 tokens each)
+    Harness-&gt;&gt;LLM: Inject lightweight Skill Catalog (5,000 tokens)
+
+    Note over Dev, LLM: Phase 2: ACTIVATE (On Task Match)
+    Dev-&gt;&gt;LLM: &quot;Create a StatusFilter React component&quot;
+    LLM-&gt;&gt;Harness: Matches `new-react-component`
+    Harness-&gt;&gt;Disk: Read new-react-component/SKILL.md body
+    Disk--&gt;&gt;LLM: Load body (~3,000 tokens). Other 49 skills stay on disk!
+
+    Note over LLM, Disk: Phase 3: EXECUTE (Just-In-Time)
+    LLM-&gt;&gt;Harness: Step requires theme tokens &amp; verification
+    Harness-&gt;&gt;Disk: Read references/mui-theme-tokens.md
+    Harness-&gt;&gt;Disk: Run scripts/verify-component.sh
+    Disk--&gt;&gt;LLM: Return only script output as evidence</code></pre></details></figure>
+<h3>The Token Math: Why This Matters</h3>
+<p>Imagine a company repo with $N = 50$ skills, each having $M = 100$ metadata tokens and $B = 3,000$ body tokens. Your task needs $K = 1$ skill and $R = 1,500$ reference tokens:</p>
+<ul><li><strong>Eager Loading (Dumping everything into <code>AGENTS.md</code>):</strong></li></ul>
+<p>$$\text{Tokens}_{\text{eager}} = 50 \times (100 + 3,000) = 155,000 \text{ tokens}$$ <em>(Uses $77.5\%$ of a $200\text{k}$ context window before the AI even reads your React code!)</em></p>
+<ul><li><strong>Progressive Disclosure (Using <code>SKILL.md</code>):</strong></li></ul>
+<p>$$\text{Tokens}_{\text{progressive}} = (50 \times 100) + (1 \times 3,000) + 1,500 = 9,500 \text{ tokens}$$ <em>(Uses only $4.75\%$ of the context window—saving <strong>$93.9\%$ of tokens</strong> for your actual code.)</em></p></article>
+<article class="source-content expanded-guide" id="expanded-guide">
+<h2>More Detail: Instruction Resolution and a Worked API Change</h2>
+<p>The original interactive guide adds two useful details to the source chapter: file names alone do not guarantee that instructions are loaded, and one concrete API change makes the difference between house rules, a skill, and automated checks measurable.</p>
+<div class="cmp-table-wrap" tabindex="0" role="region" aria-label="Instruction layers and responsibility"><table class="cmp-table"><thead><tr><th scope="col">Layer</th><th scope="col">When it applies</th><th scope="col">Best responsibility</th><th scope="col">Important boundary</th></tr></thead><tbody>
+<tr><th scope="row">Host or organization policy</th><td>Across the user's agent environment.</td><td>Permissions, sandbox limits, approved tools and required controls.</td><td>Enforce critical limits outside prompt text; a Markdown rule cannot grant or revoke host permissions.</td></tr>
+<tr><th scope="row">Personal or user guidance</th><td>Across repositories for one user.</td><td>Personal defaults that should not be mistaken for team policy.</td><td>Keep it distinct from the version-controlled project contract.</td></tr>
+<tr><th scope="row">Repository guidance</th><td>At session start or when the host resolves repository instructions.</td><td>Shared commands, architecture boundaries, conventions and safety expectations.</td><td>Keep it short because it may be present for every task.</td></tr>
+<tr><th scope="row">Path-scoped instructions</th><td>When a file matches a configured glob such as <code>applyTo</code>.</td><td>React implementation or test conventions for only the relevant paths.</td><td>Check the actual glob and host support; a filename in the repository is not proof that it was loaded.</td></tr>
+<tr><th scope="row">Custom agent and skill</th><td>A specialist is selected/delegated, or the task matches a skill.</td><td>Specialist role and tool scope; reusable task procedure and verification.</td><td>Activation and tool behavior differ by host. Confirm what the host actually resolved.</td></tr>
+<tr><th scope="row">Current task and tool output</th><td>During the active turn.</td><td>Acceptance criteria, relevant code, and fresh evidence from commands.</td><td>Summarize bulky output without discarding the decisive failure or its context.</td></tr>
+</tbody></table></div>
+<h3>Worked example: add a status filter to <code>GET /orders</code></h3>
+<p>First write down the behavior before editing. With no <code>status</code> parameter, preserve the existing result set and pagination. With a supported status, apply the filter before pagination. With an unsupported value, return the API's standard validation error. This gives the team three observable behaviors instead of the vague instruction “add filtering.”</p>
+<ul><li><strong>Repository rules:</strong> state the package manager, where request validation belongs, where database queries belong, and the affected test command.</li><li><strong>Endpoint skill:</strong> describe how to inspect the route and repository, preserve defaults, validate the query, implement the filter, and cover omitted, supported, invalid, and pagination cases.</li><li><strong>Scoped test guidance:</strong> require existing test patterns and assertions for user-visible API behavior.</li><li><strong>Automated sensors:</strong> run the endpoint tests, type checks, and any boundary rules. A passing test is evidence for its cases, not proof of all behavior.</li></ul>
+<h3>Make skill activation dependable</h3>
+<p>The <code>description</code> is the discovery text available before the skill body is loaded. State both what the skill does and when it applies, using realistic task terms. The original guide gives the field limits as a name of 1–64 lowercase letters, digits, or hyphens that matches the folder name, and a description of 1–1,024 characters. Optional compatibility, license, metadata, and allowed-tool fields should be used only as supported by the target host; host policy remains authoritative.</p>
+<p>Keep this division clear: repository rules establish shared invariants, the skill carries the repeatable recipe, and tests or policy enforce requirements that must block a handoff.</p>
+</article>
+<nav class="topic-pager" aria-label="Previous and next topic"><a href="agent-skills-learning-path.html"><span>Previous</span>Back to the learning path</a><a href="harness-engineering-loops-subagents.html"><span>Next</span>Part 2: Harness Engineering, Loop Engineering &amp; Sub-Agents</a></nav>
+<p><a class="cta ghost" href="agent-skills-learning-path.html">← Return to the four-part learning path</a></p></section>
+</main>
+<footer><p>Agent Skills &amp; Harness Engineering · <a href="agent-skills-learning-path.html">Learning path</a> · <a href="Agent-skill-harness.html">Full interactive guide</a> · <a href="../../index.html">AI Hub</a></p></footer>
+<script>
+const progress = document.getElementById('progressBar');
+const updateProgress = () => { const root = document.documentElement; const distance = root.scrollHeight - root.clientHeight; progress.style.width = (distance > 0 ? root.scrollTop / distance * 100 : 0) + '%'; };
+window.addEventListener('scroll', updateProgress, { passive: true }); window.addEventListener('resize', updateProgress); updateProgress();
+if ('IntersectionObserver' in window) { const observer = new IntersectionObserver(entries => entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('visible'); observer.unobserve(entry.target); } }), { threshold: .08 }); document.querySelectorAll('.fade-in').forEach(element => observer.observe(element)); } else { document.querySelectorAll('.fade-in').forEach(element => element.classList.add('visible')); }
+const steps = [...document.querySelectorAll('.flow-step')]; steps.forEach(step => step.addEventListener('click', () => { steps.forEach(item => item.setAttribute('aria-pressed', String(item === step))); document.querySelector('.flow-status').textContent = 'Selected: ' + step.querySelector('strong').textContent + '. The full explanation remains visible in the card and in the complete guide below.'; }));
+</script>
+
+</body>
+</html>
