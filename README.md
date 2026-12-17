@@ -4,7 +4,7 @@ A unified, two-track learning hub covering **Distributed System Design** and **A
 
 **Companion Interactive Website:** https://mayankramani.github.io/AI
 
-**Agent Skills & Harness Learning Path:** [Open the four-part visual guide](pages/AI/agent-skills-learning-path.html) for the beginner-focused pages, interactive flows, and full source content.
+**Agent Skills & Harness Learning Path:** [Open the four-part visual guide](https://mayankramani.github.io/AI/pages/AI/agent-skills-learning-path.html) for the beginner-focused pages, interactive flows, and full source content.
 
 ## Website styles and validation
 
