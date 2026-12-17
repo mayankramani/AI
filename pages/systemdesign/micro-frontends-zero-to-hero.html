@@ -9,19 +9,15 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23ffffff'/%3E%3Crect x='14' y='16' width='72' height='18' rx='4' fill='%230f172a'/%3E%3Crect x='14' y='42' width='20' height='42' rx='4' fill='%234f46e5'/%3E%3Crect x='40' y='42' width='20' height='42' rx='4' fill='%230d9488'/%3E%3Crect x='66' y='42' width='20' height='42' rx='4' fill='%23f59e0b'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="shared.css">
-<style>
-  .ladder { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; margin: 2rem 0; }
-  .rung { background: var(--bg-card); border: 1px solid var(--border); border-left: 3px solid var(--brand); border-radius: 12px; padding: 1.1rem 1.2rem; box-shadow: var(--shadow-sm); }
-  .rung .lvl { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--brand); font-weight: 600; }
-  .rung h4 { font-size: 1rem; margin: 0.3rem 0; }
-  .rung p { font-size: 0.86rem; color: var(--ink-muted); line-height: 1.5; }
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=Inter:wght@300;400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="../shared.css">
+<link rel="stylesheet" href="micro-frontends-zero-to-hero.page.css">
+<link rel="stylesheet" href="../inline-styles.css">
 </head>
 <body>
 
-<nav>
+<nav aria-label="Main navigation">
   <div class="brand">
     <svg viewBox="0 0 100 100" fill="none" aria-hidden="true">
       <rect x="14" y="16" width="72" height="18" rx="4" fill="#0f172a"/>
@@ -89,7 +85,7 @@
     <h4>Three Architectures · Monolith → Decoupled → Micro-Frontend</h4>
     <svg viewBox="0 0 820 250" role="img" aria-label="Monolith, decoupled frontend and backend, and vertically sliced micro-frontends">
       <rect x="20" y="40" width="230" height="180" rx="12" fill="#fff1f3" stroke="#e11d48"/>
-      <text x="135" y="30" text-anchor="middle" class="svg-text" style="fill:#e11d48">🏛️ Monolith</text>
+      <text x="135" y="30" text-anchor="middle" class="svg-text u-style-bff72e9ddb">🏛️ Monolith</text>
       <rect x="45" y="60" width="180" height="60" rx="8" fill="#e11d48"/>
       <text x="135" y="95" text-anchor="middle" class="svg-text-w">UI + Logic</text>
       <rect x="45" y="135" width="180" height="65" rx="8" fill="#9f1239"/>
@@ -97,26 +93,26 @@
       <text x="135" y="238" text-anchor="middle" class="svg-text-sm">1 repo · 1 deploy · N teams</text>
 
       <rect x="295" y="40" width="230" height="180" rx="12" fill="#eff6ff" stroke="#0284c7"/>
-      <text x="410" y="30" text-anchor="middle" class="svg-text" style="fill:#0284c7">🔀 Decoupled FE / BE</text>
+      <text x="410" y="30" text-anchor="middle" class="svg-text u-style-b4aef04b70">🔀 Decoupled FE / BE</text>
       <rect x="320" y="60" width="180" height="55" rx="8" fill="#0284c7"/>
       <text x="410" y="93" text-anchor="middle" class="svg-text-w">SPA Frontend</text>
       <rect x="320" y="135" width="85" height="65" rx="8" fill="#0369a1"/>
-      <text x="362" y="173" text-anchor="middle" class="svg-text-w" style="font-size:11px">svc A</text>
+      <text x="362" y="173" text-anchor="middle" class="svg-text-w u-style-11a508128d">svc A</text>
       <rect x="415" y="135" width="85" height="65" rx="8" fill="#0369a1"/>
-      <text x="457" y="173" text-anchor="middle" class="svg-text-w" style="font-size:11px">svc B</text>
+      <text x="457" y="173" text-anchor="middle" class="svg-text-w u-style-11a508128d">svc B</text>
       <text x="410" y="238" text-anchor="middle" class="svg-text-sm">backend split · frontend still monolithic</text>
 
       <rect x="570" y="40" width="230" height="180" rx="12" fill="#f0fdf4" stroke="#16a34a"/>
-      <text x="685" y="30" text-anchor="middle" class="svg-text" style="fill:#16a34a">🧩 Micro-Frontends</text>
+      <text x="685" y="30" text-anchor="middle" class="svg-text u-style-acccff3add">🧩 Micro-Frontends</text>
       <rect x="590" y="58" width="60" height="145" rx="8" fill="#4f46e5"/>
-      <text x="620" y="120" text-anchor="middle" class="svg-text-w" style="font-size:11px">Catalog</text>
-      <text x="620" y="140" text-anchor="middle" style="fill:#c7d2fe;font-family:var(--mono);font-size:9px">UI+API</text>
+      <text x="620" y="120" text-anchor="middle" class="svg-text-w u-style-11a508128d">Catalog</text>
+      <text x="620" y="140" text-anchor="middle" class="u-style-b7a08ac643">UI+API</text>
       <rect x="656" y="58" width="60" height="145" rx="8" fill="#0d9488"/>
-      <text x="686" y="120" text-anchor="middle" class="svg-text-w" style="font-size:11px">Cart</text>
-      <text x="686" y="140" text-anchor="middle" style="fill:#99f6e4;font-family:var(--mono);font-size:9px">UI+API</text>
+      <text x="686" y="120" text-anchor="middle" class="svg-text-w u-style-11a508128d">Cart</text>
+      <text x="686" y="140" text-anchor="middle" class="u-style-c4c8dd1eed">UI+API</text>
       <rect x="722" y="58" width="60" height="145" rx="8" fill="#d97706"/>
-      <text x="752" y="120" text-anchor="middle" class="svg-text-w" style="font-size:11px">Profile</text>
-      <text x="752" y="140" text-anchor="middle" style="fill:#fed7aa;font-family:var(--mono);font-size:9px">UI+API</text>
+      <text x="752" y="120" text-anchor="middle" class="svg-text-w u-style-11a508128d">Profile</text>
+      <text x="752" y="140" text-anchor="middle" class="u-style-d2242dd0a4">UI+API</text>
       <text x="685" y="238" text-anchor="middle" class="svg-text-sm">vertical slices · own repo · own deploy</text>
     </svg>
     <div class="scroll-hint">swipe to explore</div>
@@ -127,10 +123,10 @@
     <h4>The Container (App Shell) Stitches Slices Into One UI</h4>
     <svg viewBox="0 0 820 265" role="img" aria-label="App shell renders header, catalog, cart and profile micro-frontends as one page">
       <rect x="40" y="20" width="740" height="215" rx="14" fill="#f8fafc" stroke="#4f46e5" stroke-dasharray="6 5"/>
-      <text x="410" y="44" text-anchor="middle" class="svg-text" style="fill:#4f46e5">📦 Container App / App Shell — layout · routing · auth · design system</text>
+      <text x="410" y="44" text-anchor="middle" class="svg-text u-style-4f5cf3b16b">📦 Container App / App Shell — layout · routing · auth · design system</text>
 
       <rect x="70" y="58" width="680" height="36" rx="8" fill="#0f172a" class="svg-pulse"/>
-      <text x="410" y="81" text-anchor="middle" class="svg-text-w" style="font-size:12px">🔔 Header MFE — Team Platform</text>
+      <text x="410" y="81" text-anchor="middle" class="svg-text-w u-style-6cb285c61d">🔔 Header MFE — Team Platform</text>
 
       <rect x="70" y="110" width="215" height="105" rx="10" fill="#eef2ff" stroke="#4f46e5"/>
       <text x="177" y="150" text-anchor="middle" class="svg-text">🛍️ Catalog MFE</text>
@@ -197,9 +193,9 @@
       <text x="420" y="218" text-anchor="middle" class="svg-text-sm">teams working on the same frontend →</text>
       <text x="26" y="110" text-anchor="middle" class="svg-text-sm" transform="rotate(-90 26 110)">coordination cost →</text>
       <path d="M70 178 C260 174 420 150 560 92 C650 56 710 42 770 36" stroke="#e11d48" stroke-width="2.5" fill="none"/>
-      <text x="700" y="26" text-anchor="middle" class="svg-text-sm" style="fill:#e11d48">🏛️ monolith</text>
+      <text x="700" y="26" text-anchor="middle" class="svg-text-sm u-style-bff72e9ddb">🏛️ monolith</text>
       <path d="M70 118 C160 112 240 112 340 110 C480 108 620 106 770 104" stroke="#16a34a" stroke-width="2.5" fill="none" stroke-dasharray="6 4"/>
-      <text x="700" y="94" text-anchor="middle" class="svg-text-sm" style="fill:#16a34a">🧩 micro-frontends</text>
+      <text x="700" y="94" text-anchor="middle" class="svg-text-sm u-style-acccff3add">🧩 micro-frontends</text>
       <line x1="345" y1="40" x2="345" y2="190" stroke="#94a3b8" stroke-dasharray="4 4"/>
       <text x="345" y="34" text-anchor="middle" class="svg-text-sm">break-even</text>
       <text x="200" y="64" text-anchor="middle" class="svg-text-sm">MFE setup tax dominates ←</text>
@@ -257,22 +253,22 @@
     <svg viewBox="0 0 820 195" role="img" aria-label="Legacy app progressively replaced route by route with micro-frontends">
       <rect x="30" y="50" width="210" height="100" rx="10" fill="#fff1f3" stroke="#e11d48"/>
       <text x="135" y="40" text-anchor="middle" class="svg-text-sm">phase 1</text>
-      <text x="135" y="95" text-anchor="middle" class="svg-text" style="fill:#e11d48">🏛️ Legacy App</text>
+      <text x="135" y="95" text-anchor="middle" class="svg-text u-style-bff72e9ddb">🏛️ Legacy App</text>
       <text x="135" y="118" text-anchor="middle" class="svg-text-sm">100% legacy</text>
 
       <rect x="305" y="50" width="210" height="100" rx="10" fill="#fff7ed" stroke="#d97706"/>
       <text x="410" y="40" text-anchor="middle" class="svg-text-sm">phase 2</text>
       <rect x="320" y="66" width="180" height="42" rx="7" fill="#fde68a"/>
-      <text x="410" y="92" text-anchor="middle" class="svg-text" style="font-size:12px">legacy routes</text>
+      <text x="410" y="92" text-anchor="middle" class="svg-text u-style-6cb285c61d">legacy routes</text>
       <rect x="320" y="114" width="85" height="26" rx="6" fill="#4f46e5"/>
-      <text x="362" y="132" text-anchor="middle" class="svg-text-w" style="font-size:10px">/cart MFE</text>
+      <text x="362" y="132" text-anchor="middle" class="svg-text-w u-style-0d5be05fd9">/cart MFE</text>
       <rect x="415" y="114" width="85" height="26" rx="6" fill="#0d9488"/>
-      <text x="457" y="132" text-anchor="middle" class="svg-text-w" style="font-size:10px">/search MFE</text>
+      <text x="457" y="132" text-anchor="middle" class="svg-text-w u-style-0d5be05fd9">/search MFE</text>
 
       <rect x="580" y="50" width="210" height="100" rx="10" fill="#f0fdf4" stroke="#16a34a"/>
       <text x="685" y="40" text-anchor="middle" class="svg-text-sm">phase 3</text>
       <rect x="595" y="66" width="180" height="26" rx="6" fill="#0f172a"/>
-      <text x="685" y="84" text-anchor="middle" class="svg-text-w" style="font-size:10px">new container shell</text>
+      <text x="685" y="84" text-anchor="middle" class="svg-text-w u-style-0d5be05fd9">new container shell</text>
       <rect x="595" y="100" width="56" height="40" rx="6" fill="#4f46e5"/>
       <rect x="657" y="100" width="56" height="40" rx="6" fill="#0d9488"/>
       <rect x="719" y="100" width="56" height="40" rx="6" fill="#d97706"/>
@@ -341,24 +337,24 @@
     <h4>Where the Seam Closes</h4>
     <svg viewBox="0 0 820 215" role="img" aria-label="Build time composition bundles everything together into one artifact; run time composition loads remotes from their own origins in the browser">
       <rect x="25" y="30" width="370" height="160" rx="12" fill="#eff6ff" stroke="#0284c7"/>
-      <text x="210" y="55" text-anchor="middle" class="svg-text" style="fill:#0284c7">🔨 Build-Time · Nx · Turborepo · npm</text>
-      <rect x="45" y="72" width="70" height="38" rx="6" fill="#bae6fd"/><text x="80" y="96" text-anchor="middle" class="svg-text" style="font-size:10px">mfe A</text>
-      <rect x="45" y="118" width="70" height="38" rx="6" fill="#bae6fd"/><text x="80" y="142" text-anchor="middle" class="svg-text" style="font-size:10px">mfe B</text>
-      <rect x="165" y="90" width="90" height="48" rx="8" fill="#0284c7"/><text x="210" y="119" text-anchor="middle" class="svg-text-w" style="font-size:11px">bundler</text>
-      <rect x="290" y="88" width="85" height="52" rx="8" fill="#0f172a"/><text x="332" y="112" text-anchor="middle" class="svg-text-w" style="font-size:10px">1 artifact</text>
-      <text x="332" y="130" text-anchor="middle" style="fill:#f87171;font-family:var(--mono);font-size:9px">1 deploy</text>
+      <text x="210" y="55" text-anchor="middle" class="svg-text u-style-b4aef04b70">🔨 Build-Time · Nx · Turborepo · npm</text>
+      <rect x="45" y="72" width="70" height="38" rx="6" fill="#bae6fd"/><text x="80" y="96" text-anchor="middle" class="svg-text u-style-0d5be05fd9">mfe A</text>
+      <rect x="45" y="118" width="70" height="38" rx="6" fill="#bae6fd"/><text x="80" y="142" text-anchor="middle" class="svg-text u-style-0d5be05fd9">mfe B</text>
+      <rect x="165" y="90" width="90" height="48" rx="8" fill="#0284c7"/><text x="210" y="119" text-anchor="middle" class="svg-text-w u-style-11a508128d">bundler</text>
+      <rect x="290" y="88" width="85" height="52" rx="8" fill="#0f172a"/><text x="332" y="112" text-anchor="middle" class="svg-text-w u-style-0d5be05fd9">1 artifact</text>
+      <text x="332" y="130" text-anchor="middle" class="u-style-a8eb15a33a">1 deploy</text>
       <path d="M115 91 H165" class="svg-edge"/><path d="M115 137 H165" class="svg-edge"/><path d="M255 114 H290" class="svg-edge"/>
       <text x="210" y="180" text-anchor="middle" class="svg-text-sm">seam closes in CI · versions pinned</text>
 
       <rect x="425" y="30" width="370" height="160" rx="12" fill="#f0fdf4" stroke="#16a34a"/>
-      <text x="610" y="55" text-anchor="middle" class="svg-text" style="fill:#16a34a">🌐 Run-Time · Module Federation · iframes</text>
+      <text x="610" y="55" text-anchor="middle" class="svg-text u-style-acccff3add">🌐 Run-Time · Module Federation · iframes</text>
       <rect x="445" y="88" width="95" height="52" rx="8" fill="#0f172a" class="svg-pulse"/>
-      <text x="492" y="112" text-anchor="middle" class="svg-text-w" style="font-size:11px">browser</text>
-      <text x="492" y="130" text-anchor="middle" style="fill:#34d399;font-family:var(--mono);font-size:9px">shell</text>
+      <text x="492" y="112" text-anchor="middle" class="svg-text-w u-style-11a508128d">browser</text>
+      <text x="492" y="130" text-anchor="middle" class="u-style-699e4becd8">shell</text>
       <rect x="600" y="62" width="180" height="34" rx="7" fill="#dcfce7" stroke="#16a34a"/>
-      <text x="690" y="84" text-anchor="middle" class="svg-text" style="font-size:11px">a.cdn.com/remoteEntry.js</text>
+      <text x="690" y="84" text-anchor="middle" class="svg-text u-style-11a508128d">a.cdn.com/remoteEntry.js</text>
       <rect x="600" y="106" width="180" height="34" rx="7" fill="#dcfce7" stroke="#16a34a"/>
-      <text x="690" y="128" text-anchor="middle" class="svg-text" style="font-size:11px">b.cdn.com/remoteEntry.js</text>
+      <text x="690" y="128" text-anchor="middle" class="svg-text u-style-11a508128d">b.cdn.com/remoteEntry.js</text>
       <path d="M540 105 C570 95 575 85 600 79" class="svg-edge-active"/>
       <path d="M540 122 C570 124 575 124 600 123" class="svg-edge-teal"/>
       <text x="610" y="180" text-anchor="middle" class="svg-text-sm">seam closes in the browser · versions negotiated</text>
@@ -370,22 +366,22 @@
   <div class="diagram-card">
     <h4>The Same Change, Two Timelines</h4>
     <svg viewBox="0 0 820 230" role="img" aria-label="Build time requires rebuilding the shell and a coordinated deploy, run time publishes the remote and the shell picks it up on next load">
-      <text x="30" y="34" class="svg-text" style="fill:#0284c7">🔨 Build-time — Team Checkout fixes a bug</text>
+      <text x="30" y="34" class="svg-text u-style-b4aef04b70">🔨 Build-time — Team Checkout fixes a bug</text>
       <line x1="30" y1="52" x2="790" y2="52" class="svg-edge"/>
       <circle cx="80" cy="52" r="7" fill="#0284c7"/><text x="80" y="80" text-anchor="middle" class="svg-text-sm">commit</text>
       <circle cx="250" cy="52" r="7" fill="#0284c7"/><text x="250" y="80" text-anchor="middle" class="svg-text-sm">bump version</text>
       <circle cx="430" cy="52" r="7" fill="#d97706"/><text x="430" y="80" text-anchor="middle" class="svg-text-sm">shell rebuilds</text>
       <circle cx="620" cy="52" r="7" fill="#e11d48"/><text x="620" y="80" text-anchor="middle" class="svg-text-sm">whole-app deploy</text>
       <circle cx="770" cy="52" r="7" fill="#16a34a"/><text x="770" y="80" text-anchor="middle" class="svg-text-sm">live</text>
-      <text x="430" y="102" text-anchor="middle" class="svg-text-sm" style="fill:#e11d48">✗ every other team ships with you</text>
+      <text x="430" y="102" text-anchor="middle" class="svg-text-sm u-style-bff72e9ddb">✗ every other team ships with you</text>
 
-      <text x="30" y="146" class="svg-text" style="fill:#16a34a">🌐 Run-time — same bug, federated remote</text>
+      <text x="30" y="146" class="svg-text u-style-acccff3add">🌐 Run-time — same bug, federated remote</text>
       <line x1="30" y1="164" x2="790" y2="164" class="svg-edge"/>
       <circle cx="80" cy="164" r="7" fill="#16a34a"/><text x="80" y="192" text-anchor="middle" class="svg-text-sm">commit</text>
       <circle cx="300" cy="164" r="7" fill="#16a34a"/><text x="300" y="192" text-anchor="middle" class="svg-text-sm">publish remoteEntry</text>
       <circle cx="560" cy="164" r="7" fill="#16a34a"/><text x="560" y="192" text-anchor="middle" class="svg-text-sm">shell picks it up</text>
       <circle cx="770" cy="164" r="7" fill="#16a34a"/><text x="770" y="192" text-anchor="middle" class="svg-text-sm">live</text>
-      <text x="420" y="214" text-anchor="middle" class="svg-text-sm" style="fill:#16a34a">✓ nobody else was involved — and nobody else was tested either</text>
+      <text x="420" y="214" text-anchor="middle" class="svg-text-sm u-style-acccff3add">✓ nobody else was involved — and nobody else was tested either</text>
     </svg>
     <div class="scroll-hint">swipe to explore</div>
     <div class="caption">Run-time removes the coordination — and moves integration testing from CI to production. That shift is the real cost.</div>
@@ -416,35 +412,35 @@
     <h4>Decision Flow</h4>
     <svg viewBox="0 0 820 300" role="img" aria-label="Decision tree: independent deploy required, framework mixing, SEO critical, leading to monorepo, module federation, server composition or iframes">
       <rect x="300" y="12" width="220" height="42" rx="10" fill="#0f172a" class="svg-pulse"/>
-      <text x="410" y="38" text-anchor="middle" class="svg-text-w" style="font-size:12px">Start: do slices exist?</text>
+      <text x="410" y="38" text-anchor="middle" class="svg-text-w u-style-6cb285c61d">Start: do slices exist?</text>
 
       <rect x="280" y="78" width="260" height="40" rx="10" fill="#eef2ff" stroke="#4f46e5"/>
-      <text x="410" y="103" text-anchor="middle" class="svg-text" style="font-size:12px">Must teams deploy independently?</text>
+      <text x="410" y="103" text-anchor="middle" class="svg-text u-style-6cb285c61d">Must teams deploy independently?</text>
       <path d="M410 54 V78" class="svg-edge-active"/>
 
       <rect x="35" y="150" width="200" height="40" rx="10" fill="#eff6ff" stroke="#0284c7"/>
-      <text x="135" y="175" text-anchor="middle" class="svg-text" style="font-size:12px">🔨 Build-time</text>
+      <text x="135" y="175" text-anchor="middle" class="svg-text u-style-6cb285c61d">🔨 Build-time</text>
       <path d="M280 98 C200 98 180 120 160 150" class="svg-edge"/>
-      <text x="205" y="128" text-anchor="middle" class="svg-text-sm" style="fill:#0284c7">no</text>
+      <text x="205" y="128" text-anchor="middle" class="svg-text-sm u-style-b4aef04b70">no</text>
 
       <rect x="300" y="150" width="240" height="40" rx="10" fill="#f0fdf4" stroke="#16a34a"/>
-      <text x="420" y="175" text-anchor="middle" class="svg-text" style="font-size:12px">Is SEO / first paint critical?</text>
+      <text x="420" y="175" text-anchor="middle" class="svg-text u-style-6cb285c61d">Is SEO / first paint critical?</text>
       <path d="M470 118 C480 128 485 138 480 150" class="svg-edge-teal"/>
-      <text x="505" y="136" text-anchor="middle" class="svg-text-sm" style="fill:#16a34a">yes</text>
+      <text x="505" y="136" text-anchor="middle" class="svg-text-sm u-style-acccff3add">yes</text>
 
       <rect x="35" y="228" width="200" height="52" rx="10" fill="#e0f2fe"/>
-      <text x="135" y="250" text-anchor="middle" class="svg-text" style="font-size:11px">Monorepo · Nx / Turborepo</text>
+      <text x="135" y="250" text-anchor="middle" class="svg-text u-style-11a508128d">Monorepo · Nx / Turborepo</text>
       <text x="135" y="268" text-anchor="middle" class="svg-text-sm">boundaries without the tax</text>
       <path d="M135 190 V228" class="svg-edge"/>
 
       <rect x="265" y="228" width="200" height="52" rx="10" fill="#fef3c7"/>
-      <text x="365" y="250" text-anchor="middle" class="svg-text" style="font-size:11px">Server composition · SSI</text>
+      <text x="365" y="250" text-anchor="middle" class="svg-text u-style-11a508128d">Server composition · SSI</text>
       <text x="365" y="268" text-anchor="middle" class="svg-text-sm">fragments assembled server-side</text>
       <path d="M380 190 C372 204 368 214 366 228" class="svg-edge-teal"/>
       <text x="345" y="210" text-anchor="middle" class="svg-text-sm">yes</text>
 
       <rect x="495" y="228" width="290" height="52" rx="10" fill="#dcfce7"/>
-      <text x="640" y="250" text-anchor="middle" class="svg-text" style="font-size:11px">Module Federation · single-spa</text>
+      <text x="640" y="250" text-anchor="middle" class="svg-text u-style-11a508128d">Module Federation · single-spa</text>
       <text x="640" y="268" text-anchor="middle" class="svg-text-sm">iframes only if hard isolation / 3rd-party</text>
       <path d="M500 190 C560 202 600 214 630 228" class="svg-edge-active"/>
       <text x="580" y="208" text-anchor="middle" class="svg-text-sm">no</text>
@@ -550,8 +546,8 @@
 
       <rect x="235" y="72" width="170" height="92" rx="12" fill="#0f172a" class="svg-pulse"/>
       <text x="320" y="104" text-anchor="middle" class="svg-text-w">🏠 Host (shell)</text>
-      <text x="320" y="124" text-anchor="middle" style="fill:#34d399;font-family:var(--mono);font-size:10px">remotes: { productApp }</text>
-      <text x="320" y="142" text-anchor="middle" style="fill:#a5b4fc;font-family:var(--mono);font-size:10px">shared: react@singleton</text>
+      <text x="320" y="124" text-anchor="middle" class="u-style-2c317e14ca">remotes: { productApp }</text>
+      <text x="320" y="142" text-anchor="middle" class="u-style-2193ce1e5d">shared: react@singleton</text>
 
       <rect x="480" y="30" width="180" height="58" rx="10" fill="#fff7ed" stroke="#d97706"/>
       <text x="570" y="54" text-anchor="middle" class="svg-text">📜 remoteEntry.js</text>
@@ -562,11 +558,11 @@
       <text x="570" y="154" text-anchor="middle" class="svg-text-sm">chunk fetched on demand</text>
 
       <rect x="480" y="182" width="180" height="42" rx="10" fill="#eff6ff" stroke="#0284c7"/>
-      <text x="570" y="208" text-anchor="middle" class="svg-text" style="font-size:12px">🤝 shared scope negotiated</text>
+      <text x="570" y="208" text-anchor="middle" class="svg-text u-style-6cb285c61d">🤝 shared scope negotiated</text>
 
       <rect x="700" y="72" width="95" height="92" rx="10" fill="#4f46e5"/>
-      <text x="747" y="112" text-anchor="middle" class="svg-text-w" style="font-size:11px">Remote</text>
-      <text x="747" y="132" text-anchor="middle" style="fill:#c7d2fe;font-family:var(--mono);font-size:9px">:3001</text>
+      <text x="747" y="112" text-anchor="middle" class="svg-text-w u-style-11a508128d">Remote</text>
+      <text x="747" y="132" text-anchor="middle" class="u-style-b7a08ac643">:3001</text>
 
       <path d="M165 118 H235" class="svg-edge-active"/><text x="200" y="108" text-anchor="middle" class="svg-text-sm">1 · load</text>
       <path d="M405 100 C440 90 450 70 480 62" class="svg-edge-active"/><text x="440" y="52" text-anchor="middle" class="svg-text-sm">2 · fetch manifest</text>
@@ -656,21 +652,21 @@ const ProductList = lazy(() =&gt; import(<span class="out">'productApp/ProductLi
       <text x="450" y="30" text-anchor="middle" class="svg-text-sm">origin</text>
       <text x="680" y="30" text-anchor="middle" class="svg-text-sm">runtime</text>
 
-      <rect x="25" y="45" width="125" height="42" rx="8" fill="#eef2ff" stroke="#4f46e5"/><text x="88" y="71" text-anchor="middle" class="svg-text" style="font-size:11px">catalog-mfe</text>
-      <rect x="25" y="103" width="125" height="42" rx="8" fill="#f0fdfa" stroke="#0d9488"/><text x="88" y="129" text-anchor="middle" class="svg-text" style="font-size:11px">checkout-mfe</text>
-      <rect x="25" y="161" width="125" height="42" rx="8" fill="#fff7ed" stroke="#d97706"/><text x="88" y="187" text-anchor="middle" class="svg-text" style="font-size:11px">profile-mfe</text>
+      <rect x="25" y="45" width="125" height="42" rx="8" fill="#eef2ff" stroke="#4f46e5"/><text x="88" y="71" text-anchor="middle" class="svg-text u-style-11a508128d">catalog-mfe</text>
+      <rect x="25" y="103" width="125" height="42" rx="8" fill="#f0fdfa" stroke="#0d9488"/><text x="88" y="129" text-anchor="middle" class="svg-text u-style-11a508128d">checkout-mfe</text>
+      <rect x="25" y="161" width="125" height="42" rx="8" fill="#fff7ed" stroke="#d97706"/><text x="88" y="187" text-anchor="middle" class="svg-text u-style-11a508128d">profile-mfe</text>
 
-      <rect x="200" y="45" width="130" height="42" rx="8" fill="#0f172a"/><text x="265" y="71" text-anchor="middle" class="svg-text-w" style="font-size:10px">build·test·scan</text>
-      <rect x="200" y="103" width="130" height="42" rx="8" fill="#0f172a"/><text x="265" y="129" text-anchor="middle" class="svg-text-w" style="font-size:10px">build·test·scan</text>
-      <rect x="200" y="161" width="130" height="42" rx="8" fill="#0f172a"/><text x="265" y="187" text-anchor="middle" class="svg-text-w" style="font-size:10px">build·test·scan</text>
+      <rect x="200" y="45" width="130" height="42" rx="8" fill="#0f172a"/><text x="265" y="71" text-anchor="middle" class="svg-text-w u-style-0d5be05fd9">build·test·scan</text>
+      <rect x="200" y="103" width="130" height="42" rx="8" fill="#0f172a"/><text x="265" y="129" text-anchor="middle" class="svg-text-w u-style-0d5be05fd9">build·test·scan</text>
+      <rect x="200" y="161" width="130" height="42" rx="8" fill="#0f172a"/><text x="265" y="187" text-anchor="middle" class="svg-text-w u-style-0d5be05fd9">build·test·scan</text>
 
-      <rect x="380" y="45" width="140" height="42" rx="8" fill="#e0e7ff"/><text x="450" y="71" text-anchor="middle" class="svg-text" style="font-size:10px">catalog.cdn.com</text>
-      <rect x="380" y="103" width="140" height="42" rx="8" fill="#ccfbf1"/><text x="450" y="129" text-anchor="middle" class="svg-text" style="font-size:10px">checkout.cdn.com</text>
-      <rect x="380" y="161" width="140" height="42" rx="8" fill="#fed7aa"/><text x="450" y="187" text-anchor="middle" class="svg-text" style="font-size:10px">profile.cdn.com</text>
+      <rect x="380" y="45" width="140" height="42" rx="8" fill="#e0e7ff"/><text x="450" y="71" text-anchor="middle" class="svg-text u-style-0d5be05fd9">catalog.cdn.com</text>
+      <rect x="380" y="103" width="140" height="42" rx="8" fill="#ccfbf1"/><text x="450" y="129" text-anchor="middle" class="svg-text u-style-0d5be05fd9">checkout.cdn.com</text>
+      <rect x="380" y="161" width="140" height="42" rx="8" fill="#fed7aa"/><text x="450" y="187" text-anchor="middle" class="svg-text u-style-0d5be05fd9">profile.cdn.com</text>
 
       <rect x="600" y="85" width="170" height="80" rx="12" fill="#4f46e5" class="svg-pulse"/>
       <text x="685" y="118" text-anchor="middle" class="svg-text-w">📦 Container Shell</text>
-      <text x="685" y="140" text-anchor="middle" style="fill:#c7d2fe;font-family:var(--mono);font-size:10px">composes at run time</text>
+      <text x="685" y="140" text-anchor="middle" class="u-style-f8cd35ad42">composes at run time</text>
 
       <path d="M150 66 H200" class="svg-edge"/><path d="M150 124 H200" class="svg-edge"/><path d="M150 182 H200" class="svg-edge"/>
       <path d="M330 66 H380" class="svg-edge-active"/><path d="M330 124 H380" class="svg-edge-active"/><path d="M330 182 H380" class="svg-edge-active"/>
@@ -726,32 +722,32 @@ const ProductList = lazy(() =&gt; import(<span class="out">'productApp/ProductLi
     <h4>Where the Costs Land</h4>
     <svg viewBox="0 0 820 205" role="img" aria-label="Five cost centres of micro-frontends: performance, dependencies, UI consistency, operations, and organisation">
       <rect x="20" y="40" width="148" height="120" rx="12" fill="#fff1f3" stroke="#e11d48"/>
-      <text x="94" y="70" text-anchor="middle" style="font-size:22px">🐢</text>
-      <text x="94" y="98" text-anchor="middle" class="svg-text" style="font-size:12px">Performance</text>
+      <text x="94" y="70" text-anchor="middle" class="u-style-881f70f973">🐢</text>
+      <text x="94" y="98" text-anchor="middle" class="svg-text u-style-6cb285c61d">Performance</text>
       <text x="94" y="120" text-anchor="middle" class="svg-text-sm">N bundles</text>
       <text x="94" y="138" text-anchor="middle" class="svg-text-sm">slower first paint</text>
 
       <rect x="180" y="40" width="148" height="120" rx="12" fill="#fff7ed" stroke="#d97706"/>
-      <text x="254" y="70" text-anchor="middle" style="font-size:22px">📦</text>
-      <text x="254" y="98" text-anchor="middle" class="svg-text" style="font-size:12px">Dependencies</text>
+      <text x="254" y="70" text-anchor="middle" class="u-style-881f70f973">📦</text>
+      <text x="254" y="98" text-anchor="middle" class="svg-text u-style-6cb285c61d">Dependencies</text>
       <text x="254" y="120" text-anchor="middle" class="svg-text-sm">version drift</text>
       <text x="254" y="138" text-anchor="middle" class="svg-text-sm">duplicate runtimes</text>
 
       <rect x="340" y="40" width="148" height="120" rx="12" fill="#eff6ff" stroke="#0284c7"/>
-      <text x="414" y="70" text-anchor="middle" style="font-size:22px">🎨</text>
-      <text x="414" y="98" text-anchor="middle" class="svg-text" style="font-size:12px">UX Consistency</text>
+      <text x="414" y="70" text-anchor="middle" class="u-style-881f70f973">🎨</text>
+      <text x="414" y="98" text-anchor="middle" class="svg-text u-style-6cb285c61d">UX Consistency</text>
       <text x="414" y="120" text-anchor="middle" class="svg-text-sm">5 shades of blue</text>
       <text x="414" y="138" text-anchor="middle" class="svg-text-sm">needs design system</text>
 
       <rect x="500" y="40" width="148" height="120" rx="12" fill="#f5f3ff" stroke="#7c3aed"/>
-      <text x="574" y="70" text-anchor="middle" style="font-size:22px">🛠️</text>
-      <text x="574" y="98" text-anchor="middle" class="svg-text" style="font-size:12px">Operations</text>
+      <text x="574" y="70" text-anchor="middle" class="u-style-881f70f973">🛠️</text>
+      <text x="574" y="98" text-anchor="middle" class="svg-text u-style-6cb285c61d">Operations</text>
       <text x="574" y="120" text-anchor="middle" class="svg-text-sm">distributed debugging</text>
       <text x="574" y="138" text-anchor="middle" class="svg-text-sm">E2E across origins</text>
 
       <rect x="660" y="40" width="148" height="120" rx="12" fill="#f0fdf4" stroke="#16a34a"/>
-      <text x="734" y="70" text-anchor="middle" style="font-size:22px">🏢</text>
-      <text x="734" y="98" text-anchor="middle" class="svg-text" style="font-size:12px">Organisation</text>
+      <text x="734" y="70" text-anchor="middle" class="u-style-881f70f973">🏢</text>
+      <text x="734" y="98" text-anchor="middle" class="svg-text u-style-6cb285c61d">Organisation</text>
       <text x="734" y="120" text-anchor="middle" class="svg-text-sm">governance needed</text>
       <text x="734" y="138" text-anchor="middle" class="svg-text-sm">CI/CD maturity</text>
 
@@ -853,5 +849,6 @@ window.addEventListener('scroll', () => {
   navLinks.forEach((a, i) => a.classList.toggle('active', i === idx));
 });
 </script>
+<script src="../navigation.js" defer></script>
 </body>
 </html>

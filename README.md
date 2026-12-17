@@ -6,6 +6,14 @@ A unified, two-track learning hub covering **Distributed System Design** and **A
 
 **Agent Skills & Harness Learning Path:** [Open the four-part visual guide](pages/AI/agent-skills-learning-path.html) for the beginner-focused pages, interactive flows, and full source content.
 
+## Website styles and validation
+
+The HTML guides share `pages/shared.css` and `pages/navigation.js`. Page-only styles live in adjacent `*.page.css` files; extracted one-off presentation rules are centralized in `pages/inline-styles.css`. The older top-level AI guide URLs remain available and redirect to their maintained versions under `pages/AI/`.
+
+Run `python3 scripts/validate_site.py` before publishing. It checks local links and assets, fragment targets, duplicate IDs and attributes, and basic accessible names for headings, images, links, buttons, and navigation landmarks. The same check runs in GitHub Actions for pushes and pull requests.
+
+For AI-assisted repository work, see [`AGENTS.md`](AGENTS.md) and the reusable [learning-site-maintenance Agent Skill](.github/skills/learning-site-maintenance/SKILL.md).
+
 ## Hub Tracks at a Glance
 
 | Track | Guides | Core Domains | Start Here |

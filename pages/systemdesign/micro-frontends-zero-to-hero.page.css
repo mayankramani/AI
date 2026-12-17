@@ -1,0 +1,5 @@
+.ladder { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; margin: 2rem 0; }
+  .rung { background: var(--bg-card); border: 1px solid var(--border); border-left: 3px solid var(--brand); border-radius: 12px; padding: 1.1rem 1.2rem; box-shadow: var(--shadow-sm); }
+  .rung .lvl { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--brand); font-weight: 600; }
+  .rung h4 { font-size: 1rem; margin: 0.3rem 0; }
+  .rung p { font-size: 0.86rem; color: var(--ink-muted); line-height: 1.5; }

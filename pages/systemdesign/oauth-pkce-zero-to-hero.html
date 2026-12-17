@@ -9,26 +9,15 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23ffffff'/%3E%3Crect x='28' y='44' width='44' height='38' rx='6' fill='%234f46e5'/%3E%3Cpath d='M36 44V32a14 14 0 0 1 28 0v12' stroke='%230d9488' stroke-width='8' fill='none'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="shared.css">
-<style>
-  .ladder { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; margin: 2rem 0; }
-  .rung { background: var(--bg-card); border: 1px solid var(--border); border-left: 3px solid var(--brand); border-radius: 12px; padding: 1.1rem 1.2rem; box-shadow: var(--shadow-sm); }
-  .rung .lvl { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--brand); font-weight: 600; }
-  .rung h4 { font-size: 1rem; margin: 0.3rem 0; }
-  .rung p { font-size: 0.86rem; color: var(--ink-muted); line-height: 1.5; }
-  .demo { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 1.4rem; box-shadow: var(--shadow-sm); margin: 2rem 0; }
-  .demo .row { display: flex; gap: .6rem; flex-wrap: wrap; margin: .8rem 0; align-items: center; }
-  .demo button.cta { border: 0; cursor: pointer; font: inherit; font-size: .9rem; padding: .6rem 1.1rem; }
-  .demo input { flex: 1; min-width: 240px; font-family: var(--mono); font-size: .82rem; padding: .6rem .8rem; border: 1px solid var(--border-strong); border-radius: 8px; }
-  .demo .out { font-family: var(--mono); font-size: .8rem; word-break: break-all; background: #0f172a; color: #4ade80; border-radius: 8px; padding: .7rem .9rem; margin-top: .4rem; min-height: 2.4rem; }
-  .demo .lbl { font-family: var(--mono); font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-dim); margin-top: .8rem; }
-  .demo .verdict { font-weight: 700; margin-top: .6rem; font-family: var(--display); }
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=Inter:wght@300;400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="../shared.css">
+<link rel="stylesheet" href="oauth-pkce-zero-to-hero.page.css">
+<link rel="stylesheet" href="../inline-styles.css">
 </head>
 <body>
 
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<svg width="0" height="0" class="u-style-bb6a43fd28" aria-hidden="true"><defs>
   <marker id="m-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4f46e5"/></marker>
   <marker id="m-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0d9488"/></marker>
   <marker id="m-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d97706"/></marker>
@@ -36,7 +25,7 @@
   <marker id="m-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#16a34a"/></marker>
 </defs></svg>
 
-<nav>
+<nav aria-label="Main navigation">
   <div class="brand">
     <svg viewBox="0 0 100 100" fill="none" aria-hidden="true"><rect x="28" y="44" width="44" height="38" rx="6" fill="#4f46e5"/><path d="M36 44V32a14 14 0 0 1 28 0v12" stroke="#0d9488" stroke-width="8"/></svg>
     <span>OAuth + PKCE</span>
@@ -92,7 +81,7 @@
     <h4>Example · "Ghibli-style" photo app reading your Google Photos</h4>
     <svg viewBox="0 0 820 190" role="img" aria-label="User asks the Ghibli app, which sends the user to Google Auth, receives a token and calls Google Photos">
       <rect x="20" y="60" width="135" height="64" rx="12" fill="#eef2ff" stroke="#4f46e5"/><text x="87" y="88" text-anchor="middle" class="svg-text">🙂 User</text><text x="87" y="108" text-anchor="middle" class="svg-text-sm">resource owner</text>
-      <rect x="235" y="60" width="135" height="64" rx="12" fill="#0f172a" class="svg-pulse"/><text x="302" y="88" text-anchor="middle" class="svg-text-w">🎨 Ghibli App</text><text x="302" y="108" text-anchor="middle" class="svg-text-sm" style="fill:#94a3b8">client</text>
+      <rect x="235" y="60" width="135" height="64" rx="12" fill="#0f172a" class="svg-pulse"/><text x="302" y="88" text-anchor="middle" class="svg-text-w">🎨 Ghibli App</text><text x="302" y="108" text-anchor="middle" class="svg-text-sm u-style-5b51f5d706">client</text>
       <rect x="450" y="60" width="135" height="64" rx="12" fill="#fff7ed" stroke="#d97706"/><text x="517" y="88" text-anchor="middle" class="svg-text">🔐 Google Auth</text><text x="517" y="108" text-anchor="middle" class="svg-text-sm">authorization server</text>
       <rect x="665" y="60" width="135" height="64" rx="12" fill="#f0fdfa" stroke="#0d9488"/><text x="732" y="88" text-anchor="middle" class="svg-text">🖼️ Google Photos</text><text x="732" y="108" text-anchor="middle" class="svg-text-sm">resource server</text>
       <path d="M155 82 H233" stroke="#4f46e5" stroke-width="2" marker-end="url(#m-b)"/><text x="195" y="74" text-anchor="middle" class="svg-text-sm">①</text>
@@ -170,13 +159,13 @@
   <div class="diagram-card">
     <h4>Same stolen code · without PKCE vs with PKCE</h4>
     <svg viewBox="0 0 820 270" role="img" aria-label="Without PKCE the attacker exchanges the stolen code for tokens; with PKCE the exchange fails">
-      <rect x="20" y="20" width="380" height="235" rx="14" fill="#fff1f3" stroke="#e11d48"/><text x="210" y="46" text-anchor="middle" class="svg-text" style="fill:#e11d48">❌ Without PKCE</text>
+      <rect x="20" y="20" width="380" height="235" rx="14" fill="#fff1f3" stroke="#e11d48"/><text x="210" y="46" text-anchor="middle" class="svg-text u-style-bff72e9ddb">❌ Without PKCE</text>
       <rect x="60" y="60" width="300" height="38" rx="8" fill="#0f172a"/><text x="210" y="84" text-anchor="middle" class="svg-text-w">😈 Malware copies ?code=AUTH_CODE</text>
       <path d="M210 98 V132" stroke="#e11d48" stroke-width="2" marker-end="url(#m-r)"/><text x="222" y="120" class="svg-text-sm">POST /token  code</text>
       <rect x="60" y="134" width="300" height="38" rx="8" fill="#fff" stroke="#94a3b8"/><text x="210" y="158" text-anchor="middle" class="svg-text">🔐 Code valid · nothing else to check</text>
       <path d="M210 172 V204" stroke="#e11d48" stroke-width="2" marker-end="url(#m-r)"/>
       <rect x="60" y="206" width="300" height="38" rx="8" fill="#e11d48"/><text x="210" y="230" text-anchor="middle" class="svg-text-w">💥 Attacker receives access token</text>
-      <rect x="420" y="20" width="380" height="235" rx="14" fill="#f0fdf4" stroke="#16a34a"/><text x="610" y="46" text-anchor="middle" class="svg-text" style="fill:#16a34a">✅ With PKCE</text>
+      <rect x="420" y="20" width="380" height="235" rx="14" fill="#f0fdf4" stroke="#16a34a"/><text x="610" y="46" text-anchor="middle" class="svg-text u-style-acccff3add">✅ With PKCE</text>
       <rect x="460" y="60" width="300" height="38" rx="8" fill="#0f172a"/><text x="610" y="84" text-anchor="middle" class="svg-text-w">😈 Malware copies ?code=AUTH_CODE</text>
       <path d="M610 98 V132" stroke="#16a34a" stroke-width="2" marker-end="url(#m-g)"/><text x="622" y="120" class="svg-text-sm">POST /token  code + ❓ verifier</text>
       <rect x="460" y="134" width="300" height="38" rx="8" fill="#fff" stroke="#94a3b8"/><text x="610" y="158" text-anchor="middle" class="svg-text">🔐 SHA256(verifier) ≠ stored challenge</text>
@@ -207,29 +196,29 @@
       <path d="M130 46V430M410 46V430M690 46V430" class="svg-edge" stroke-dasharray="3 5"/>
 
       <rect x="20" y="62" width="250" height="48" rx="8" fill="#eef2ff" stroke="#4f46e5"/>
-      <text x="145" y="82" text-anchor="middle" class="svg-text" style="font-size:12px">① verifier = random(43–128 chars)</text>
+      <text x="145" y="82" text-anchor="middle" class="svg-text u-style-6cb285c61d">① verifier = random(43–128 chars)</text>
       <text x="145" y="99" text-anchor="middle" class="svg-text-sm">challenge = BASE64URL(SHA256(verifier))</text>
 
       <path d="M130 150 H688" stroke="#4f46e5" stroke-width="2" marker-end="url(#m-b)"/>
-      <text x="410" y="142" text-anchor="middle" class="svg-text" style="font-size:12px">② GET /authorize  + code_challenge + method=S256</text>
+      <text x="410" y="142" text-anchor="middle" class="svg-text u-style-6cb285c61d">② GET /authorize  + code_challenge + method=S256</text>
       <path d="M690 196 H412" stroke="#d97706" stroke-width="2" marker-end="url(#m-a)"/>
-      <text x="550" y="188" text-anchor="middle" class="svg-text" style="font-size:12px">③ login + consent</text>
+      <text x="550" y="188" text-anchor="middle" class="svg-text u-style-6cb285c61d">③ login + consent</text>
       <text x="550" y="212" text-anchor="middle" class="svg-text-sm">IdP stores challenge + method with the code</text>
       <path d="M690 252 H132" stroke="#d97706" stroke-width="2" marker-end="url(#m-a)"/>
-      <text x="410" y="244" text-anchor="middle" class="svg-text" style="font-size:12px">④ 302 redirect_uri?code=AUTH_CODE&amp;state=…</text>
+      <text x="410" y="244" text-anchor="middle" class="svg-text u-style-6cb285c61d">④ 302 redirect_uri?code=AUTH_CODE&amp;state=…</text>
       <path d="M130 304 H688" stroke="#4f46e5" stroke-width="2" marker-end="url(#m-b)"/>
-      <text x="410" y="296" text-anchor="middle" class="svg-text" style="font-size:12px">⑤ POST /token  code + code_verifier  (no secret)</text>
+      <text x="410" y="296" text-anchor="middle" class="svg-text u-style-6cb285c61d">⑤ POST /token  code + code_verifier  (no secret)</text>
 
       <rect x="540" y="322" width="270" height="44" rx="8" fill="#f0fdf4" stroke="#16a34a" class="svg-pulse"/>
-      <text x="675" y="342" text-anchor="middle" class="svg-text" style="font-size:12px;fill:#16a34a">⑥ SHA256(verifier) == challenge ?</text>
+      <text x="675" y="342" text-anchor="middle" class="svg-text u-style-f2c9eb96a6">⑥ SHA256(verifier) == challenge ?</text>
       <text x="675" y="358" text-anchor="middle" class="svg-text-sm">same requester → issue tokens</text>
       <path d="M690 400 H132" stroke="#0d9488" stroke-width="2" marker-end="url(#m-t)"/>
-      <text x="410" y="392" text-anchor="middle" class="svg-text" style="font-size:12px">⑦ access_token (+ id_token / refresh_token)</text>
+      <text x="410" y="392" text-anchor="middle" class="svg-text u-style-6cb285c61d">⑦ access_token (+ id_token / refresh_token)</text>
     </svg>
   </div>
 
   <h3>The three requests, in code</h3>
-  <div class="code-block"><div class="ctitle"><span class="dot" style="background:#f87171"></span><span class="dot" style="background:#fbbf24"></span><span class="dot" style="background:#4ade80"></span>PKCE requests (Microsoft identity platform shown)</div>
+  <div class="code-block"><div class="ctitle"><span class="dot u-style-af782cb1c3"></span><span class="dot u-style-b1858abd49"></span><span class="dot u-style-5d58c6e32e"></span>PKCE requests (Microsoft identity platform shown)</div>
 <pre><span class="cm">// ① generate on the fly — keep verifier in memory / sessionStorage for this login only</span>
 <span class="kw">const</span> verifier  = base64url(crypto.getRandomValues(<span class="kw">new</span> <span class="cls">Uint8Array</span>(<span class="num">32</span>)));
 <span class="kw">const</span> challenge = base64url(<span class="kw">await</span> crypto.subtle.digest(<span class="str">'SHA-256'</span>, <span class="kw">new</span> <span class="cls">TextEncoder</span>().encode(verifier)));
@@ -364,5 +353,6 @@ $('chk').onclick = async () => {
   r.textContent = ok ? '✅ SHA256(verifier) matches the stored challenge → tokens issued.' : '❌ 400 invalid_grant — verifier does not match. Stolen code is useless.';
 };
 </script>
+<script src="../navigation.js" defer></script>
 </body>
 </html>

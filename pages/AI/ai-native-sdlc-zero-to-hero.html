@@ -7,99 +7,16 @@
 <meta name="description" content="The AI-native (agentic) SDLC explained interactively. Why code is no longer the bottleneck, the committed-artifact chain, the six stages, the governance ladder of CLAUDE.md, skills and hooks, adoption order and metrics.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="shared.css">
-<style>
-/* CALLOUT */
-.callout{background:linear-gradient(135deg,var(--brand-soft),var(--teal-soft));border:1px solid rgba(79,70,229,0.2);border-radius:12px;padding:1.2rem 1.4rem;margin:2rem 0}
-.callout .cl-label{font-family:var(--mono);font-size:0.7rem;color:var(--brand);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.4rem}
-.callout .cl-title{font-family:var(--display);font-weight:700;color:var(--ink);font-size:1.1rem;margin-bottom:0.5rem}
-.callout p{font-size:0.9rem;color:var(--text-muted);line-height:1.6;margin-bottom:0}
-.callout strong{color:var(--ink)}
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=Inter:wght@300;400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
 
-/* 6-COLUMN TABSTRIP */
-.tabstrip.c6{grid-template-columns:repeat(6,1fr)}
-@media(max-width:900px){.tabstrip.c6{grid-template-columns:repeat(3,1fr)}}
-@media(max-width:600px){.tabstrip.c6{grid-template-columns:repeat(2,1fr)}}
-.tab-btn .tb-stage{font-family:var(--mono);font-size:0.64rem;letter-spacing:0.1em;opacity:0.7}
-
-/* ARTIFACT CHAIN (clickable) */
-.chain{display:flex;align-items:stretch;gap:0.4rem;flex-wrap:wrap;margin:1.5rem 0}
-.chain-node{flex:1 1 150px;background:var(--bg-card);border:1px solid var(--border);border-top:3px solid var(--border-strong);border-radius:12px;padding:0.95rem 0.9rem;cursor:pointer;transition:var(--transition);text-align:left;font-family:var(--font)}
-.chain-node:hover{transform:translateY(-3px);box-shadow:var(--shadow-lift)}
-.chain-node.active{border-top-color:var(--brand);background:var(--brand-soft);box-shadow:var(--shadow-lift)}
-.chain-node .cn-stage{font-family:var(--mono);font-size:0.65rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--ink-dim)}
-.chain-node .cn-file{font-family:var(--mono);font-size:0.86rem;font-weight:600;color:var(--brand);margin-top:0.25rem;word-break:break-word}
-.chain-node .cn-who{font-size:0.74rem;color:var(--text-muted);margin-top:0.35rem}
-.chain-arrow{display:flex;align-items:center;color:var(--brand);font-weight:700;font-size:1.1rem}
-@media(max-width:768px){.chain-arrow{display:none}}
-.chain-detail{background:var(--bg-card);border:1px solid var(--border);border-left:4px solid var(--brand);border-radius:12px;padding:1.3rem 1.5rem;box-shadow:var(--shadow-card);min-height:170px}
-.chain-detail h4{color:var(--brand);font-size:1.1rem;margin-bottom:0.5rem}
-.chain-detail p{font-size:0.9rem;color:var(--text-muted);line-height:1.6}
-.chain-detail .cd-meta{display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.9rem}
-.chain-detail .cd-pill{font-family:var(--mono);font-size:0.72rem;padding:3px 10px;border-radius:999px;background:var(--teal-soft);color:var(--teal);border:1px solid rgba(13,148,136,0.25)}
-.chain-detail .cd-pill.trig{background:var(--amber-soft);color:var(--amber);border-color:rgba(217,119,6,0.3)}
-.chain-detail .cd-pill.human{background:var(--rose-soft);color:var(--rose);border-color:rgba(225,29,72,0.25)}
-
-/* GOVERNANCE LADDER */
-.ladder{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem;margin:2rem 0}
-@media(max-width:900px){.ladder{grid-template-columns:1fr}}
-.rung{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:1.4rem 1.4rem;box-shadow:var(--shadow-sm);transition:var(--transition);position:relative}
-.rung:hover{transform:translateY(-4px);box-shadow:var(--shadow-lift)}
-.rung .r-strength{position:absolute;top:1rem;right:1.2rem;font-family:var(--mono);font-size:0.68rem;text-transform:uppercase;letter-spacing:0.08em}
-.rung.advisory{border-top:3px solid var(--sky)}
-.rung.advisory .r-strength{color:var(--sky)}
-.rung.consistent{border-top:3px solid var(--amber)}
-.rung.consistent .r-strength{color:var(--amber)}
-.rung.hard{border-top:3px solid var(--green)}
-.rung.hard .r-strength{color:var(--green)}
-.rung .r-icon{font-size:1.9rem;margin-bottom:0.4rem}
-.rung h4{font-size:1.1rem;margin-bottom:0.3rem}
-.rung .r-sub{font-family:var(--mono);font-size:0.72rem;color:var(--ink-dim);margin-bottom:0.7rem}
-.rung p{font-size:0.88rem;color:var(--text-muted);line-height:1.55}
-.rung ul{list-style:none;margin-top:0.7rem}
-.rung li{font-size:0.83rem;color:var(--text-muted);padding:0.25rem 0 0.25rem 1.2rem;position:relative}
-.rung li::before{content:'▸';position:absolute;left:0;color:var(--brand)}
-
-/* ACCORDION (adoption order) */
-.acc{border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--bg-card);box-shadow:var(--shadow-sm);margin:1rem 0}
-.acc-head{width:100%;display:flex;align-items:center;gap:0.9rem;padding:1rem 1.2rem;background:transparent;border:0;cursor:pointer;text-align:left;font-family:var(--display);font-weight:600;color:var(--ink);font-size:1rem;transition:background 0.2s}
-.acc-head:hover{background:var(--bg-tint)}
-.acc-head .acc-wave{font-family:var(--mono);font-size:0.68rem;padding:3px 9px;border-radius:999px;background:var(--brand-soft);color:var(--brand);letter-spacing:0.06em;flex-shrink:0}
-.acc-head .acc-chev{margin-left:auto;color:var(--brand);transition:transform 0.25s}
-.acc.open .acc-chev{transform:rotate(90deg)}
-.acc-body{display:none;padding:0 1.2rem 1.2rem 1.2rem;border-top:1px solid var(--border)}
-.acc.open .acc-body{display:block;animation:fadeInUp 0.35s ease}
-.acc-body p{font-size:0.89rem;color:var(--text-muted);line-height:1.6;margin-top:0.9rem}
-.acc-body .prereq{font-family:var(--mono);font-size:0.76rem;color:var(--amber);margin-top:0.7rem;display:block}
-
-/* SELF-ASSESSMENT */
-.quiz{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:1.6rem 1.7rem;box-shadow:var(--shadow-card);margin:2rem 0}
-.quiz h4{color:var(--brand);margin-bottom:0.3rem}
-.quiz .q-hint{font-size:0.85rem;color:var(--text-muted);margin-bottom:1.1rem}
-.q-item{display:flex;align-items:flex-start;gap:0.75rem;padding:0.6rem 0;border-bottom:1px dashed var(--border)}
-.q-item:last-of-type{border-bottom:0}
-.q-item input{margin-top:5px;width:17px;height:17px;accent-color:var(--brand);cursor:pointer;flex-shrink:0}
-.q-item label{font-size:0.9rem;color:var(--text-muted);cursor:pointer;line-height:1.5}
-.q-item label b{color:var(--ink)}
-.q-result{margin-top:1.2rem;padding:1rem 1.2rem;border-radius:10px;background:var(--bg-tint);border:1px solid var(--border)}
-.q-meter{height:10px;border-radius:999px;background:var(--border);overflow:hidden;margin-bottom:0.8rem}
-.q-meter span{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--rose),var(--amber),var(--green));transition:width 0.45s ease}
-.q-result .q-level{font-family:var(--display);font-weight:700;font-size:1.05rem;color:var(--ink)}
-.q-result .q-next{font-size:0.86rem;color:var(--text-muted);margin-top:0.35rem}
-
-/* FOOTER LINKS */
-.next-links{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-top:1.5rem}
-.next-link{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:1rem 1.5rem;text-decoration:none;color:var(--text);transition:var(--transition)}
-.next-link:hover{border-color:var(--brand);transform:translateY(-2px)}
-.next-link .nl-label{font-size:0.7rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.08em}
-.next-link .nl-title{color:var(--brand);font-family:var(--display);font-weight:700;font-size:1rem;margin-top:0.2rem}
-</style>
+<link rel="stylesheet" href="../shared.css">
+<link rel="stylesheet" href="ai-native-sdlc-zero-to-hero.page.css">
+<link rel="stylesheet" href="../inline-styles.css">
 </head>
 <body>
 
 <!-- NAV -->
-<nav>
+<nav aria-label="Main navigation">
   <div class="brand">
     <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L1 9l4 1.5V18l7 4 7-4v-7.5L23 9 12 2zm0 2.3L19.5 9 12 12.7 4.5 9 12 4.3z"/></svg>
     <span>AI-Native SDLC</span>
@@ -303,7 +220,7 @@
 
   <div class="chain-detail" id="chainDetail"></div>
 
-  <div class="pipeline-wrap" style="margin-top:2rem">
+  <div class="pipeline-wrap u-style-0e83ee9432">
     <h4>The loop closes — Maintain writes the next intent.md</h4>
     <svg viewBox="0 0 860 260" xmlns="http://www.w3.org/2000/svg">
       <defs>
@@ -436,8 +353,8 @@
         </ul>
       </div>
       <div class="panel-visual">
-        <div class="code-block" style="margin:0;width:100%">
-          <div class="ctitle"><span class="dot" style="background:#0d9488"></span>intent.md</div>
+        <div class="code-block u-style-08479fe8b6">
+          <div class="ctitle"><span class="dot u-style-53a36c5d90"></span>intent.md</div>
 <pre><span class="cm"># Intent: claims status self-service</span>
 <span class="lbl">Author:</span> J. Ortiz (claims operations)
 <span class="lbl">Status:</span> draft
@@ -498,8 +415,8 @@ Do third-party loss adjusters need access?</pre>
         </ul>
       </div>
       <div class="panel-visual">
-        <div class="code-block" style="margin:0;width:100%">
-          <div class="ctitle"><span class="dot" style="background:#4f46e5"></span>the prompt</div>
+        <div class="code-block u-style-08479fe8b6">
+          <div class="ctitle"><span class="dot u-style-49678a83b7"></span>the prompt</div>
 <pre>Read the attached <span class="str">intent.md</span> and produce
 a requirements and design spec for
 integrating it into our existing codebase.
@@ -553,8 +470,8 @@ especially where you cannot satisfy
         </ul>
       </div>
       <div class="panel-visual">
-        <div class="code-block" style="margin:0;width:100%">
-          <div class="ctitle"><span class="dot" style="background:#d97706"></span>plan.md</div>
+        <div class="code-block u-style-08479fe8b6">
+          <div class="ctitle"><span class="dot u-style-a68719e645"></span>plan.md</div>
 <pre><span class="cm"># Plan: claims status self-service</span>
 
 <span class="kw">## Files that change</span>
@@ -625,8 +542,8 @@ states; screenshot matches the mock.</pre>
         </ul>
       </div>
       <div class="panel-visual">
-        <div class="code-block" style="margin:0;width:100%">
-          <div class="ctitle"><span class="dot" style="background:#16a34a"></span>CLAUDE.md — verification block</div>
+        <div class="code-block u-style-08479fe8b6">
+          <div class="ctitle"><span class="dot u-style-78bf160094"></span>CLAUDE.md — verification block</div>
 <pre><span class="kw">## Verifying your work</span>
 
 - Build: <span class="fn">make build</span>
@@ -679,8 +596,8 @@ not the test.</span></pre>
         </ul>
       </div>
       <div class="panel-visual">
-        <div class="code-block" style="margin:0;width:100%">
-          <div class="ctitle"><span class="dot" style="background:#e11d48"></span>REVIEW.md</div>
+        <div class="code-block u-style-08479fe8b6">
+          <div class="ctitle"><span class="dot u-style-3ae7ed6ca6"></span>REVIEW.md</div>
 <pre><span class="kw"># Review instructions</span>
 
 <span class="kw">## Passes</span>
@@ -710,7 +627,7 @@ anything CI already enforces.</pre>
     <h3>Hooks as approval gates</h3>
     <p>At Build, a hook <em>allows or blocks</em> with no human involved. At Deploy, a hook can also <strong>ask</strong> — pausing the action until a named person approves. That is exactly what release gating needs.</p>
     <div class="code-block">
-      <div class="ctitle"><span class="dot" style="background:#4f46e5"></span>.claude/hooks/production-gate.sh</div>
+      <div class="ctitle"><span class="dot u-style-49678a83b7"></span>.claude/hooks/production-gate.sh</div>
 <pre><span class="cm">#!/bin/bash</span>
 <span class="cm"># Production deploys require a named release authorization</span>
 cmd=$(jq -r <span class="str">'.tool_input.command'</span> &lt; /dev/stdin)
@@ -754,8 +671,8 @@ cmd=$(jq -r <span class="str">'.tool_input.command'</span> &lt; /dev/stdin)
         </ul>
       </div>
       <div class="panel-visual">
-        <div class="code-block" style="margin:0;width:100%">
-          <div class="ctitle"><span class="dot" style="background:#d97706"></span>bands.yaml</div>
+        <div class="code-block u-style-08479fe8b6">
+          <div class="ctitle"><span class="dot u-style-a68719e645"></span>bands.yaml</div>
 <pre><span class="kw">metric</span>: ci_test_failure_rate
 <span class="kw">baseline</span>: rolling_30d
 <span class="kw">rules</span>: western_electric
@@ -1191,7 +1108,7 @@ cmd=$(jq -r <span class="str">'.tool_input.command'</span> &lt; /dev/stdin)
     </div>
   </div>
 
-  <div class="big-quote" style="margin-top:2.5rem">
+  <div class="big-quote u-style-aeb32f6a31">
     The loop keeps running. <span>Human judgement stays above it.</span>
   </div>
 </section>
@@ -1217,7 +1134,7 @@ cmd=$(jq -r <span class="str">'.tool_input.command'</span> &lt; /dev/stdin)
       <div class="nl-title">→ Learning Hub</div>
     </a>
   </div>
-  <p style="margin-top:1.5rem">Based on Anthropic's <em>AI-native SDLC playbook</em> from the Applied AI team.</p>
+  <p class="u-style-fc511f0ce0">Based on Anthropic's <em>AI-native SDLC playbook</em> from the Applied AI team.</p>
 </footer>
 
 <script>
@@ -1367,5 +1284,6 @@ const updateInternalNav = () => {
 window.addEventListener('scroll', updateInternalNav, { passive: true });
 updateInternalNav();
 </script>
+<script src="../navigation.js" defer></script>
 </body>
 </html>

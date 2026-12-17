@@ -17,13 +17,15 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="shared.css">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=Inter:wght@300;400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="../shared.css">
+<link rel="stylesheet" href="../inline-styles.css">
 </head>
 <body>
 
 <!-- ===== NAV ===== -->
-<nav>
+<nav aria-label="Main navigation">
   <div class="brand">
     <svg viewBox="0 0 100 100" fill="none" aria-hidden="true">
       <circle cx="50" cy="26" r="10" fill="#4f46e5"/>
@@ -369,7 +371,7 @@
         <path class="svg-edge" marker-end="url(#ca)" d="M150 185 L298 252" stroke="#16a34a"/>
         <!-- breaker symbol on D line -->
         <circle cx="230" cy="180" r="12" fill="#fff" stroke="#e11d48" stroke-width="2"/>
-        <text x="230" y="184" text-anchor="middle" style="font-size:12px" fill="#e11d48">⚡</text>
+        <text x="230" y="184" text-anchor="middle" class="u-style-6cb285c61d" fill="#e11d48">⚡</text>
         <text x="230" y="210" text-anchor="middle" class="svg-text-sm" fill="#e11d48">OPEN → fail fast</text>
 
         <!-- state machine -->
@@ -469,13 +471,13 @@
         <line x1="40" y1="120" x2="720" y2="120" stroke="#cbd5e1" stroke-width="2"/>
         <!-- attempts -->
         <g>
-          <circle cx="110" cy="120" r="16" fill="#fff1f3" stroke="#e11d48" stroke-width="2"/><text x="110" y="125" text-anchor="middle" style="font-size:13px" fill="#e11d48">✕</text>
+          <circle cx="110" cy="120" r="16" fill="#fff1f3" stroke="#e11d48" stroke-width="2"/><text x="110" y="125" text-anchor="middle" class="u-style-5e0faad207" fill="#e11d48">✕</text>
           <text x="110" y="160" text-anchor="middle" class="svg-text-sm">try 1</text>
-          <circle cx="240" cy="120" r="16" fill="#fff1f3" stroke="#e11d48" stroke-width="2"/><text x="240" y="125" text-anchor="middle" style="font-size:13px" fill="#e11d48">✕</text>
+          <circle cx="240" cy="120" r="16" fill="#fff1f3" stroke="#e11d48" stroke-width="2"/><text x="240" y="125" text-anchor="middle" class="u-style-5e0faad207" fill="#e11d48">✕</text>
           <text x="240" y="160" text-anchor="middle" class="svg-text-sm">try 2 · +200ms</text>
-          <circle cx="430" cy="120" r="16" fill="#fff1f3" stroke="#e11d48" stroke-width="2"/><text x="430" y="125" text-anchor="middle" style="font-size:13px" fill="#e11d48">✕</text>
+          <circle cx="430" cy="120" r="16" fill="#fff1f3" stroke="#e11d48" stroke-width="2"/><text x="430" y="125" text-anchor="middle" class="u-style-5e0faad207" fill="#e11d48">✕</text>
           <text x="430" y="160" text-anchor="middle" class="svg-text-sm">try 3 · +400ms</text>
-          <circle cx="660" cy="120" r="18" fill="#f0fdf4" stroke="#16a34a" stroke-width="2.4"/><text x="660" y="126" text-anchor="middle" style="font-size:14px" fill="#16a34a">✓</text>
+          <circle cx="660" cy="120" r="18" fill="#f0fdf4" stroke="#16a34a" stroke-width="2.4"/><text x="660" y="126" text-anchor="middle" class="u-style-433de30b36" fill="#16a34a">✓</text>
           <text x="660" y="162" text-anchor="middle" class="svg-text-sm" fill="#16a34a">try 4 · +800ms</text>
         </g>
         <path class="svg-edge" marker-end="url(#ra)" d="M126 108 C 160 70, 205 70, 236 105"/>
@@ -910,7 +912,7 @@
     <p>Uber's dispatch emits events other services consume for fares and ETAs; LinkedIn propagates activity via
     Kafka. After a purchase, async events trigger warehouse packing, email confirmation, and loyalty updates —
     while the user's request returns instantly. See the companion
-    <a href="kafka-zero-to-hero.html" style="color:var(--teal);font-weight:600;">Kafka guide</a>.</p>
+    <a href="kafka-zero-to-hero.html" class="u-style-20f1ec3e60">Kafka guide</a>.</p>
   </div>
 
   <h3><span class="pat-num">16</span>Consumer-Driven Contracts (CDC)</h3>
@@ -1144,7 +1146,7 @@
     </div>
   </div>
 
-  <div class="cta-row" style="display:flex;gap:1rem;flex-wrap:wrap;margin-top:2rem;">
+  <div class="cta-row u-style-f0c47c7f7f">
     <a class="cta primary" href="kafka-zero-to-hero.html">🪵 Deep dive: Kafka — Zero to Hero</a>
     <a class="cta ghost" href="kafka-vs-rabbitmq-vs-sqs.html">⚖ Kafka vs RabbitMQ vs SQS</a>
     <a class="cta ghost" href="#what">↑ Back to top</a>
@@ -1186,5 +1188,6 @@ window.addEventListener('scroll', () => {
   navLinks.forEach((a, i) => a.classList.toggle('active', i === activeIdx));
 });
 </script>
+<script src="../navigation.js" defer></script>
 </body>
 </html>

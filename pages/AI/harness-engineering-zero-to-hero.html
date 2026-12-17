@@ -12,12 +12,14 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23ffffff'/%3E%3Ccircle cx='50' cy='50' r='16' fill='%234f46e5'/%3E%3Ccircle cx='50' cy='50' r='30' fill='none' stroke='%230d9488' stroke-width='6' stroke-dasharray='30 12'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="shared.css">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=Inter:wght@300;400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="../shared.css">
+<link rel="stylesheet" href="../inline-styles.css">
 </head>
 <body>
 
-<nav>
+<nav aria-label="Main navigation">
   <div class="brand">
     <svg viewBox="0 0 100 100" fill="none" aria-hidden="true"><circle cx="50" cy="50" r="16" fill="#4f46e5"/><circle cx="50" cy="50" r="32" fill="none" stroke="#0d9488" stroke-width="7" stroke-dasharray="30 12"/></svg>
     <span>Harness &amp; Loop Engineering</span>
@@ -66,18 +68,18 @@
       <svg viewBox="0 0 820 250" role="img" aria-label="Agent equals model plus harness, with harness components listed">
         <rect x="20" y="85" width="130" height="80" rx="14" fill="#0f172a" class="svg-pulse"/>
         <text x="85" y="118" text-anchor="middle" class="svg-text-w">🧠 Model</text>
-        <text x="85" y="140" text-anchor="middle" style="fill:#34d399;font-family:var(--mono);font-size:10px">tokens in → out</text>
-        <text x="175" y="133" text-anchor="middle" class="svg-text" style="font-size:24px;fill:#475569">+</text>
+        <text x="85" y="140" text-anchor="middle" class="u-style-2c317e14ca">tokens in → out</text>
+        <text x="175" y="133" text-anchor="middle" class="svg-text u-style-13860b2f2b">+</text>
         <rect x="200" y="30" width="420" height="190" rx="16" fill="#f8fafc" stroke="#4f46e5" stroke-dasharray="6 4" stroke-width="2"/>
-        <text x="410" y="54" text-anchor="middle" class="svg-text" style="fill:#4f46e5">⚙️ HARNESS</text>
+        <text x="410" y="54" text-anchor="middle" class="svg-text u-style-4f5cf3b16b">⚙️ HARNESS</text>
         <rect x="216" y="66" width="188" height="34" rx="7" fill="#eef2ff" stroke="#4f46e5"/><text x="310" y="88" text-anchor="middle" class="svg-text-sm">System prompts · Agentfiles</text>
         <rect x="416" y="66" width="188" height="34" rx="7" fill="#f0fdfa" stroke="#0d9488"/><text x="510" y="88" text-anchor="middle" class="svg-text-sm">Tools · Skills · MCP</text>
         <rect x="216" y="108" width="188" height="34" rx="7" fill="#fff7ed" stroke="#d97706"/><text x="310" y="130" text-anchor="middle" class="svg-text-sm">Filesystem · Sandbox · Browser</text>
         <rect x="416" y="108" width="188" height="34" rx="7" fill="#ede9fe" stroke="#7c3aed"/><text x="510" y="130" text-anchor="middle" class="svg-text-sm">Orchestration · Sub-agents</text>
         <rect x="216" y="150" width="388" height="34" rx="7" fill="#dcfce7" stroke="#16a34a"/><text x="410" y="172" text-anchor="middle" class="svg-text-sm">Hooks · Middleware · Compaction · Recovery paths</text>
-        <text x="645" y="133" text-anchor="middle" class="svg-text" style="font-size:24px;fill:#475569">=</text>
+        <text x="645" y="133" text-anchor="middle" class="svg-text u-style-13860b2f2b">=</text>
         <rect x="670" y="85" width="130" height="80" rx="14" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
-        <text x="735" y="118" text-anchor="middle" class="svg-text" style="fill:#15803d">🤖 Agent</text>
+        <text x="735" y="118" text-anchor="middle" class="svg-text u-style-1ee505bf59">🤖 Agent</text>
         <text x="735" y="140" text-anchor="middle" class="svg-text-sm">does real work</text>
         <path d="M150 125 H200" class="svg-edge-active"/><path d="M620 125 H670" class="svg-edge-teal"/>
       </svg>
@@ -132,24 +134,24 @@
       <svg viewBox="0 0 820 320" role="img" aria-label="Agent loop of reason, act, observe with hooks providing back-pressure">
         <rect x="20" y="120" width="120" height="70" rx="12" fill="#eef2ff" stroke="#4f46e5"/><text x="80" y="150" text-anchor="middle" class="svg-text">🎯 Goal</text><text x="80" y="170" text-anchor="middle" class="svg-text-sm">+ agentfile</text>
         <circle cx="330" cy="155" r="92" fill="none" stroke="#cbd5e1" stroke-dasharray="5 5"/>
-        <rect x="262" y="34" width="136" height="40" rx="9" fill="#ede9fe" stroke="#7c3aed"/><text x="330" y="59" text-anchor="middle" class="svg-text-sm" style="fill:#6d28d9">① Reason / Plan</text>
-        <rect x="392" y="135" width="120" height="40" rx="9" fill="#fff7ed" stroke="#d97706"/><text x="452" y="160" text-anchor="middle" class="svg-text-sm" style="fill:#b45309">② Act (tool)</text>
-        <rect x="262" y="236" width="136" height="40" rx="9" fill="#f0fdfa" stroke="#0d9488"/><text x="330" y="261" text-anchor="middle" class="svg-text-sm" style="fill:#0f766e">③ Observe</text>
-        <rect x="148" y="135" width="120" height="40" rx="9" fill="#dcfce7" stroke="#16a34a"/><text x="208" y="160" text-anchor="middle" class="svg-text-sm" style="fill:#15803d">④ Verify</text>
+        <rect x="262" y="34" width="136" height="40" rx="9" fill="#ede9fe" stroke="#7c3aed"/><text x="330" y="59" text-anchor="middle" class="svg-text-sm u-style-0b188e3498">① Reason / Plan</text>
+        <rect x="392" y="135" width="120" height="40" rx="9" fill="#fff7ed" stroke="#d97706"/><text x="452" y="160" text-anchor="middle" class="svg-text-sm u-style-3e119f88a2">② Act (tool)</text>
+        <rect x="262" y="236" width="136" height="40" rx="9" fill="#f0fdfa" stroke="#0d9488"/><text x="330" y="261" text-anchor="middle" class="svg-text-sm u-style-578835ada8">③ Observe</text>
+        <rect x="148" y="135" width="120" height="40" rx="9" fill="#dcfce7" stroke="#16a34a"/><text x="208" y="160" text-anchor="middle" class="svg-text-sm u-style-1ee505bf59">④ Verify</text>
         <path d="M398 62 C430 78 448 108 452 135" class="svg-edge-active"/>
         <path d="M440 175 C420 214 390 238 398 250" class="svg-edge-active"/>
         <path d="M262 258 C226 246 210 210 208 175" class="svg-edge-teal"/>
         <path d="M212 135 C220 100 238 70 262 58" class="svg-edge-teal"/>
         <path d="M140 155 H148" class="svg-edge-active"/>
         <rect x="560" y="40" width="240" height="90" rx="12" fill="#f8fafc" stroke="#16a34a" stroke-width="2"/>
-        <text x="680" y="66" text-anchor="middle" class="svg-text" style="fill:#15803d">🪝 Hook: agent tries to stop</text>
+        <text x="680" y="66" text-anchor="middle" class="svg-text u-style-1ee505bf59">🪝 Hook: agent tries to stop</text>
         <text x="680" y="88" text-anchor="middle" class="svg-text-sm">tests / typecheck / lint run</text>
         <text x="680" y="108" text-anchor="middle" class="svg-text-sm">pass → silent · fail → inject errors</text>
         <rect x="560" y="160" width="240" height="60" rx="12" fill="#fff1f3" stroke="#e11d48"/>
-        <text x="680" y="185" text-anchor="middle" class="svg-text-sm" style="fill:#e11d48">❌ blocked from finishing</text>
+        <text x="680" y="185" text-anchor="middle" class="svg-text-sm u-style-bff72e9ddb">❌ blocked from finishing</text>
         <text x="680" y="205" text-anchor="middle" class="svg-text-sm">errors re-enter the loop</text>
         <rect x="560" y="250" width="240" height="50" rx="12" fill="#dcfce7" stroke="#16a34a"/>
-        <text x="680" y="280" text-anchor="middle" class="svg-text-sm" style="fill:#15803d">✅ verified done → exit</text>
+        <text x="680" y="280" text-anchor="middle" class="svg-text-sm u-style-1ee505bf59">✅ verified done → exit</text>
         <path d="M268 155 C400 120 470 90 560 85" class="svg-edge"/>
         <path d="M680 130 V160" class="svg-edge-active"/>
         <path d="M560 190 C480 200 400 190 398 262" class="svg-edge-active"/>
@@ -195,14 +197,14 @@
       </div>
       <div class="panel-visual">
         <svg viewBox="0 0 300 200" width="100%" role="img" aria-label="Concise agentfile beats bloated agentfile">
-          <rect x="14" y="20" width="120" height="160" rx="9" fill="#fff1f3" stroke="#e11d48"/><text x="74" y="42" text-anchor="middle" class="svg-text-sm" style="fill:#e11d48">400 lines 🐘</text>
+          <rect x="14" y="20" width="120" height="160" rx="9" fill="#fff1f3" stroke="#e11d48"/><text x="74" y="42" text-anchor="middle" class="svg-text-sm u-style-bff72e9ddb">400 lines 🐘</text>
           <g stroke="#fecdd3" stroke-width="5">
             <path d="M28 60 H120"/><path d="M28 74 H120"/><path d="M28 88 H120"/><path d="M28 102 H120"/><path d="M28 116 H120"/><path d="M28 130 H120"/><path d="M28 144 H120"/><path d="M28 158 H120"/>
           </g>
-          <text x="74" y="196" text-anchor="middle" class="svg-text-sm" style="fill:#e11d48">attention diluted</text>
-          <rect x="166" y="20" width="120" height="160" rx="9" fill="#f0fdf4" stroke="#16a34a"/><text x="226" y="42" text-anchor="middle" class="svg-text-sm" style="fill:#16a34a">40 lines ✓</text>
+          <text x="74" y="196" text-anchor="middle" class="svg-text-sm u-style-bff72e9ddb">attention diluted</text>
+          <rect x="166" y="20" width="120" height="160" rx="9" fill="#f0fdf4" stroke="#16a34a"/><text x="226" y="42" text-anchor="middle" class="svg-text-sm u-style-acccff3add">40 lines ✓</text>
           <g stroke="#bbf7d0" stroke-width="5"><path d="M180 60 H272"/><path d="M180 78 H272"/><path d="M180 96 H250"/></g>
-          <text x="226" y="196" text-anchor="middle" class="svg-text-sm" style="fill:#16a34a">every rule earned</text>
+          <text x="226" y="196" text-anchor="middle" class="svg-text-sm u-style-acccff3add">every rule earned</text>
         </svg>
       </div>
     </div>
@@ -225,8 +227,8 @@
           <rect x="20" y="24" width="260" height="34" rx="7" fill="#eef2ff" stroke="#4f46e5"/><text x="150" y="46" text-anchor="middle" class="svg-text-sm">context on start: 3 one-line skill names</text>
           <rect x="20" y="78" width="260" height="30" rx="7" fill="#f8fafc" stroke="#cbd5e1"/><text x="150" y="98" text-anchor="middle" class="svg-text-sm">🔒 deploy-runbook · 🔒 db-migrate · 🔒 pdf-parse</text>
           <path d="M150 108 V132" class="svg-edge-active"/>
-          <text x="150" y="126" text-anchor="middle" class="svg-text-sm" style="fill:#4f46e5">task needs db-migrate</text>
-          <rect x="60" y="140" width="180" height="46" rx="8" fill="#f0fdfa" stroke="#0d9488"/><text x="150" y="162" text-anchor="middle" class="svg-text-sm" style="fill:#0f766e">🔓 db-migrate loaded</text><text x="150" y="178" text-anchor="middle" class="svg-text-sm">full steps + tools, just-in-time</text>
+          <text x="150" y="126" text-anchor="middle" class="svg-text-sm u-style-4f5cf3b16b">task needs db-migrate</text>
+          <rect x="60" y="140" width="180" height="46" rx="8" fill="#f0fdfa" stroke="#0d9488"/><text x="150" y="162" text-anchor="middle" class="svg-text-sm u-style-578835ada8">🔓 db-migrate loaded</text><text x="150" y="178" text-anchor="middle" class="svg-text-sm">full steps + tools, just-in-time</text>
         </svg>
       </div>
     </div>
@@ -246,12 +248,12 @@
       </div>
       <div class="panel-visual">
         <svg viewBox="0 0 300 200" width="100%" role="img" aria-label="Stop hook gates completion on passing checks">
-          <rect x="80" y="16" width="140" height="34" rx="8" fill="#ede9fe" stroke="#7c3aed"/><text x="150" y="38" text-anchor="middle" class="svg-text-sm" style="fill:#6d28d9">agent: "I'm done"</text>
+          <rect x="80" y="16" width="140" height="34" rx="8" fill="#ede9fe" stroke="#7c3aed"/><text x="150" y="38" text-anchor="middle" class="svg-text-sm u-style-0b188e3498">agent: "I'm done"</text>
           <path d="M150 50 V70" class="svg-edge-active"/>
-          <rect x="70" y="70" width="160" height="38" rx="8" fill="#fff7ed" stroke="#d97706" stroke-width="2"/><text x="150" y="94" text-anchor="middle" class="svg-text-sm" style="fill:#b45309">🪝 stop hook: tsc + tests</text>
+          <rect x="70" y="70" width="160" height="38" rx="8" fill="#fff7ed" stroke="#d97706" stroke-width="2"/><text x="150" y="94" text-anchor="middle" class="svg-text-sm u-style-3e119f88a2">🪝 stop hook: tsc + tests</text>
           <path d="M110 108 L60 140" class="svg-edge"/><path d="M190 108 L240 140" class="svg-edge"/>
-          <rect x="6" y="140" width="112" height="48" rx="8" fill="#fff1f3" stroke="#e11d48"/><text x="62" y="160" text-anchor="middle" class="svg-text-sm" style="fill:#e11d48">FAIL → verbose</text><text x="62" y="178" text-anchor="middle" class="svg-text-sm">errors → loop again</text>
-          <rect x="184" y="140" width="112" height="48" rx="8" fill="#f0fdf4" stroke="#16a34a"/><text x="240" y="160" text-anchor="middle" class="svg-text-sm" style="fill:#16a34a">PASS → silent</text><text x="240" y="178" text-anchor="middle" class="svg-text-sm">exit allowed</text>
+          <rect x="6" y="140" width="112" height="48" rx="8" fill="#fff1f3" stroke="#e11d48"/><text x="62" y="160" text-anchor="middle" class="svg-text-sm u-style-bff72e9ddb">FAIL → verbose</text><text x="62" y="178" text-anchor="middle" class="svg-text-sm">errors → loop again</text>
+          <rect x="184" y="140" width="112" height="48" rx="8" fill="#f0fdf4" stroke="#16a34a"/><text x="240" y="160" text-anchor="middle" class="svg-text-sm u-style-acccff3add">PASS → silent</text><text x="240" y="178" text-anchor="middle" class="svg-text-sm">exit allowed</text>
         </svg>
       </div>
     </div>
@@ -272,21 +274,21 @@
       </div>
       <div class="panel-visual">
         <svg viewBox="0 0 300 210" width="100%" role="img" aria-label="Sub-agent isolates noisy tool calls from the parent context">
-          <rect x="70" y="14" width="160" height="40" rx="9" fill="#0f172a"/><text x="150" y="32" text-anchor="middle" class="svg-text-w" style="font-size:11px">Parent agent</text><text x="150" y="47" text-anchor="middle" style="fill:#34d399;font-family:var(--mono);font-size:9px">clean context</text>
+          <rect x="70" y="14" width="160" height="40" rx="9" fill="#0f172a"/><text x="150" y="32" text-anchor="middle" class="svg-text-w u-style-11a508128d">Parent agent</text><text x="150" y="47" text-anchor="middle" class="u-style-699e4becd8">clean context</text>
           <path d="M150 54 V78" class="svg-edge-active"/>
           <rect x="24" y="78" width="252" height="86" rx="10" fill="#f8fafc" stroke="#e11d48" stroke-dasharray="5 4"/>
-          <text x="150" y="97" text-anchor="middle" class="svg-text-sm" style="fill:#e11d48">🔥 sub-agent · isolated window</text>
+          <text x="150" y="97" text-anchor="middle" class="svg-text-sm u-style-bff72e9ddb">🔥 sub-agent · isolated window</text>
           <g stroke="#fca5a5" stroke-width="3"><path d="M40 110 H260"/><path d="M40 122 H260"/><path d="M40 134 H230"/><path d="M40 146 H260"/></g>
           <text x="150" y="182" text-anchor="middle" class="svg-text-sm">↑ 40 noisy grep/bash calls trapped here</text>
           <path d="M150 164 V196" class="svg-edge-teal"/>
-          <rect x="84" y="192" width="132" height="14" rx="7" fill="#dcfce7" stroke="#16a34a"/><text x="150" y="203" text-anchor="middle" class="svg-text-sm" style="fill:#15803d">one condensed answer</text>
+          <rect x="84" y="192" width="132" height="14" rx="7" fill="#dcfce7" stroke="#16a34a"/><text x="150" y="203" text-anchor="middle" class="svg-text-sm u-style-1ee505bf59">one condensed answer</text>
         </svg>
       </div>
     </div>
   </div>
 
   <div class="code-block">
-    <div class="ctitle"><span class="dot" style="background:#f472b6"></span><span class="dot" style="background:#fbbf24"></span><span class="dot" style="background:#34d399"></span>&nbsp;&nbsp;stop_hook.sh — silent on success, loud on failure</div>
+    <div class="ctitle"><span class="dot u-style-9af0f165cd"></span><span class="dot u-style-b1858abd49"></span><span class="dot u-style-b4767ff323"></span>&nbsp;&nbsp;stop_hook.sh — silent on success, loud on failure</div>
 <pre><span class="cm">#!/usr/bin/env bash</span>
 <span class="cm"># Fires when the agent tries to finish. Exit 0 = allowed to stop.</span>
 <span class="cm"># Exit 2 = blocked; stderr is injected back into the agent's context.</span>
@@ -349,14 +351,14 @@ out=$(npx tsc --noEmit <span class="num">2</span>&gt;&amp;<span class="num">1</s
     <div class="diagram-scroll">
       <svg viewBox="0 0 820 260" role="img" aria-label="Ralph loop reinjects the prompt into a fresh context window while state lives on the filesystem">
         <rect x="30" y="40" width="170" height="70" rx="12" fill="#eef2ff" stroke="#4f46e5"/><text x="115" y="70" text-anchor="middle" class="svg-text-sm">iteration N</text><text x="115" y="90" text-anchor="middle" class="svg-text-sm">context filling… 85%</text>
-        <rect x="240" y="40" width="150" height="70" rx="12" fill="#ede9fe" stroke="#7c3aed"/><text x="315" y="70" text-anchor="middle" class="svg-text-sm" style="fill:#6d28d9">agent tries to exit</text><text x="315" y="90" text-anchor="middle" class="svg-text-sm">"good enough?"</text>
-        <rect x="430" y="30" width="160" height="90" rx="12" fill="#fff7ed" stroke="#d97706" stroke-width="2" class="svg-pulse"/><text x="510" y="58" text-anchor="middle" class="svg-text" style="fill:#b45309">🪝 intercept</text><text x="510" y="80" text-anchor="middle" class="svg-text-sm">goal met?</text><text x="510" y="100" text-anchor="middle" class="svg-text-sm">no → reinject prompt</text>
-        <rect x="630" y="40" width="160" height="70" rx="12" fill="#f0fdfa" stroke="#0d9488"/><text x="710" y="70" text-anchor="middle" class="svg-text-sm" style="fill:#0f766e">iteration N+1</text><text x="710" y="90" text-anchor="middle" class="svg-text-sm">clean context · 0%</text>
-        <rect x="200" y="175" width="420" height="60" rx="12" fill="#0f172a"/><text x="410" y="200" text-anchor="middle" class="svg-text-w">🗂️ Filesystem + git — the durable memory</text><text x="410" y="222" text-anchor="middle" style="fill:#34d399;font-family:var(--mono);font-size:10px">plan.md · progress notes · code · test results</text>
+        <rect x="240" y="40" width="150" height="70" rx="12" fill="#ede9fe" stroke="#7c3aed"/><text x="315" y="70" text-anchor="middle" class="svg-text-sm u-style-0b188e3498">agent tries to exit</text><text x="315" y="90" text-anchor="middle" class="svg-text-sm">"good enough?"</text>
+        <rect x="430" y="30" width="160" height="90" rx="12" fill="#fff7ed" stroke="#d97706" stroke-width="2" class="svg-pulse"/><text x="510" y="58" text-anchor="middle" class="svg-text u-style-3e119f88a2">🪝 intercept</text><text x="510" y="80" text-anchor="middle" class="svg-text-sm">goal met?</text><text x="510" y="100" text-anchor="middle" class="svg-text-sm">no → reinject prompt</text>
+        <rect x="630" y="40" width="160" height="70" rx="12" fill="#f0fdfa" stroke="#0d9488"/><text x="710" y="70" text-anchor="middle" class="svg-text-sm u-style-578835ada8">iteration N+1</text><text x="710" y="90" text-anchor="middle" class="svg-text-sm">clean context · 0%</text>
+        <rect x="200" y="175" width="420" height="60" rx="12" fill="#0f172a"/><text x="410" y="200" text-anchor="middle" class="svg-text-w">🗂️ Filesystem + git — the durable memory</text><text x="410" y="222" text-anchor="middle" class="u-style-2c317e14ca">plan.md · progress notes · code · test results</text>
         <path d="M200 75 H240" class="svg-edge-active"/><path d="M390 75 H430" class="svg-edge-active"/><path d="M590 75 H630" class="svg-edge-teal"/>
         <path d="M115 110 C130 150 170 175 200 190" class="svg-edge"/>
         <path d="M620 195 C680 180 700 140 710 110" class="svg-edge-teal"/>
-        <text x="410" y="252" text-anchor="middle" class="svg-text-sm" style="fill:#475569">each iteration starts blank but reads everything the last one learned</text>
+        <text x="410" y="252" text-anchor="middle" class="svg-text-sm u-style-a7e0e05f51">each iteration starts blank but reads everything the last one learned</text>
       </svg>
     </div>
     <div class="scroll-hint">swipe to explore</div>
@@ -388,9 +390,9 @@ out=$(npx tsc --noEmit <span class="num">2</span>&gt;&amp;<span class="num">1</s
         <text x="420" y="212" text-anchor="middle" class="svg-text-sm">context used →</text>
         <text x="30" y="105" text-anchor="middle" class="svg-text-sm" transform="rotate(-90 30 105)">quality</text>
         <rect x="60" y="30" width="300" height="150" fill="#f0fdf4"/><rect x="360" y="30" width="180" height="150" fill="#fffbeb"/><rect x="540" y="30" width="240" height="150" fill="#fff1f3"/>
-        <text x="210" y="52" text-anchor="middle" class="svg-text-sm" style="fill:#16a34a">SMART ZONE</text>
-        <text x="450" y="52" text-anchor="middle" class="svg-text-sm" style="fill:#b45309">DRIFT</text>
-        <text x="660" y="52" text-anchor="middle" class="svg-text-sm" style="fill:#e11d48">DUMB ZONE</text>
+        <text x="210" y="52" text-anchor="middle" class="svg-text-sm u-style-acccff3add">SMART ZONE</text>
+        <text x="450" y="52" text-anchor="middle" class="svg-text-sm u-style-3e119f88a2">DRIFT</text>
+        <text x="660" y="52" text-anchor="middle" class="svg-text-sm u-style-bff72e9ddb">DUMB ZONE</text>
         <path d="M60 62 C240 66 330 80 420 108 C520 140 640 166 780 174" stroke="#4f46e5" stroke-width="3" fill="none"/>
         <circle cx="200" cy="68" r="5" fill="#16a34a"/><text x="200" y="92" text-anchor="middle" class="svg-text-sm">lean prompt + skills</text>
         <circle cx="450" cy="120" r="5" fill="#d97706"/><text x="450" y="144" text-anchor="middle" class="svg-text-sm">raw tool dumps</text>
@@ -455,7 +457,7 @@ out=$(npx tsc --noEmit <span class="num">2</span>&gt;&amp;<span class="num">1</s
     <div class="uc-card"><div class="uc-icon">🏛️</div><h4>It's a transferable asset</h4><p>A mature harness encodes your team's standards, failure history, and domain constraints in executable form — onboarding every new member, human or AI, instantly.</p><div class="tags"><span class="tag">institutional knowledge</span></div></div>
   </div>
 
-  <div class="big-quote" style="border-left-color:var(--teal)"><span>The feedback flywheel:</span> capture successes and failures from agent sessions, fold them back into the harness, and every future session starts more predictable than the last.</div>
+  <div class="big-quote u-style-79ea63e9a8"><span>The feedback flywheel:</span> capture successes and failures from agent sessions, fold them back into the harness, and every future session starts more predictable than the last.</div>
 
   <div class="prim-grid">
     <div class="prim-card c-indigo"><div class="prim-icon">🐝</div><h4>Orchestrating at scale</h4><div class="prim-sub">open problem</div><p>Hundreds of agents working in parallel on one shared codebase, coordinating through the filesystem without trampling each other.</p></div>
@@ -535,5 +537,6 @@ const updateInternalNav = () => {
 window.addEventListener('scroll', updateInternalNav, { passive: true });
 updateInternalNav();
 </script>
+<script src="../navigation.js" defer></script>
 </body>
 </html>

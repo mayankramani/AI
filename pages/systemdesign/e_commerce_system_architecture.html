@@ -9,34 +9,11 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23ffffff'/%3E%3Crect x='18' y='28' width='64' height='52' rx='8' fill='%234f46e5'/%3E%3Cpath d='M32 28a18 18 0 0 1 36 0' fill='none' stroke='%230d9488' stroke-width='8'/%3E%3Ccircle cx='50' cy='54' r='7' fill='%23ffffff'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="shared.css">
-<style>
-.ecom-page .diagram-card h4{text-align:left}.ecom-page .caption{color:var(--ink-dim);font-size:.82rem;font-style:italic;margin-top:.75rem}
-.hld-controls,.flow-controls,.phase-controls{display:flex;flex-wrap:wrap;gap:.55rem;margin:1.2rem 0}
-.hld-node,.flow-step,.phase-btn{border:1px solid var(--border-strong);background:var(--bg-card);border-radius:10px;color:var(--ink);padding:.65rem .85rem;font-family:var(--mono);font-size:.76rem;cursor:pointer;transition:var(--transition)}
-.hld-node:hover,.hld-node.active,.flow-step:hover,.flow-step.active,.phase-btn:hover,.phase-btn.active{border-color:var(--brand);background:var(--brand-soft);color:var(--brand);transform:translateY(-2px)}
-.hld-detail,.flow-detail,.phase-detail{min-height:150px;background:var(--bg-card);border:1px solid var(--border);border-left:4px solid var(--brand);border-radius:12px;padding:1.2rem 1.35rem;box-shadow:var(--shadow-card)}
-.hld-detail h4,.flow-detail h4,.phase-detail h4{color:var(--brand);margin-bottom:.45rem}
-.hld-detail p,.flow-detail p,.phase-detail p{color:var(--ink-muted);font-size:.9rem}
-.hld-svg{overflow-x:auto}.hld-svg svg{min-width:850px}
-.hld-svg .node rect{transition:var(--transition)}.hld-svg .node:hover rect,.hld-svg .node.active rect{stroke:var(--brand);stroke-width:3;filter:drop-shadow(0 5px 8px rgba(79,70,229,.18))}
-.hld-svg .node{cursor:pointer}
-.capacity-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin:1.6rem 0}
-@media(max-width:900px){.capacity-grid{grid-template-columns:1fr 1fr}.hld-svg svg{min-width:760px}}
-@media(max-width:600px){.capacity-grid{grid-template-columns:1fr}}
-.capacity-card{background:var(--bg-card);border:1px solid var(--border);border-top:3px solid var(--brand);border-radius:12px;padding:1.15rem;box-shadow:var(--shadow-sm)}
-.capacity-card .k{font-family:var(--mono);font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-dim)}.capacity-card .v{font-family:var(--display);font-size:1.55rem;font-weight:800;color:var(--brand);margin:.25rem 0}.capacity-card p{font-size:.82rem;color:var(--ink-muted)}
-.math{font-family:var(--mono);background:var(--brand-soft);color:var(--brand);border-radius:8px;padding:.75rem 1rem;margin:.7rem 0;overflow-x:auto}
-.qa-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;margin:1.5rem 0}.qa-grid details{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:1rem 1.1rem}.qa-grid summary{cursor:pointer;font-family:var(--display);font-weight:700;color:var(--ink)}.qa-grid details p{padding-top:.75rem;color:var(--ink-muted);font-size:.9rem}
-@media(max-width:800px){.qa-grid{grid-template-columns:1fr}}
-.timeline{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin:1.5rem 0}.timeline article{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:1.2rem}.timeline article:first-child{border-top:3px solid var(--amber)}.timeline article:nth-child(2){border-top:3px solid var(--brand)}.timeline article:nth-child(3){border-top:3px solid var(--green)}.timeline .time{font-family:var(--mono);font-size:.7rem;color:var(--ink-dim)}.timeline h4{margin:.25rem 0}.timeline p{font-size:.88rem;color:var(--ink-muted)}
-@media(max-width:900px){.timeline{grid-template-columns:1fr}}
-.metric-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.9rem;margin:1.5rem 0}.metric-grid article{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:1rem}.metric-grid .metric-name{font-family:var(--display);font-weight:700}.metric-grid .metric-value{color:var(--brand);font-family:var(--mono);font-size:.85rem;margin:.35rem 0}.metric-grid p{font-size:.78rem;color:var(--ink-muted)}
-@media(max-width:900px){.metric-grid{grid-template-columns:1fr 1fr}}
-@media(max-width:600px){.metric-grid{grid-template-columns:1fr}}
-.slo-note{background:var(--rose-soft);border:1px solid rgba(225,29,72,.22);border-left:4px solid var(--rose);border-radius:12px;padding:1rem 1.2rem;margin:1.3rem 0;color:var(--ink-muted)}
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=Inter:wght@300;400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="../shared.css">
+<link rel="stylesheet" href="e_commerce_system_architecture.page.css">
+<link rel="stylesheet" href="../inline-styles.css">
 </head>
 <body class="ecom-page">
 <nav aria-label="Article navigation">
@@ -105,7 +82,7 @@
         <!-- Services -->
         <g class="node" data-node="services">
           <rect x="440" y="35" width="210" height="310" rx="14" fill="#f0fdf4" stroke="#16a34a"/>
-          <text x="545" y="63" text-anchor="middle" class="svg-text" style="fill:#15803d">Core Microservices</text>
+          <text x="545" y="63" text-anchor="middle" class="svg-text u-style-1ee505bf59">Core Microservices</text>
           <rect x="460" y="82" width="170" height="32" rx="7" fill="#dcfce7" stroke="#16a34a"/><text x="545" y="103" text-anchor="middle" class="svg-text-sm">User &amp; Auth</text>
           <rect x="460" y="122" width="170" height="32" rx="7" fill="#dcfce7" stroke="#16a34a"/><text x="545" y="143" text-anchor="middle" class="svg-text-sm">Product Catalog</text>
           <rect x="460" y="162" width="170" height="32" rx="7" fill="#dcfce7" stroke="#16a34a"/><text x="545" y="183" text-anchor="middle" class="svg-text-sm">Search &amp; Recommendations</text>
@@ -117,7 +94,7 @@
         <!-- Redis -->
         <g class="node" data-node="cache">
           <rect x="440" y="375" width="210" height="94" rx="12" fill="#fff1f3" stroke="#e11d48"/>
-          <text x="545" y="402" text-anchor="middle" class="svg-text" style="fill:#be123c">Distributed Redis</text>
+          <text x="545" y="402" text-anchor="middle" class="svg-text u-style-9cd9170458">Distributed Redis</text>
           <text x="545" y="425" text-anchor="middle" class="svg-text-sm">Catalog · Session · Cart</text>
           <text x="545" y="447" text-anchor="middle" class="svg-text-sm">Atomic inventory Lua</text>
         </g>
@@ -125,7 +102,7 @@
         <!-- Kafka -->
         <g class="node" data-node="kafka">
           <rect x="710" y="70" width="150" height="92" rx="12" fill="#ede9fe" stroke="#7c3aed"/>
-          <text x="785" y="98" text-anchor="middle" class="svg-text" style="fill:#6d28d9">Apache Kafka</text>
+          <text x="785" y="98" text-anchor="middle" class="svg-text u-style-0b188e3498">Apache Kafka</text>
           <text x="785" y="122" text-anchor="middle" class="svg-text-sm">Order · Payment</text>
           <text x="785" y="142" text-anchor="middle" class="svg-text-sm">Inventory Events</text>
         </g>
@@ -133,7 +110,7 @@
         <!-- Data -->
         <g class="node" data-node="data">
           <rect x="710" y="195" width="150" height="274" rx="12" fill="#eff6ff" stroke="#0284c7"/>
-          <text x="785" y="223" text-anchor="middle" class="svg-text" style="fill:#0369a1">Polyglot Data</text>
+          <text x="785" y="223" text-anchor="middle" class="svg-text u-style-cc6f6f2820">Polyglot Data</text>
           <rect x="730" y="244" width="110" height="32" rx="7" fill="#eef2ff" stroke="#4f46e5"/><text x="785" y="265" text-anchor="middle" class="svg-text-sm">PostgreSQL</text>
           <rect x="730" y="284" width="110" height="32" rx="7" fill="#eef2ff" stroke="#4f46e5"/><text x="785" y="305" text-anchor="middle" class="svg-text-sm">Dynamo / Mongo</text>
           <rect x="730" y="324" width="110" height="32" rx="7" fill="#eef2ff" stroke="#4f46e5"/><text x="785" y="345" text-anchor="middle" class="svg-text-sm">OpenSearch</text>
@@ -162,13 +139,13 @@
 
         <!-- Summary legend -->
         <rect x="20" y="520" width="1080" height="150" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
-        <text x="40" y="552" class="svg-text" style="fill:#475569">Synchronous request path</text>
+        <text x="40" y="552" class="svg-text u-style-a7e0e05f51">Synchronous request path</text>
         <text x="40" y="578" class="svg-text-sm">Web / Mobile → Geo-DNS → CDN → WAF → Global LB → API Gateway → Services</text>
-        <text x="40" y="610" class="svg-text" style="fill:#475569">Cache and storage</text>
+        <text x="40" y="610" class="svg-text u-style-a7e0e05f51">Cache and storage</text>
         <text x="40" y="636" class="svg-text-sm">Redis serves hot catalog/cart/inventory state; PostgreSQL, MongoDB, OpenSearch and S3 hold domain data.</text>
-        <text x="575" y="552" class="svg-text" style="fill:#475569">Asynchronous event path</text>
+        <text x="575" y="552" class="svg-text u-style-a7e0e05f51">Asynchronous event path</text>
         <text x="575" y="578" class="svg-text-sm">Catalog CDC + Order / Payment / Inventory → Kafka → Search / Notifications / Reconciliation.</text>
-        <text x="575" y="610" class="svg-text" style="fill:#475569">Third-party integrations</text>
+        <text x="575" y="610" class="svg-text u-style-a7e0e05f51">Third-party integrations</text>
         <text x="575" y="636" class="svg-text-sm">Payment gateways and communication providers are isolated outside the core service mesh.</text>
       </svg>
     </div>
@@ -548,5 +525,6 @@ window.addEventListener('scroll',()=>{
   navLinks.forEach(link=>link.classList.toggle('active',link.getAttribute('href')==='#'+activeId));
 },{passive:true});
 </script>
+<script src="../navigation.js" defer></script>
 </body>
 </html>
