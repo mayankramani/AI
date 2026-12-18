@@ -50,7 +50,8 @@
   button.setAttribute("aria-controls", id);
   dropdown.className = "guide-dropdown";
   dropdown.id = id;
-  dropdown.setAttribute("aria-label", button.textContent);
+  dropdown.setAttribute("role", "navigation");
+  dropdown.setAttribute("aria-label", "All guides");
 
   for (const [label, href] of guides) {
     const link = document.createElement("a");
@@ -61,19 +62,32 @@
   menu.append(button, dropdown);
 
   nav.prepend(menu);
+  document.body.append(dropdown);
 
   const closeMenu = () => {
     menu.classList.remove("open");
+    dropdown.classList.remove("open");
     button.setAttribute("aria-expanded", "false");
+  };
+
+  const positionDropdown = () => {
+    if (window.innerWidth <= 768) {
+      dropdown.style.removeProperty("left");
+      return;
+    }
+    const rect = button.getBoundingClientRect();
+    dropdown.style.left = `${Math.max(12, Math.min(rect.left, window.innerWidth - 272))}px`;
   };
 
   button.addEventListener("click", () => {
     const isOpen = menu.classList.toggle("open");
+    dropdown.classList.toggle("open", isOpen);
     button.setAttribute("aria-expanded", String(isOpen));
+    if (isOpen) positionDropdown();
   });
 
   document.addEventListener("click", (event) => {
-    if (!menu.contains(event.target)) closeMenu();
+    if (!menu.contains(event.target) && !dropdown.contains(event.target)) closeMenu();
   });
 
   document.addEventListener("keydown", (event) => {
@@ -85,5 +99,11 @@
 
   dropdown.addEventListener("click", (event) => {
     if (event.target.closest("a")) closeMenu();
+  });
+  window.addEventListener("resize", () => {
+    if (menu.classList.contains("open")) positionDropdown();
+  });
+  nav.addEventListener("scroll", () => {
+    if (menu.classList.contains("open")) positionDropdown();
   });
 })();
