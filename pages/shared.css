@@ -83,7 +83,7 @@ nav .nav-links li.guide-menu > button[aria-expanded="true"] {
   width: min(260px, calc(100vw - 24px));
   max-height: min(70vh, 560px);
   overflow-y: auto;
-  background: rgba(255,255,255,0.98);
+  background: var(--bg-card);
   border: 1px solid var(--border-strong);
   border-radius: 12px;
   box-shadow: var(--shadow-lift);
@@ -96,8 +96,17 @@ nav .nav-links li.guide-menu > button[aria-expanded="true"] {
   display: block;
   padding: 8px 10px !important;
   border-radius: 8px;
+  color: var(--ink-muted);
   font-size: 0.78rem !important;
+  font-family: var(--font);
+  font-weight: 500;
+  text-decoration: none;
   white-space: normal !important;
+}
+.guide-dropdown a:hover,
+.guide-dropdown a:focus-visible {
+  color: var(--brand);
+  background: rgba(79,70,229,0.07);
 }
 nav .nav-links a {
   color: var(--ink-muted); text-decoration: none;
