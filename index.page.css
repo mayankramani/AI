@@ -24,7 +24,7 @@
 .hub-nav-drawer { display: flex; align-items: center; margin-left: auto; }
 .hub-nav-drawer > summary { display: none; }
 .hub-nav-drawer:not([open]) > .nav-links { display: flex; }
-@media (max-width: 1280px) {
+@media (max-width: 1600px) {
   .hub-nav-drawer { position: relative; }
   .hub-nav-drawer > summary {
     display: block;
@@ -44,8 +44,6 @@
   .hub-nav-drawer[open] > summary { color: var(--brand); background: var(--brand-soft); }
   .hub-nav-drawer > .nav-links,
   .hub-nav-drawer:not([open]) > .nav-links { display: none; }
-  .hub-nav-drawer:hover > .nav-links,
-  .hub-nav-drawer:focus-within > .nav-links,
   .hub-nav-drawer[open] > .nav-links {
     display: grid;
     position: absolute;

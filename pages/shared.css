@@ -76,10 +76,11 @@ nav .nav-links li.guide-menu > button[aria-expanded="true"] {
 }
 .guide-dropdown {
   display: none;
-  position: absolute;
-  top: calc(100% + 12px);
-  left: 0;
-  width: 260px;
+  position: fixed;
+  z-index: 1002;
+  top: 72px;
+  left: 12px;
+  width: min(260px, calc(100vw - 24px));
   max-height: min(70vh, 560px);
   overflow-y: auto;
   background: rgba(255,255,255,0.98);
@@ -88,9 +89,7 @@ nav .nav-links li.guide-menu > button[aria-expanded="true"] {
   box-shadow: var(--shadow-lift);
   padding: 0.5rem;
 }
-.guide-menu.open .guide-dropdown,
-.guide-menu:focus-within .guide-dropdown,
-.guide-menu:hover .guide-dropdown {
+.guide-dropdown.open {
   display: grid;
 }
 .guide-dropdown a {
@@ -468,7 +467,7 @@ body.topic-page .flow-read button span { font-family: var(--font); font-weight: 
   body.topic-page nav .brand { display: none; }
   body.topic-page nav .nav-links a { padding: 5px 6px; font-size: 0.68rem; }
   body.topic-page .md-diagram { padding: .75rem; }
-  .guide-dropdown { position: fixed; top: 58px; left: 0.75rem; right: 0.75rem; width: auto; }
+  .guide-dropdown { top: 68px; left: 0.75rem; right: 0.75rem; width: auto; }
   section, .section-divider, .hero, footer { padding-left: 1.25rem; padding-right: 1.25rem; }
   h2 { font-size: 1.9rem; }
   .section-divider h2 { font-size: 2rem; }
@@ -525,7 +524,7 @@ nav .nav-links { min-width: 0; }
 @media (max-width: 768px) {
   nav .nav-links { display: flex; flex: 1; min-width: 0; overflow-x: auto; }
   nav .nav-links li { flex-shrink: 0; }
-  .guide-dropdown { position: fixed; top: 58px; left: 0.75rem; right: 0.75rem; width: auto; }
+  .guide-dropdown { top: 68px; left: 0.75rem; right: 0.75rem; width: auto; }
   .learning-diagram { padding: 0.85rem; }
 }
 @media (prefers-reduced-motion: reduce) {
