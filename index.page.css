@@ -24,7 +24,7 @@
 .hub-nav-drawer { display: flex; align-items: center; margin-left: auto; }
 .hub-nav-drawer > summary { display: none; }
 .hub-nav-drawer:not([open]) > .nav-links { display: flex; }
-@media (max-width: 1600px) {
+@media (max-width: 2048px) {
   .hub-nav-drawer { position: relative; }
   .hub-nav-drawer > summary {
     display: block;
