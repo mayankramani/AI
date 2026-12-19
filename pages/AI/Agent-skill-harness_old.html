@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agent Skills, Instructions &amp; Coding Harnesses | AI Learning Hub</title>
+<meta name="description" content="An interactive beginner-to-expert guide to AGENTS.md, CLAUDE.md, SKILL.md, instruction files, progressive disclosure, coding-agent loops, memory, sub-agents, and team quality gates.">
+<meta name="theme-color" content="#0a0c10">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Agent Skills, Instructions &amp; Coding Harnesses">
+<meta property="og:description" content="Step-by-step labs: how coding agents use house rules, skills, loops, memory, and sub-agents to deliver consistent code.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230a0c10'/%3E%3Crect x='24' y='20' width='52' height='60' rx='6' fill='none' stroke='%23ffde00' stroke-width='6'/%3E%3Cpath d='M34 38h32M34 50h32M34 62h20' stroke='%2344a340' stroke-width='6'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=Inter:wght@300;400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="../shared.css">
+<link rel="stylesheet" href="Agent-skill-harness.page.css">
+<link rel="stylesheet" href="../inline-styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- ===== NAV ===== -->
+<nav aria-label="Guide navigation">
+  <div class="brand">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>
+    <span>Agent Skills &amp; Harness — Visual Deep Dive</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#start">Start</a></li>
+    <li><a href="agent-skills-learning-path.html">Learning path</a></li>
+    <li><a href="#baseline">No guidance</a></li>
+    <li><a href="#files">File layers</a></li>
+    <li><a href="#rules">House vs recipe</a></li>
+    <li><a href="#skills">Progressive disclosure</a></li>
+    <li><a href="#anatomy">SKILL.md format</a></li>
+    <li><a href="#loop">Agent loop</a></li>
+    <li><a href="#memory">Context &amp; memory</a></li>
+    <li><a href="#delegation">Sub-agents</a></li>
+    <li><a href="#case-study">Case study</a></li>
+    <li><a href="#team">Team consistency</a></li>
+    <li><a href="#quiz">Quiz</a></li>
+    <li><a href="#audit">Site review</a></li>
+    <li><a href="#sources">Sources</a></li>
+  </ul>
+</nav>
+<div class="progress-bar" id="progressBar" aria-hidden="true"></div>
+
+<!-- ===== HERO ===== -->
+<header class="hero">
+  <h1>Agent Skills &amp; Harnesses<span class="h1-sub">AGENTS.md, CLAUDE.md, SKILL.md, instructions, loops, and sub-agents</span></h1>
+  <p class="subtitle">Follow one coding task, <strong>“add a status filter to the orders API”</strong>, from a bare agent to a fully harnessed one. Each section has a small lab you can click through. Start as a beginner and finish with the decisions a staff engineer makes.</p>
+  <div class="cta-row">
+    <a class="cta ghost" href="agent-skills-learning-path.html">Open the low-click learning path</a>
+    <a class="cta primary" href="#start">▶ Start step by step</a>
+    <a class="cta ghost" href="#loop">Run the agent loop</a>
+    <a class="cta ghost" href="#quiz">Test yourself</a>
+  </div>
+  <div class="session-info">
+    <div class="session-stat"><div class="number">12</div><div class="label">Sections</div></div>
+    <div class="session-stat"><div class="number">15</div><div class="label">Interactive labs</div></div>
+    <div class="session-stat"><div class="number">4</div><div class="label">Skill levels</div></div>
+    <div class="session-stat"><div class="number">1</div><div class="label">Real repo case</div></div>
+  </div>
+  <div class="learn-path" role="navigation" aria-label="Choose your level">
+    <a href="#start"><strong>Beginner</strong><span>Sections 00–03 · what each file is and why it exists</span></a>
+    <a href="#skills"><strong>Intermediate</strong><span>Sections 04–05 · how skills load and how to write one</span></a>
+    <a href="#loop"><strong>Advanced</strong><span>Sections 06–08 · loop, control, memory, sub-agents</span></a>
+    <a href="#team"><strong>Expert</strong><span>Sections 09–10 · architecture, plans, team consistency</span></a>
+  </div>
+  <div class="progress-card" aria-live="polite"><span id="learnCount">0 of 12 sections marked as understood</span><div class="meter"><span id="learnMeter"></span></div></div>
+</header>
+
+<main id="main">
+<!-- ============ 00 · START ============ -->
+<div class="section-divider fade-in" id="start">
+  <span class="level-pill lvl-beginner">Beginner</span>
+  <div class="section-number">00</div>
+  <h2>The Mental Model in One Picture</h2>
+  <p>A coding agent is not just a model. <strong>Agent = Model + Harness.</strong> The model suggests the next step. The harness is everything around it: the tools, the files it loads, the permissions, the loop, and the checks.</p>
+  <button class="got-it" type="button" data-learn="start" aria-pressed="false">Mark as understood</button>
+</div>
+<section class="fade-in">
+  <div class="analogy">
+    <div class="a-emoji" aria-hidden="true">🏠</div>
+    <div class="a-body"><h4>Think of a new contractor working in your house</h4>
+    <p>The <strong>model</strong> is a skilled contractor on day one. <strong>AGENTS.md</strong> is the note on the fridge: “shoes off, recycling goes here, ask before moving walls.” A <strong>SKILL.md</strong> is a recipe card in the drawer, read only when you cook that dish. The <strong>harness</strong> is the house itself: which doors are unlocked, which tools are in the garage, and the inspector who checks the work.</p></div>
+  </div>
+  <div class="lab" id="componentLab">
+    <div class="lab-head"><span class="lab-title">Click each part of a coding agent</span><span class="lab-hint">Step 1 of your journey</span></div>
+    <div class="comp-grid" role="group" aria-label="Agent components">
+      <button class="comp" type="button" data-comp="model"><span class="ico" aria-hidden="true">🧠</span><b>Model</b><small>Reasons and proposes</small></button>
+      <button class="comp" type="button" data-comp="harness"><span class="ico" aria-hidden="true">🛡️</span><b>Harness</b><small>Runs and controls</small></button>
+      <button class="comp" type="button" data-comp="tools"><span class="ico" aria-hidden="true">🔧</span><b>Tools &amp; MCP</b><small>Read, edit, run, fetch</small></button>
+      <button class="comp" type="button" data-comp="agents"><span class="ico" aria-hidden="true">📜</span><b>AGENTS.md</b><small>House rules, always on</small></button>
+      <button class="comp" type="button" data-comp="skill"><span class="ico" aria-hidden="true">📗</span><b>SKILL.md</b><small>Recipe, on demand</small></button>
+      <button class="comp" type="button" data-comp="memory"><span class="ico" aria-hidden="true">🗒️</span><b>Memory</b><small>Context and saved state</small></button>
+      <button class="comp" type="button" data-comp="sensors"><span class="ico" aria-hidden="true">✅</span><b>Sensors</b><small>Tests, lint, review</small></button>
+      <button class="comp" type="button" data-comp="subagents"><span class="ico" aria-hidden="true">👥</span><b>Sub-agents</b><small>Focused helpers</small></button>
+    </div>
+    <div class="panel" id="compPanel" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- ============ 01 · NO GUIDANCE ============ -->
+<div class="section-divider fade-in" id="baseline">
+  <span class="level-pill lvl-beginner">Beginner</span>
+  <div class="section-number">01</div>
+  <h2>How an Agent Codes Without Skills or Instructions</h2>
+  <p>It still works. A coding agent uses its built-in system prompt and tools to search files, copy nearby patterns, edit, and run commands. The problem is that it must <strong>rediscover</strong> your team’s knowledge every time, and some knowledge is not visible in code at all.</p>
+  <button class="got-it" type="button" data-learn="baseline" aria-pressed="false">Mark as understood</button>
+</div>
+<section class="fade-in">
+  <div class="usecase"><div class="uc-label">The task used throughout this guide</div><div class="uc-title">Add an optional <code>status</code> filter to <code>GET /orders</code>.</div><p>No filter: results and pagination stay the same. Supported status: filter <em>before</em> pagination. Unsupported value: return the API’s standard validation error.</p></div>
+  <div class="lab" id="simLab">
+    <div class="lab-head"><span class="lab-title">Same task, three setups · step through it</span><span class="lab-hint">Pick a setup, then press Next</span></div>
+    <div class="chip-row" role="group" aria-label="Agent setup">
+      <button class="chip" type="button" data-mode="none" aria-pressed="true">1 · Built-in agent only</button>
+      <button class="chip" type="button" data-mode="agents" aria-pressed="false">2 · + AGENTS.md</button>
+      <button class="chip" type="button" data-mode="skill" aria-pressed="false">3 · + AGENTS.md + SKILL.md</button>
+    </div>
+    <div class="stepper" id="simStepper" aria-label="Steps"></div>
+    <div class="two-col">
+      <div class="panel"><h4 id="simStepTitle">Step</h4><p id="simStepText" aria-live="polite"></p></div>
+      <div class="panel"><h4>What the agent knows</h4><ul class="mini-list" id="simContext"></ul></div>
+    </div>
+    <div class="controls"><button class="btn" type="button" id="simPrev">◀ Back</button><button class="btn primary" type="button" id="simNext">Next ▶</button><button class="btn" type="button" id="simReset">Reset</button></div>
+    <p class="status" id="simOutcome" aria-live="polite"></p>
+  </div>
+  <p><strong>Takeaway:</strong> for a one-off change, a clear request plus good tests is often enough. When a task repeats across a team, write the knowledge down: <strong>house rules</strong> for what is always true, a <strong>skill</strong> for how a recurring task is done, and an <strong>automated check</strong> for anything that must block completion.</p>
+</section>
+
+<!-- ============ 02 · FILES & LAYERS ============ -->
+<div class="section-divider fade-in" id="files">
+  <span class="level-pill lvl-beginner">Beginner → Intermediate</span>
+  <div class="section-number">02</div>
+  <h2>Which File Works at Which Layer?</h2>
+  <p>All of these are plain Markdown. What makes them special is <strong>where they live</strong> and <strong>which tool recognizes the exact file name</strong>. The harness stacks them from the most general (always on) to the most specific (only for this task or file).</p>
+  <button class="got-it" type="button" data-learn="files" aria-pressed="false">Mark as understood</button>
+</div>
+<section class="fade-in">
+  <div class="lab" id="layerLab">
+    <div class="lab-head"><span class="lab-title">What gets loaded for this change?</span><span class="lab-hint">Change the file or task and watch the layers turn green</span></div>
+    <div class="path-controls">
+      <label for="layerPath">File being edited</label>
+      <select id="layerPath">
+        <option value="api">src/orders/api/list-orders.ts</option>
+        <option value="test">src/orders/api/list-orders.test.ts</option>
+        <option value="docs">docs/orders.md</option>
+        <option value="infra">infra/main.bicep</option>
+      </select>
+      <label><input type="checkbox" id="layerSkill" checked> Task matches the <code>order-api-change</code> skill</label>
+      <label><input type="checkbox" id="layerAgent"> Delegated to a reviewer agent</label>
+    </div>
+    <div class="two-col">
+      <div class="layer-stack" id="layerStack"></div>
+      <div class="panel" id="layerDetail" aria-live="polite"></div>
+    </div>
+    <p class="status" id="layerSummary" aria-live="polite"></p>
+  </div>
+
+  <div class="cmp-table-wrap" tabindex="0" role="region" aria-label="Instruction file comparison">
+    <table class="cmp-table">
+      <caption>The files side by side</caption>
+      <thead><tr><th scope="col">File</th><th scope="col">Analogy</th><th scope="col">Who reads it · when</th><th scope="col">What belongs there</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>README.md</code></th><td>Welcome brochure</td><td>Humans first. Agents read it only if they open it.</td><td>What the project is, how to install and run it.</td></tr>
+        <tr><th scope="row"><code>AGENTS.md</code></th><td>Rules of the house</td><td>An open convention read by many agents, including Codex and GitHub Copilot surfaces. Loaded at session start. Codex walks from global guidance through the repo root to the working directory and prefers <code>AGENTS.override.md</code> in the same folder.</td><td>Commands, code boundaries, conventions, safety rules that apply to most changes. Keep it short: it costs context on every task.</td></tr>
+        <tr><th scope="row"><code>CLAUDE.md</code></th><td>House rules, Claude Code edition</td><td>Claude Code loads managed, user (<code>~/.claude/CLAUDE.md</code>), and project files. Files in subfolders load when Claude works there.</td><td>Same purpose as AGENTS.md. Put <code>@AGENTS.md</code> inside to import one shared source instead of duplicating rules.</td></tr>
+        <tr><th scope="row"><code>.github/copilot-instructions.md</code></th><td>House rules, Copilot edition</td><td>GitHub Copilot repository-wide instructions on supported surfaces.</td><td>Repository conventions for Copilot users.</td></tr>
+        <tr><th scope="row"><code>*.instructions.md</code></th><td>Room-specific rules</td><td>Copilot path rules in <code>.github/instructions/</code>. The <code>applyTo</code> glob decides which files they cover.</td><td>Rules for matching files only, e.g. test style for <code>**/*.test.ts</code>.</td></tr>
+        <tr><th scope="row"><code>*.agent.md</code></th><td>Job description for a specialist</td><td>VS Code custom agents in <code>.github/agents/</code>. Claude Code uses its own sub-agent files in <code>.claude/agents/</code>. Active only when that agent is selected or delegated to.</td><td>A role, allowed tools, and handoff or review behavior.</td></tr>
+        <tr><th scope="row"><code>SKILL.md</code></th><td>Recipe card</td><td>Inside a named skill folder. Only the name and description load at first. The body loads when the task matches or the skill is invoked.</td><td>A repeatable workflow, decision points, verification steps, and links to scripts and references.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="analogy"><div class="a-emoji" aria-hidden="true">⚠️</div><div class="a-body"><h4>Exact names matter</h4><p>A file called <code>agent.md</code>, <code>instruction.md</code>, or <code>clude.md</code> is ordinary Markdown. No tool loads it unless it is configured to, or the agent decides to open it. Use the names and locations your tools document, keep shared rules in one canonical file, and check what each tool actually loaded.</p></div></div>
+  <p class="lead"><a href="https://learn.chatgpt.com/docs/agent-configuration/agents-md">Codex AGENTS.md</a> · <a href="https://code.claude.com/docs/en/memory">Claude Code memory files</a> · <a href="https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/add-custom-instructions/add-repository-instructions">Copilot repository instructions</a> · <a href="https://code.visualstudio.com/docs/agent-customization/custom-agents">VS Code custom agents</a></p>
+</section>
+<!-- ============ 03 · RULES VS RECIPE ============ -->
+<div class="section-divider fade-in" id="rules">
+  <span class="level-pill lvl-beginner">Beginner</span>
+  <div class="section-number">03</div>
+  <h2>AGENTS.md Is the Rules of the House. SKILL.md Is the Recipe.</h2>
+  <p>House rules apply to <strong>almost every change</strong>, so they are always loaded and must stay short. A recipe describes <strong>how to do one kind of task</strong>, so it is loaded only when that task comes up and can be detailed. Anything that must never be broken belongs in an <strong>automated check</strong>, because instructions are advice, not enforcement.</p>
+  <button class="got-it" type="button" data-learn="rules" aria-pressed="false">Mark as understood</button>
+</div>
+<section class="fade-in">
+  <div class="cmp-grid">
+    <div class="cmp-card neutral"><h4><span class="icon">📜</span>AGENTS.md · Rules of the house</h4><ul>
+      <li><strong>Scope:</strong> the whole repository (or a folder).</li>
+      <li><strong>Loaded:</strong> every session, automatically.</li>
+      <li><strong>Size:</strong> small. Every line costs context on every task.</li>
+      <li><strong>Example:</strong> “Use pnpm. HTTP handlers validate; repositories own queries. Run <code>pnpm nx affected -t test</code> before handoff.”</li></ul></div>
+    <div class="cmp-card good"><h4><span class="icon">📗</span>SKILL.md · Recipe of the project</h4><ul>
+      <li><strong>Scope:</strong> one repeatable task type.</li>
+      <li><strong>Loaded:</strong> only when the task matches its description.</li>
+      <li><strong>Size:</strong> can be detailed, with scripts and references on disk.</li>
+      <li><strong>Example:</strong> “To add an endpoint filter: record default behavior, validate at the boundary, filter before pagination, test four cases.”</li></ul></div>
+  </div>
+  <div class="lab" id="sortLab">
+    <div class="lab-head"><span class="lab-title">Sorting game: where does each statement belong?</span><span class="score" id="sortScore" aria-live="polite">0 / 8</span></div>
+    <div id="sortItems"></div>
+    <div class="controls"><button class="btn" type="button" id="sortReset">Try again</button></div>
+  </div>
+</section>
+
+<!-- ============ 04 · PROGRESSIVE DISCLOSURE ============ -->
+<div class="section-divider fade-in" id="skills">
+  <span class="level-pill lvl-inter">Intermediate</span>
+  <div class="section-number">04</div>
+  <h2>How Skills Enable Progressive Disclosure</h2>
+  <p>Progressive disclosure means <strong>show a little first, reveal more only when needed</strong>. The agent sees a short catalog of skill names and descriptions. It reads a full <code>SKILL.md</code> only when a task matches, and opens scripts or references only when a step needs them. The context window stays free for your actual code.</p>
+  <button class="got-it" type="button" data-learn="skills" aria-pressed="false">Mark as understood</button>
+</div>
+<section class="fade-in">
+  <div class="prim-grid">
+    <div class="prim-card c-indigo"><div class="prim-num">1</div><div class="prim-icon" aria-hidden="true">🔎</div><h4>Discover</h4><div class="prim-sub">name + description · ~100 tokens each</div><p>At startup, the host lists every skill’s frontmatter. The agent knows what exists without reading any instructions.</p></div>
+    <div class="prim-card c-teal"><div class="prim-num">2</div><div class="prim-icon" aria-hidden="true">📖</div><h4>Activate</h4><div class="prim-sub">SKILL.md body · under ~5,000 tokens recommended</div><p>When a request matches a description, the full body loads. Every other skill body stays on disk.</p></div>
+    <div class="prim-card c-amber"><div class="prim-num">3</div><div class="prim-icon" aria-hidden="true">🧰</div><h4>Execute</h4><div class="prim-sub">scripts · references · assets · as needed</div><p>The agent opens only the reference or runs only the script a step points to. Script output returns as evidence.</p></div>
+  </div>
+  <div class="lab" id="discLab">
+    <div class="lab-head"><span class="lab-title">Send a request and watch which skill loads</span><span class="lab-hint">The catalog is always visible; bodies load on demand</span></div>
+    <div class="chip-row" role="group" aria-label="User request" id="discRequests"></div>
+    <div class="stepper" id="discStepper" aria-label="Disclosure stages"></div>
+    <div class="two-col">
+      <div class="catalog" id="discCatalog" aria-label="Skill catalog"></div>
+      <div class="panel"><h4 id="discStageTitle">What enters the context</h4><p id="discStageText" aria-live="polite"></p><ul class="mini-list" id="discLoaded"></ul></div>
+    </div>
+    <div class="controls"><button class="btn primary" type="button" id="discNext">Next stage ▶</button><button class="btn" type="button" id="discReset">Reset</button></div>
+  </div>
+  <div class="lab" id="tokenLab">
+    <div class="lab-head"><span class="lab-title">Token calculator: load everything vs. progressive</span><span class="lab-hint">Illustrative numbers; real counts depend on the host and files</span></div>
+    <div class="range-row"><label for="tokSkills">Installed skills</label><input type="range" id="tokSkills" min="1" max="200" value="50"><output id="tokSkillsOut" for="tokSkills">50</output></div>
+    <div class="range-row"><label for="tokBody">Average SKILL.md body (tokens)</label><input type="range" id="tokBody" min="500" max="5000" step="100" value="3000"><output id="tokBodyOut" for="tokBody">3,000</output></div>
+    <div class="range-row"><label for="tokActive">Skills used by this task</label><input type="range" id="tokActive" min="0" max="5" value="1"><output id="tokActiveOut" for="tokActive">1</output></div>
+    <div class="bar-row"><span>Load every body</span><div class="bar"><span class="eager" id="tokEagerBar"></span></div><strong id="tokEager">0</strong></div>
+    <div class="bar-row"><span>Progressive</span><div class="bar"><span class="prog" id="tokProgBar"></span></div><strong id="tokProg">0</strong></div>
+    <p class="status" id="tokSummary" aria-live="polite"></p>
+  </div>
+  <p>Skills also reduce <strong>tool confusion</strong>. LangChain notes that general agents such as Claude Code and Manus use surprisingly few tools. Instead of one tool per action, a skill gives the agent a recipe and scripts it can run with its existing file and shell tools. Several skills can combine in one task, and teams can version and share them like code.</p>
+</section>
+
+<!-- ============ 05 · ANATOMY ============ -->
+<div class="section-divider fade-in" id="anatomy">
+  <span class="level-pill lvl-inter">Intermediate</span>
+  <div class="section-number">05</div>
+  <h2>The SKILL.md Format and Why Each Section Matters</h2>
+  <p>A skill is a folder with one required file, <code>SKILL.md</code>. It has two parts: <strong>YAML frontmatter</strong> for discovery and a <strong>Markdown body</strong> for the procedure. Optional folders hold what the body points to.</p>
+  <button class="got-it" type="button" data-learn="anatomy" aria-pressed="false">Mark as understood</button>
+</div>
+<section class="fade-in">
+  <div class="code-block"><div class="ctitle"><span class="dot u-style-3b252824dd"></span><span class="dot u-style-790e043975"></span><span class="dot u-style-9bcff95bda"></span> Skill folder layout</div><pre><code>order-api-change/
+├── SKILL.md            <span class="cm"># required: frontmatter + instructions</span>
+├── references/
+│   └── orders-contract.md   <span class="cm"># read only when a step needs it</span>
+├── scripts/
+│   └── verify-order-api.sh  <span class="cm"># run, output returns as evidence</span>
+└── assets/
+    └── acceptance-checklist.md  <span class="cm"># templates and fixtures</span></code></pre></div>
+  <div class="lab" id="anatomyLab">
+    <div class="lab-head"><span class="lab-title">Click a part of the file to learn why it matters</span><span class="lab-hint">Or click any highlighted line</span></div>
+    <div class="part-list" role="group" aria-label="SKILL.md parts" id="partList"></div>
+    <div class="anatomy">
+      <div class="code-block"><div class="ctitle"><span class="dot u-style-3b252824dd"></span><span class="dot u-style-790e043975"></span><span class="dot u-style-9bcff95bda"></span> order-api-change/SKILL.md</div><pre id="skillCode"><span class="ln" data-part="fm">---</span><span class="ln" data-part="name">name: order-api-change</span><span class="ln" data-part="desc">description: &gt;-</span><span class="ln" data-part="desc">  Update or review order list endpoints. Use for query filters,</span><span class="ln" data-part="desc">  pagination changes, validation, and backward compatibility.</span><span class="ln" data-part="opt">license: Proprietary</span><span class="ln" data-part="opt">compatibility: Requires Node 22, pnpm, and Nx</span><span class="ln" data-part="opt">metadata:</span><span class="ln" data-part="opt">  owner: orders-team</span><span class="ln" data-part="opt">  version: "1.2"</span><span class="ln" data-part="fm">---</span><span class="ln" data-part="title"> </span><span class="ln" data-part="title"># Change an order list endpoint</span><span class="ln" data-part="title">Keep existing callers working while adding filters or paging rules.</span><span class="ln" data-part="when"> </span><span class="ln" data-part="when">## When to use</span><span class="ln" data-part="when">- New or changed query parameters on order list endpoints.</span><span class="ln" data-part="when">- Not for order creation or payment flows.</span><span class="ln" data-part="before"> </span><span class="ln" data-part="before">## Before editing</span><span class="ln" data-part="before">Read the route, repository query, and existing tests.</span><span class="ln" data-part="links">For paging rules see [the contract](references/orders-contract.md).</span><span class="ln" data-part="flow"> </span><span class="ln" data-part="flow">## Workflow</span><span class="ln" data-part="flow">1. Record behavior for omitted, supported, and invalid values.</span><span class="ln" data-part="flow">2. Validate at the HTTP boundary; pass typed input to the query.</span><span class="ln" data-part="flow">3. Apply the filter before pagination. Keep default ordering.</span><span class="ln" data-part="flow">4. Add focused tests using the existing test setup.</span><span class="ln" data-part="edge"> </span><span class="ln" data-part="edge">## Decisions and edge cases</span><span class="ln" data-part="edge">- Unknown status: use the standard 400 error envelope.</span><span class="ln" data-part="edge">- Multiple statuses: ask before changing the contract.</span><span class="ln" data-part="verify"> </span><span class="ln" data-part="verify">## Verify</span><span class="ln" data-part="verify">Run `pnpm nx test orders`.</span><span class="ln" data-part="links">Then run [the bundled check](scripts/verify-order-api.sh).</span><span class="ln" data-part="output"> </span><span class="ln" data-part="output">## Output</span><span class="ln" data-part="output">Report the cases checked, the diff, and remaining risk.</span><span class="ln" data-part="links">Use [the checklist](assets/acceptance-checklist.md).</span></pre></div>
+      <div class="panel" id="partPanel" aria-live="polite"></div>
+    </div>
+  </div>
+  <div class="lab" id="validatorLab">
+    <div class="lab-head"><span class="lab-title">Write your own frontmatter and check it against the spec</span><span class="lab-hint">Runs in your browser</span></div>
+    <div class="validator">
+      <label for="valFolder">Folder name</label><input id="valFolder" value="order-api-change" autocomplete="off">
+      <label for="valName"><code>name</code></label><input id="valName" value="order-api-change" autocomplete="off">
+      <label for="valDesc"><code>description</code></label><textarea id="valDesc" rows="3">Update or review order list endpoints. Use for query filters, pagination changes, validation, and backward compatibility.</textarea>
+    </div>
+    <ul class="checks" id="valChecks" aria-live="polite"></ul>
+  </div>
+  <div class="cmp-table-wrap" tabindex="0" role="region" aria-label="Frontmatter fields">
+    <table class="cmp-table"><caption>Frontmatter fields in the Agent Skills specification</caption>
+      <thead><tr><th scope="col">Field</th><th scope="col">Required</th><th scope="col">Rule</th><th scope="col">Why it matters</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>name</code></th><td>Yes</td><td>1–64 chars: lowercase letters, digits, hyphens. No leading, trailing, or double hyphen. Must match the folder name.</td><td>A stable ID for invoking, sharing, and versioning the skill.</td></tr>
+        <tr><th scope="row"><code>description</code></th><td>Yes</td><td>1–1,024 chars. Say what it does <em>and</em> when to use it, with task keywords.</td><td>The only text the agent sees before activation. A vague description means the skill never loads, or loads for the wrong task.</td></tr>
+        <tr><th scope="row"><code>license</code></th><td>No</td><td>License name or bundled file.</td><td>Clarifies reuse when sharing skills.</td></tr>
+        <tr><th scope="row"><code>compatibility</code></th><td>No</td><td>Up to 500 chars of environment needs.</td><td>Tells people and agents about required tools, packages, or network access.</td></tr>
+        <tr><th scope="row"><code>metadata</code></th><td>No</td><td>String key-value map.</td><td>Owner and version for review and governance.</td></tr>
+        <tr><th scope="row"><code>allowed-tools</code></th><td>No</td><td>Experimental, space-separated list.</td><td>Pre-approves tools on hosts that support it. Host policy still decides.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The body has <strong>no required headings</strong>. The specification recommends step-by-step instructions, input and output examples, and common edge cases, and suggests moving long material into referenced files. Review bundled scripts like any other code, because the agent may run them. <a href="https://agentskills.io/specification">Agent Skills specification</a></p>
+</section>
+<!-- ============ 06 · LOOP ============ -->
+<div class="section-divider fade-in" id="loop">
+  <span class="level-pill lvl-advanced">Advanced</span>
+  <div class="section-number">06</div>
+  <h2>How a Coding Agent Runs in a Harness Loop</h2>
+  <p>The inner loop is <strong>plan → act → observe → verify</strong>. The model proposes each step. The harness decides whether the action may run, executes it, returns the result, runs checks, and stops the loop on success, a blocker, or an exhausted budget.</p>
+  <button class="got-it" type="button" data-learn="loop" aria-pressed="false">Mark as understood</button>
+</div>
+<section class="fade-in">
+  <div class="lab" id="loopLab">
+    <div class="lab-head"><span class="lab-title">Run the loop one step at a time</span><span class="lab-hint">Watch control, context, and memory change</span></div>
+    <div class="chip-row" role="group" aria-label="Scenario">
+      <button class="chip" type="button" data-scenario="normal" aria-pressed="true">Fails once, then passes</button>
+      <button class="chip" type="button" data-scenario="blocked" aria-pressed="false">Blocked: needs a human</button>
+      <button class="chip" type="button" data-scenario="budget" aria-pressed="false">Retry budget exhausted</button>
+    </div>
+    <div class="svg-scroll" tabindex="0" role="region" aria-label="Scrollable agent loop diagram">
+      <svg class="harness-svg" id="loopSvg" viewBox="0 0 800 246" role="img" aria-labelledby="svg-title svg-desc">
+        <title id="svg-title">Coding agent loop with pass, retry, and stop paths</title>
+        <desc id="svg-desc">Task and context enter Plan, then Act and observe, then Verify. Passing goes to Handoff. Failure within budget returns evidence to Plan. A blocker or exhausted budget leads to Checkpoint.</desc>
+        <defs><marker id="loop-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><polygon points="0,0 10,5 0,10" fill="#4f46e5"/></marker></defs>
+        <g data-node="task"><rect x="12" y="46" width="116" height="58" rx="9"/><text x="70" y="73">Task</text><text class="small" x="70" y="91">+ context</text></g>
+        <g data-node="plan"><rect x="155" y="46" width="122" height="58" rx="9"/><text x="216" y="73">Plan</text><text class="small" x="216" y="91">Next small step</text></g>
+        <g data-node="act"><rect x="305" y="46" width="150" height="58" rx="9"/><text x="380" y="73">Act &amp; observe</text><text class="small" x="380" y="91">Tools return evidence</text></g>
+        <g data-node="verify"><rect x="483" y="46" width="120" height="58" rx="9"/><text x="543" y="73">Verify</text><text class="small" x="543" y="91">Required checks</text></g>
+        <g data-node="handoff" class="pass"><rect x="661" y="46" width="127" height="58" rx="9"/><text x="724" y="73">Handoff</text><text class="small" x="724" y="91">Diff + evidence</text></g>
+        <g data-node="checkpoint" class="wait"><rect x="635" y="174" width="153" height="58" rx="9"/><text x="711" y="201">Checkpoint</text><text class="small" x="711" y="219">Report and escalate</text></g>
+        <path d="M128 75 H154" marker-end="url(#loop-arrow)"/>
+        <path d="M277 75 H304" marker-end="url(#loop-arrow)"/>
+        <path d="M455 75 H482" marker-end="url(#loop-arrow)"/>
+        <path d="M603 75 H660" marker-end="url(#loop-arrow)"/>
+        <text class="small" x="632" y="63">Pass</text>
+        <path class="retry" d="M507 104 V149 H216 V105" marker-end="url(#loop-arrow)"/>
+        <text class="small" x="362" y="138">Fail within budget · return evidence</text>
+        <path d="M574 104 V203 H634" marker-end="url(#loop-arrow)"/>
+        <text class="small" x="687" y="154">Blocked or budget exhausted</text>
+      </svg>
+    </div>
+    <div class="sim-grid">
+      <div><div class="log" id="loopLog" role="log" aria-live="polite" aria-label="Harness log"></div>
+        <div class="controls"><button class="btn primary" type="button" id="loopNext">Next step ▶</button><button class="btn" type="button" id="loopAuto">Auto-play</button><button class="btn" type="button" id="loopReset">Reset</button></div></div>
+      <div class="panel">
+        <dl class="kv">
+          <dt>Step</dt><dd id="loopStep">0</dd>
+          <dt>Control</dt><dd id="loopCtrl">Waiting for a task</dd>
+          <dt>Failed checks</dt><dd id="loopIter">0 of 3</dd>
+          <dt>Context</dt><dd><span id="loopCtx">0k</span> of 200k tokens<div class="meter"><span id="loopCtxBar"></span></div></dd>
+          <dt>Memory</dt><dd><ul class="mini-list" id="loopMem"><li>Nothing saved yet</li></ul></dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  <h3>Guides before, sensors after</h3>
+  <p>Birgitta Böckeler’s harness model has two kinds of controls. <strong>Guides</strong> (feedforward) steer the agent <em>before</em> it acts. <strong>Sensors</strong> (feedback) check <em>after</em> it acts so it can self-correct. Each can be <strong>computational</strong> (deterministic and fast, run by the CPU) or <strong>inferential</strong> (semantic judgment by a model, slower and non-deterministic). You need both directions: feedback-only agents repeat mistakes, feedforward-only agents never learn whether rules worked.</p>
+  <div class="lab" id="matrixLab">
+    <div class="lab-head"><span class="lab-title">Click a cell to see examples</span></div>
+    <div class="matrix" role="group" aria-label="Guides and sensors matrix">
+      <span></span><span class="hd">Computational</span><span class="hd">Inferential</span>
+      <span class="hd">Guide · before</span>
+      <button type="button" data-cell="ffc" aria-pressed="true"><b>Deterministic setup</b><small>LSP, generators, codemods, bootstrap scripts</small></button>
+      <button type="button" data-cell="ffi" aria-pressed="false"><b>Written guidance</b><small>AGENTS.md, skills, specs, architecture notes</small></button>
+      <span class="hd">Sensor · after</span>
+      <button type="button" data-cell="fbc" aria-pressed="false"><b>Fast checks</b><small>Tests, types, lint, structural rules</small></button>
+      <button type="button" data-cell="fbi" aria-pressed="false"><b>Judgment checks</b><small>Review agents, review skills, LLM judges</small></button>
+    </div>
+    <p class="status" id="matrixText" aria-live="polite"></p>
+  </div>
+  <div class="cmp-grid">
+    <div class="cmp-card neutral"><h4>Keep quality left</h4><ul><li><strong>While editing:</strong> types, lint, focused tests, a quick review skill.</li><li><strong>In CI:</strong> repeat fast checks, add integration, mutation, and broader architecture reviews.</li><li><strong>Continuously:</strong> dead-code, dependency, and drift scans; runtime SLO signals.</li></ul></div>
+    <div class="cmp-card good"><h4>The human steers the harness</h4><ul><li>When the same issue happens twice, improve a guide or add a sensor.</li><li>Write linter messages that tell the agent how to fix the problem.</li><li>Aim human review at what sensors cannot judge: intent, trade-offs, over-engineering.</li></ul></div>
+  </div>
+</section>
+
+<!-- ============ 07 · MEMORY ============ -->
+<div class="section-divider fade-in" id="memory">
+  <span class="level-pill lvl-advanced">Advanced</span>
+  <div class="section-number">07</div>
+  <h2>Context, Memory, and Control</h2>
+  <p>The model is stateless. It only sees what the harness puts in the <strong>context window</strong> this turn. Anything that must survive a long task, a compaction, or a new session has to be written somewhere durable and read back later.</p>
+  <button class="got-it" type="button" data-learn="memory" aria-pressed="false">Mark as understood</button>
+</div>
+<section class="fade-in">
+  <div class="prim-grid">
+    <div class="prim-card c-indigo"><div class="prim-icon" aria-hidden="true">👁️</div><h4>Working context</h4><div class="prim-sub">this turn</div><p>Instructions, the task, relevant source, recent tool results. Keep decisive errors; summarize or offload bulky logs.</p></div>
+    <div class="prim-card c-teal"><div class="prim-icon" aria-hidden="true">📋</div><h4>Task state</h4><div class="prim-sub">this task</div><p>Spec, plan, diff, progress notes, test log. Save the current step, evidence, blockers, and next action before compaction or a fresh run.</p></div>
+    <div class="prim-card c-amber"><div class="prim-icon" aria-hidden="true">🏛️</div><h4>Project memory</h4><div class="prim-sub">across tasks</div><p>Architecture records, AGENTS.md, skills, reviewed notes. Turn a recurring failure into a check when it can be measured.</p></div>
+    <div class="prim-card c-rose"><div class="prim-icon" aria-hidden="true">🔌</div><h4>Tools and MCP</h4><div class="prim-sub">live data and actions</div><p>An MCP server can expose a ticket lookup. A skill explains when to use it. The harness decides if the call may run.</p></div>
+  </div>
+  <div class="lab" id="ctxLab">
+    <div class="lab-head"><span class="lab-title">Build a context window</span><span class="lab-hint">Illustrative token sizes · 200k window</span></div>
+    <div class="ctx-items" id="ctxItems"></div>
+    <div class="window" id="ctxWindow" aria-hidden="true"></div>
+    <p class="status" id="ctxStatus" aria-live="polite"></p>
+  </div>
+  <p>For long tasks, an <strong>outer loop</strong> can restart the agent with a fresh context that resumes from saved artifacts, as in the Ralph pattern. Give it explicit completion criteria, a retry cap, and a checkpoint on exit. <a href="harness-engineering-zero-to-hero.html#longhorizon">Ralph loop tutorial</a> · <a href="context-engineering-zero-to-hero.html">Context engineering</a></p>
+</section>
+
+<!-- ============ 08 · SUB-AGENTS ============ -->
+<div class="section-divider fade-in" id="delegation">
+  <span class="level-pill lvl-advanced">Advanced</span>
+  <div class="section-number">08</div>
+  <h2>How Big Tasks Are Divided Among Sub-agents</h2>
+  <p>A parent agent turns a large request into acceptance criteria and a dependency graph. Each sub-agent runs in <strong>its own context</strong> with a focused brief and limited tools, then returns a short result. The parent keeps the big picture without drowning in every file each helper read.</p>
+  <button class="got-it" type="button" data-learn="delegation" aria-pressed="false">Mark as understood</button>
+</div>
+<section class="fade-in">
+  <div class="lab" id="dagLab">
+    <div class="lab-head"><span class="lab-title">Big task: status filter across API, UI, tests, and docs</span><span class="lab-hint">Step through the phases</span></div>
+    <div class="stepper" id="dagStepper" aria-label="Delegation phases"></div>
+    <div class="dag" id="dag">
+      <div class="node full" data-n="parent"><b>🧭 Parent agent</b>Owns the goal, plan, and integration</div>
+      <div class="node" data-n="exA"><b>🔎 Explorer A</b>Map route, validation, and query layers</div>
+      <div class="node" data-n="exB"><b>🔎 Explorer B</b>Map the UI list and filter component</div>
+      <div class="node" data-n="exC"><b>🔎 Explorer C</b>Map test fixtures and client contracts</div>
+      <div class="node full" data-n="gate"><b>🚦 Contract gate</b>Parent (and a human, if the API changes) approves the filter contract</div>
+      <div class="node" data-n="wApi"><b>🛠️ API worker</b>Owns <code>src/orders/**</code></div>
+      <div class="node" data-n="wUi"><b>🛠️ UI worker</b>Owns <code>apps/web/orders/**</code></div>
+      <div class="node" data-n="wTest"><b>🧪 Test worker</b>Owns <code>tests/orders/**</code></div>
+      <div class="node full" data-n="verify"><b>✅ Integrate and verify</b>Parent merges, runs affected tests, lint, and contract checks</div>
+      <div class="node full" data-n="review"><b>🧐 Review sub-agent</b>Read-only tools: compares the diff with the plan and reports gaps</div>
+    </div>
+    <div class="panel u-style-2239d6d55d"><h4 id="dagTitle">Phase</h4><p id="dagText" aria-live="polite"></p></div>
+    <div class="controls"><button class="btn" type="button" id="dagPrev">◀ Back</button><button class="btn primary" type="button" id="dagNext">Next phase ▶</button></div>
+  </div>
+  <div class="example panel">
+    <strong>Example brief for the test worker</strong>
+    <p>“Inspect the current orders list tests and the approved filter contract. Own changes under <code>tests/orders/</code>. Cover omitted filter, supported status, unsupported status, and filtering before pagination. Return changed paths, the command and result, and any unresolved fixture dependency.”</p>
+  </div>
+  <div class="cmp-grid">
+    <div class="cmp-card good"><h4>Delegate when</h4><ul><li>Discovery can run in parallel on separate areas.</li><li>Workers can own separate files behind an agreed contract.</li><li>A specialist role (reviewer, tester) benefits from a fresh, focused context.</li></ul></div>
+    <div class="cmp-card neutral"><h4>Stay with one agent when</h4><ul><li>The change is small or tightly coupled.</li><li>The contract is still unsettled; settle it first.</li><li>Coordination and the cost of several contexts outweigh the speed-up.</li></ul></div>
+  </div>
+  <p>Context inheritance, tool permissions, and parallel writes depend on the host. Use isolated worktrees for concurrent edits. <a href="https://code.claude.com/docs/en/sub-agents">Claude Code sub-agents</a></p>
+</section>
+<!-- ============ 09 · CASE STUDY ============ -->
+<div class="section-divider fade-in" id="case-study">
+  <span class="level-pill lvl-expert">Repository case study</span>
+  <div class="section-number">09</div>
+  <h2>How an Enterprise React Monorepo Configures Its Coding Agents</h2>
+  <p>These examples are adapted from the checked-in <code>.github/</code> files of a real enterprise React monorepo. Project names are omitted. Imagine a story that adds a reusable React component and its tests. The repository guidance describes the Nx workspace, scoped instructions apply to the relevant files, and a component skill provides the workflow. The story agents carry decisions from discovery through review.</p>
+  <button class="got-it" type="button" data-learn="case-study" aria-pressed="false">Mark as understood</button>
+</div>
+<section class="fade-in">
+  <figure class="diagram" data-guide-tabs>
+    <figcaption>Explore the repository files</figcaption>
+    <div class="tabstrip c4 guide-tabs" role="tablist" aria-label="Case study repository files" hidden>
+      <button class="tab-btn" type="button" role="tab" id="case-root-tab" aria-controls="case-root-panel">House rules</button>
+      <button class="tab-btn" type="button" role="tab" id="case-scope-tab" aria-controls="case-scope-panel">Scoped rules</button>
+      <button class="tab-btn" type="button" role="tab" id="case-skill-tab" aria-controls="case-skill-panel">Component skill</button>
+      <button class="tab-btn" type="button" role="tab" id="case-agent-tab" aria-controls="case-agent-panel">Review agent</button>
+    </div>
+    <div class="guide-panel" id="case-root-panel">
+      <h3>House rules for the monorepo</h3>
+      <span class="repo-path">.github/copilot-instructions.md</span>
+      <p>The project uses pnpm, Nx, React, independently built micro-frontends, and shared modules. A micro-frontend keeps its host-facing federation contract stable. Reusable code belongs in shared modules, which sibling apps access via supported aliases.</p>
+      <dl><dt>Scope</dt><dd>Repository-wide guidance on supporting Copilot surfaces.</dd><dt>Example</dt><dd>Iteration starts with the affected target, such as <code>pnpm nx test &lt;project&gt;</code>.</dd></dl>
+    </div>
+    <div class="guide-panel" id="case-scope-panel">
+      <h3>Path rules for React code and tests</h3>
+      <span class="repo-path">.github/instructions/ts-react.instructions.md<br>.github/instructions/test.instructions.md</span>
+      <p>Both files declare <code>applyTo</code> patterns. The React instructions cover TypeScript and JavaScript under app source and shared code. The test instructions match colocated <code>*.spec.ts[x]</code> and <code>*.test.ts[x]</code> paths in those scopes.</p>
+      <dl><dt>React code</dt><dd>Check dependency declarations and use a named interface for component props.</dd><dt>Test code</dt><dd>Locate an existing suite first, test user-visible behavior, and prefer accessible role queries.</dd></dl>
+    </div>
+    <div class="guide-panel" id="case-skill-panel">
+      <h3>A recipe for a new React component</h3>
+      <span class="repo-path">.github/skills/new-react-component/SKILL.md</span>
+      <p>The skill’s name and description identify component scaffolding. Its body covers the component layout, TypeScript props, MUI styling, imports, colocated Jest and React Testing Library tests, and a verification step. A related <code>verify-ui</code> skill provides broader guidance for test, lint, and build failures.</p>
+      <dl><dt>Activation</dt><dd>A request for a new component fits the scaffold recipe. Editing a test file by itself supplies a path match.</dd><dt>Adaptation</dt><dd>Check the destination package and workspace scripts before copying example paths or commands.</dd></dl>
+    </div>
+    <div class="guide-panel" id="case-agent-panel">
+      <h3>A specialist that reviews test changes</h3>
+      <span class="repo-path">.github/agents/test-analyzer.agent.md</span>
+      <p>The test analyzer profile declares read and search tools. It examines changed test paths, resolves the instruction files its review procedure calls for, and ties findings to the relevant rules.</p>
+      <dl><dt>Input</dt><dd>Changed files, test diffs, and the rules relevant to the review.</dd><dt>Output</dt><dd>Evidence grouped by affected file so the implementer can reproduce a finding.</dd></dl>
+    </div>
+  </figure>
+
+  <div class="lab case-notes">
+    <div class="lab-head"><span class="lab-title">Try the instruction scope</span></div>
+    <div id="case-path-controls" hidden>
+      <label for="case-path">Choose an example changed file</label>
+      <select id="case-path">
+        <option value="component">apps/example/src/StatusFilter.tsx</option>
+        <option value="test">apps/example/src/StatusFilter.spec.tsx</option>
+        <option value="docs">docs/orders.md</option>
+      </select>
+    </div>
+    <p class="status" id="case-path-result" role="status">The repository instructions provide the baseline. React source activates the React path rules. A colocated TypeScript test also matches the test rules. A Markdown document matches neither scoped pattern.</p>
+    <p class="lab-hint">The explorer compares representative paths with the checked-in globs. Skill activation also needs task intent. A tool’s built-in instruction resolver and the test analyzer’s explicit review procedure can select different files.</p>
+  </div>
+
+  <figure class="diagram" data-guide-tabs>
+    <figcaption>Follow a story through its configured agent handoffs · Discover → Plan → Implement → Review</figcaption>
+    <div class="tabstrip c4 guide-tabs" role="tablist" aria-label="Case study story handoff stages" hidden>
+      <button class="tab-btn" type="button" role="tab" id="case-discover-tab" aria-controls="case-discover-panel">Discover</button>
+      <button class="tab-btn" type="button" role="tab" id="case-plan-tab" aria-controls="case-plan-panel">Plan</button>
+      <button class="tab-btn" type="button" role="tab" id="case-build-tab" aria-controls="case-build-panel">Implement</button>
+      <button class="tab-btn" type="button" role="tab" id="case-review-tab" aria-controls="case-review-panel">Review</button>
+    </div>
+    <div class="guide-panel" id="case-discover-panel">
+      <h3>Discover the story and its constraints</h3>
+      <span class="repo-path">.github/agents/discover-story.agent.md</span>
+      <p>Read the story through the configured connector, clarify gaps, examine the code, and propose an approach. Pass the selected approach and acceptance criteria to planning.</p>
+    </div>
+    <div class="guide-panel" id="case-plan-panel">
+      <h3>Write the plan as a durable artifact</h3>
+      <span class="repo-path">.github/agents/plan-story.agent.md</span>
+      <p>Turn discovery findings into phases, dependencies, verification steps, and acceptance criteria. The profile calls for saving <code>agent_artifacts/plan_&lt;story-id&gt;.md</code>. The implementer can reopen that file in a later session.</p>
+    </div>
+    <div class="guide-panel" id="case-build-panel">
+      <h3>Implement and record progress</h3>
+      <span class="repo-path">.github/agents/implement-story.agent.md</span>
+      <p>Read the plan, execute its steps in order, and mark completed tasks in the plan. The review handoff carries the plan and the working diff. Scoped instructions and a matching skill can guide individual edits.</p>
+    </div>
+    <div class="guide-panel" id="case-review-panel">
+      <h3>Review the diff against the plan</h3>
+      <span class="repo-path">.github/agents/review-story.agent.md</span>
+      <p>Read the plan and compare it with the Git diff. Report deviations and acceptance-criteria gaps separately. The configuration defines a sequential handoff flow. Delegating independent test analysis would be a separate choice in a host that supports it.</p>
+    </div>
+  </figure>
+  <div class="cmp-grid">
+    <div class="cmp-card good"><h4>Why the design helps a team</h4><p>Shared workspace rules reduce rediscovery. The plan file preserves decisions between agents and teammates. Diff-based review gives a junior developer and a senior reviewer the same acceptance criteria and evidence.</p></div>
+    <div class="cmp-card neutral"><h4>Where the guidance needs alignment</h4><p>The component skill and <code>verify-ui</code> show Yarn commands, while the repository guidance specifies pnpm and Nx. The component skill also shows a package layout that should be checked against the selected app. Use the workspace’s declared package manager, inspect the actual target, and run the affected checks.</p></div>
+  </div>
+</section>
+
+<!-- ============ 10 · TEAM ============ -->
+<div class="section-divider fade-in" id="team">
+  <span class="level-pill lvl-expert">Expert</span>
+  <div class="section-number">10</div>
+  <h2>Architecture and Plans Make Every Teammate Ship the Same Quality</h2>
+  <p>Fast coding is not about typing speed. It is about how little the agent, or the person, has to guess. Clear module boundaries, a written plan, shared recipes, and the same gates for everyone mean a junior, a senior, and an expert produce changes with <strong>equivalent behavior and structure</strong>.</p>
+  <button class="got-it" type="button" data-learn="team" aria-pressed="false">Mark as understood</button>
+</div>
+<section class="fade-in">
+  <div class="lab" id="teamLab">
+    <div class="lab-head"><span class="lab-title">Same story, three engineers using an agent</span>
+      <div class="toggle" role="group" aria-label="Harness"><button type="button" data-harness="off" aria-pressed="true">No shared harness</button><button type="button" data-harness="on" aria-pressed="false">Shared harness</button></div></div>
+    <div class="cmp-table-wrap u-style-1169661891" tabindex="0" role="region" aria-label="Team output comparison">
+      <table class="cmp-table team-table"><caption id="teamCaption">Each person’s agent guesses differently</caption>
+        <thead><tr><th scope="col">Decision</th><th scope="col">Junior</th><th scope="col">Senior</th><th scope="col">Expert</th></tr></thead>
+        <tbody id="teamBody"></tbody></table>
+    </div>
+    <div class="progress-card u-style-b3bd1b1280"><span id="teamScore"></span><div class="meter"><span id="teamMeter"></span></div></div>
+  </div>
+  <figure class="diagram">
+    <figcaption>From architecture to an enforceable handoff</figcaption>
+    <div class="flow">
+      <div class="flow-node"><strong>Agree on the design</strong><p>Record what each module owns, the public contract, an existing example, and the constraints that matter for this change.</p></div>
+      <span class="flow-arrow" aria-hidden="true">→</span>
+      <div class="flow-node"><strong>Make a verifiable plan</strong><p>Pick small changes, name affected files and dependencies, and pair each acceptance case with a check.</p></div>
+      <span class="flow-arrow" aria-hidden="true">→</span>
+      <div class="flow-node"><strong>Run the same gates</strong><p>Use shared formatting, boundary checks, contract tests, CI, and review criteria. Attach their results to the handoff.</p></div>
+    </div>
+  </figure>
+  <div class="cmp-table-wrap" tabindex="0" role="region" aria-label="Team controls comparison">
+    <table class="cmp-table">
+      <caption>Translate design intent into evidence</caption>
+      <thead><tr><th scope="col">Intent</th><th scope="col">Where to put it</th><th scope="col">Evidence that it held</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Keep endpoints thin</th><td>Architecture notes and a good example linked from repository rules.</td><td>Dependency check prevents route-to-database imports. Review checks responsibility boundaries.</td></tr>
+        <tr><th scope="row">Preserve behavior</th><td>Feature spec plus the endpoint skill’s compatibility procedure.</td><td>API contract tests cover existing callers and the new filter cases.</td></tr>
+        <tr><th scope="row">Keep changes readable</th><td>Formatter, linter, naming examples, and a focused diff.</td><td>Formatting and lint gates pass. Review checks naming, needless abstractions, and meaningful errors.</td></tr>
+        <tr><th scope="row">Avoid repeated investigation</th><td>One runnable test entry point, stable fixtures, and a small plan with owners.</td><td>Another teammate can rerun the checks and find failures from the recorded command and output.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="cmp-grid">
+    <div class="cmp-card neutral"><h4>Different roles, shared evidence</h4><ul>
+      <li><strong>Junior:</strong> follows the example and recipe, checks the acceptance cases, flags API ambiguity.</li>
+      <li><strong>Senior:</strong> validates boundaries and caller compatibility, reviews the integrated diff, decides exceptions.</li>
+      <li><strong>Expert / staff:</strong> turns repeated decisions into contracts and fitness checks, owns trade-offs, and evaluates harness changes across representative tasks.</li></ul></div>
+    <div class="cmp-card good"><h4>Harnessability is designed in</h4><ul>
+      <li>Typed languages and clear module boundaries give the harness more sensors to use.</li>
+      <li>Service templates can grow into <strong>harness templates</strong>: guides and sensors per topology.</li>
+      <li>Legacy code needs the harness most and makes it hardest to build; start with the riskiest paths.</li></ul></div>
+  </div>
+  <p><strong>Be realistic about “same code”.</strong> Identical source text only happens where a deterministic formatter, generator, or template decides it. Aim for the same <em>structure, behavior, and evidence</em>. Measure it: compare similar tasks before and after a harness change by time to accepted change, first-pass check rate, review rework, escaped defects, and cost per accepted change. Pin model and skill versions in controlled trials, and include tasks where a skill should <em>not</em> activate. <a href="ai-native-sdlc-zero-to-hero.html">AI-Native SDLC</a> · <a href="https://martinfowler.com/articles/harness-engineering.html">Harness engineering for coding agent users</a></p>
+</section>
+
+<!-- ============ 11 · QUIZ ============ -->
+<div class="section-divider fade-in" id="quiz">
+  <span class="level-pill lvl-inter">All levels</span>
+  <div class="section-number">11</div>
+  <h2>Check Your Understanding</h2>
+  <p>Six questions. Pick an answer to see the explanation.</p>
+  <button class="got-it" type="button" data-learn="quiz" aria-pressed="false">Mark as understood</button>
+</div>
+<section class="fade-in">
+  <div class="lab" id="quizLab"><div class="lab-head"><span class="lab-title">Quiz</span><span class="score" id="quizScore" aria-live="polite">0 / 6</span></div><div id="quizItems"></div>
+    <div class="controls"><button class="btn" type="button" id="quizReset">Reset quiz</button></div></div>
+  <div class="usecase"><div class="uc-label">The whole guide in one line</div><div class="uc-title">House rules always on, recipes on demand, checks that enforce, a loop that verifies, and plans that survive the context window.</div><p>Model = reasoning. Harness = everything that makes that reasoning safe, repeatable, and consistent across a team.</p></div>
+</section>
+
+<!-- ============ 12 · AUDIT ============ -->
+<div class="section-divider fade-in" id="audit">
+  <span class="level-pill lvl-inter">This workspace</span>
+  <div class="section-number">12</div>
+  <h2>What the Current AI Learning Pages Implement</h2>
+</div>
+<section class="fade-in">
+  <ul>
+    <li><a href="AgenticAI.html#loop">Agentic AI</a> explains the generic perceive, reason, act, learn loop with an SVG and a Python example that caps the run at eight steps by default.</li>
+    <li><a href="harness-engineering-zero-to-hero.html#pillars">Harness &amp; Loop Engineering</a> teaches agent files, skills, hooks, sub-agents, context rot, and the Ralph loop. This guide adds step-by-step labs for the pass, retry, and stop paths.</li>
+    <li><a href="context-engineering-zero-to-hero.html">Context Engineering</a> covers just-in-time context and compaction. <a href="ai-native-sdlc-zero-to-hero.html">AI-Native SDLC</a> covers the intent, spec, plan, and review trail. The order filter example here ties them together.</li>
+    <li>This blog repository itself has no <code>AGENTS.md</code>, <code>CLAUDE.md</code>, <code>SKILL.md</code>, <code>*.instructions.md</code>, or <code>*.agent.md</code> files. The examples show how a team could configure coding agents; the labs are visual simulations running in your browser.</li>
+    <li>Continue with the complete, always-readable <a href="agent-skills-learning-path.html">four-part learning path</a>: <a href="agent-skills-progressive-disclosure.html">Skills and progressive disclosure</a>, <a href="harness-engineering-loops-subagents.html">Harness loops and sub-agents</a>, <a href="react-project-blueprint-tdd-sdd.html">React TDD/SDD blueprint</a>, and <a href="react-harness-starter-templates.html">starter templates</a>.</li>
+  </ul>
+</section>
+
+<!-- ============ SOURCES ============ -->
+<div class="section-divider fade-in" id="sources">
+  <div class="section-number">13</div>
+  <h2>Sources and Reading Notes</h2>
+</div>
+<section class="fade-in">
+  <ul class="source-list">
+    <li>Rick Hightower (Spillwave) describes the skill folder, the two-part SKILL.md, and the three-phase discovery, activation, and execution model. Token savings depend on the host and workload. <a href="https://pub.spillwave.com/agent-skills-the-universal-standard-transforming-how-ai-agents-work-fc7397406e2e">Agent Skills: The Universal Standard</a> · <a href="https://agentskills.io/specification">Agent Skills specification</a></li>
+    <li>Birgitta Böckeler describes guides and sensors, computational and inferential controls, the steering loop, regulation categories, harnessability, and harness templates. <a href="https://martinfowler.com/articles/harness-engineering.html">Harness engineering for coding agent users</a></li>
+    <li>LangChain explains why general agents need few tools and how skills offload actions to the filesystem with progressive loading. <a href="https://www.langchain.com/blog/using-skills-with-deep-agents">Using skills with Deep Agents</a></li>
+    <li>Mehul Gupta explains README.md, CLAUDE.md, AGENTS.md, and SKILL.md for beginners. <a href="https://medium.com/data-science-in-your-pocket/claude-md-agents-md-and-skill-md-explained-for-beginners-197dfb3f62b3">CLAUDE.md, AGENTS.md and SKILL.md explained</a> · <a href="https://code.claude.com/docs/en/memory">Claude Code memory files</a></li>
+    <li>Naimul Karim traces harness, tools, MCP, AGENTS.md, skills, and memory through one workflow. <a href="https://dev.to/naimulkarim/ai-agentic-workflow-explained-a-quick-tour-of-harness-tools-skills-mcp-and-memory-n8g">AI Agentic Workflow Explained</a></li>
+    <li>Firecrawl’s practical walkthrough of agent skills. <a href="https://www.firecrawl.dev/blog/agent-skills">Agent Skills Explained</a></li>
+  </ul>
+</section>
+</main>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <p>Agent Skills &amp; Harnesses — A Visual Deep Dive · labs are illustrative simulations; token counts are examples. <a href="agent-skills-learning-path.html">Four-part learning path</a> · <a href="../../index.html">AI Learning Hub</a> · <a href="harness-engineering-zero-to-hero.html">Harness &amp; Loop Engineering</a> · <a href="AgenticAI.html">Agentic AI</a> · <a href="knowledge-graph.html">Knowledge Graphs</a></p>
+</footer>
+<script>
+const $ = (selector, root = document) => root.querySelector(selector);
+const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+const esc = text => String(text).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const fmt = n => Math.round(n).toLocaleString('en-US');
+function pressOne(buttons, active) { buttons.forEach(b => b.setAttribute('aria-pressed', String(b === active))); }
+
+/* ---------- reading progress, active nav, fade-in ---------- */
+const progressBar = $('#progressBar');
+const navLinks = $$('nav .nav-links a');
+const navTargets = navLinks.map(a => document.getElementById(a.hash.slice(1)));
+function onScroll() {
+  const h = document.documentElement, distance = h.scrollHeight - h.clientHeight;
+  progressBar.style.width = (distance > 0 ? h.scrollTop / distance * 100 : 0) + '%';
+  const y = scrollY + 120; let active = -1;
+  navTargets.forEach((t, i) => { if (t && t.offsetTop <= y) active = i; });
+  navLinks.forEach((a, i) => a.classList.toggle('active', i === active));
+}
+addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll); onScroll();
+if ('IntersectionObserver' in window) {
+  const io = new IntersectionObserver(entries => entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); }), { threshold: 0.05 });
+  $$('.fade-in').forEach(el => io.observe(el));
+} else { $$('.fade-in').forEach(el => el.classList.add('visible')); }
+
+/* ---------- "mark as understood" tracker ---------- */
+const learnKey = 'agent-skills-guide-progress';
+const learnButtons = $$('.got-it');
+let learned = [];
+try { learned = JSON.parse(localStorage.getItem(learnKey) || '[]'); } catch (e) { learned = []; }
+function renderLearned() {
+  learnButtons.forEach(b => { const on = learned.includes(b.dataset.learn); b.setAttribute('aria-pressed', String(on)); b.textContent = on ? '✓ Understood' : 'Mark as understood'; });
+  $('#learnCount').textContent = `${learned.length} of ${learnButtons.length} sections marked as understood`;
+  $('#learnMeter').style.width = (learned.length / learnButtons.length * 100) + '%';
+}
+learnButtons.forEach(b => b.addEventListener('click', () => {
+  const id = b.dataset.learn;
+  learned = learned.includes(id) ? learned.filter(x => x !== id) : [...learned, id];
+  try { localStorage.setItem(learnKey, JSON.stringify(learned)); } catch (e) { /* storage unavailable */ }
+  renderLearned();
+}));
+renderLearned();
+
+/* ---------- 00 · component explorer ---------- */
+const components = {
+  model: ['🧠 Model', 'The large language model. It reads the context and proposes the next step: a plan, a tool call, or an answer. It cannot run anything itself and forgets everything outside the current context.', 'Like a skilled contractor on day one: capable, but new to your house.'],
+  harness: ['🛡️ Harness', 'Everything around the model: system prompt, file loading, tool execution, permissions and sandbox, the loop, retries, compaction, and stop rules. The harness decides what actually runs.', 'The house itself: which doors are unlocked and who inspects the work.'],
+  tools: ['🔧 Tools & MCP', 'Read files, search, edit, run shell commands, call APIs. MCP is a standard way to plug external systems in as tools. Without tools the model can only suggest; with tools it can act.', 'The toolbox in the garage.'],
+  agents: ['📜 AGENTS.md / CLAUDE.md / copilot-instructions.md', 'Project instructions that load automatically at the start of every session: commands, boundaries, conventions, safety rules. Short and always relevant.', 'The house rules on the fridge.'],
+  skill: ['📗 SKILL.md', 'A packaged procedure for one recurring task, plus optional scripts and references. Only its name and description are visible until a task matches it.', 'A recipe card you take out only when cooking that dish.'],
+  memory: ['🗒️ Memory', 'Working context for this turn, task state saved in files such as plan.md and progress notes, and project memory such as architecture records. The model is stateless, so memory must be written and read back.', 'The job notebook the contractor leaves for tomorrow.'],
+  sensors: ['✅ Sensors', 'Checks that run after the agent acts: tests, type checker, linter, structural rules, and review agents. Their output feeds back so the agent can correct itself.', 'The building inspector.'],
+  subagents: ['👥 Sub-agents', 'Helper agents with their own context and limited tools. The parent gives each a focused brief and receives a short result, keeping its own context clean.', 'Specialist subcontractors: electrician, plumber, painter.']
+};
+const compButtons = $$('#componentLab .comp');
+function showComp(key) {
+  const [title, text, analogy] = components[key];
+  pressOne(compButtons, compButtons.find(b => b.dataset.comp === key));
+  $('#compPanel').innerHTML = `<h4>${esc(title)}</h4><p>${esc(text)}</p><p><span class="tag info">Analogy</span>${esc(analogy)}</p>`;
+}
+compButtons.forEach(b => b.addEventListener('click', () => showComp(b.dataset.comp)));
+showComp('model');
+
+/* ---------- 01 · same task, three setups ---------- */
+const simSteps = ['Read request', 'Explore repo', 'Choose approach', 'Edit code', 'Verify', 'Hand off'];
+const simModes = {
+  none: {
+    context: ['Tool’s built-in system prompt', 'Your one-line request', 'Whatever files it decides to open'],
+    steps: [
+      ['risk', 'Sees only the built-in instructions and your request. It does not know your package manager, layering rules, or test command yet.'],
+      ['risk', 'Searches for “orders”, opens the router, a handler, and one test. Several turns go to rediscovering conventions a teammate already knows.'],
+      ['risk', 'Copies the nearest handler. That file is legacy code that queries the database directly, so the new code repeats the old pattern.'],
+      ['risk', 'Adds the filter after pagination, so page 1 can come back short. Nothing in its context warned about this trap.'],
+      ['risk', 'Guesses <code>npm test</code>, but the repo uses pnpm and Nx. After a retry it runs the whole suite: slow, and it passes because no test covers the edge case.'],
+      ['risk', 'The happy path works. Review finds a layer violation, a missing invalid-value case, and the pagination bug.']
+    ],
+    outcome: 'Result: it works, but review catches 3 issues. Quality depends on which file the agent happened to copy.'
+  },
+  agents: {
+    context: ['Built-in system prompt', 'AGENTS.md: pnpm + Nx, “HTTP validates, repositories query”, “preserve response shapes”', 'Your request', 'Files it opens'],
+    steps: [
+      ['win', 'House rules load automatically with the request: which commands to use and where each kind of code belongs.'],
+      ['win', 'Goes straight to <code>src/orders/api</code> and <code>src/orders/repository</code> because the rules name the boundaries.'],
+      ['win', 'Validates <code>status</code> in the handler and passes a typed filter to the repository.'],
+      ['risk', 'Implements the query, but the house rules say nothing about this task type, so filtering after pagination can still slip in.'],
+      ['win', 'Runs the documented command <code>pnpm nx test orders</code>: fast and correct.'],
+      ['risk', 'Review finds one issue: the pagination edge case and a missing invalid-value test.']
+    ],
+    outcome: 'Result: right structure and commands. Task-specific traps still depend on luck.'
+  },
+  skill: {
+    context: ['Built-in system prompt', 'AGENTS.md house rules', 'Skill catalog (names + descriptions)', 'order-api-change SKILL.md body (loaded on match)', 'references/orders-contract.md (opened when needed)'],
+    steps: [
+      ['win', 'House rules load, and the catalog lists <code>order-api-change</code>: “Use for query filters, pagination, validation.” The request matches, so the body loads.'],
+      ['win', 'Reads only <code>references/orders-contract.md</code>, which the recipe links for paging rules.'],
+      ['win', 'Follows the recipe: first record the behavior for omitted, supported, and invalid values.'],
+      ['win', 'Applies the filter before pagination, as recipe step 3 says, and keeps the default ordering.'],
+      ['win', 'Runs the affected tests and the bundled check. One assertion fails, the error returns to the loop, and the agent fixes it.'],
+      ['win', 'Hands off the diff, the 4 contract cases checked, and the command output. Review focuses on design choices.']
+    ],
+    outcome: 'Result: same request, predictable result. The recipe carried team knowledge the agent could not see in the code.'
+  }
+};
+let simMode = 'none', simIndex = 0;
+const simModeButtons = $$('#simLab [data-mode]');
+const simStepper = $('#simStepper');
+simSteps.forEach((label, i) => {
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = `${i + 1}. ${label}`;
+  b.addEventListener('click', () => { simIndex = i; renderSim(); }); simStepper.appendChild(b);
+});
+function renderSim() {
+  const mode = simModes[simMode];
+  $$('button', simStepper).forEach((b, i) => { b.classList.toggle('done', i < simIndex); if (i === simIndex) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+  const [tag, text] = mode.steps[simIndex];
+  $('#simStepTitle').textContent = `Step ${simIndex + 1}: ${simSteps[simIndex]}`;
+  $('#simStepText').innerHTML = `<span class="tag ${tag}">${tag === 'win' ? 'Good' : 'Risk'}</span>${text}`;
+  $('#simContext').innerHTML = mode.context.map(c => `<li>${esc(c)}</li>`).join('');
+  $('#simOutcome').textContent = simIndex === simSteps.length - 1 ? mode.outcome : `Press Next to continue (${simIndex + 1} of ${simSteps.length}).`;
+  $('#simPrev').disabled = simIndex === 0; $('#simNext').disabled = simIndex === simSteps.length - 1;
+}
+simModeButtons.forEach(b => b.addEventListener('click', () => { simMode = b.dataset.mode; simIndex = 0; pressOne(simModeButtons, b); renderSim(); }));
+$('#simPrev').addEventListener('click', () => { if (simIndex > 0) { simIndex--; renderSim(); } });
+$('#simNext').addEventListener('click', () => { if (simIndex < simSteps.length - 1) { simIndex++; renderSim(); } });
+$('#simReset').addEventListener('click', () => { simIndex = 0; renderSim(); });
+renderSim();
+
+/* ---------- 02 · layer explorer ---------- */
+const layers = [
+  { id: 'policy', name: 'Host & organization policy', files: 'sandbox · permissions · managed settings', when: 'Always · enforced', detail: 'Set by the tool and your organization. Decides which commands, paths, and network calls may run. This layer is code and configuration, not advice: instructions cannot override it.' },
+  { id: 'user', name: 'Personal instructions', files: '~/.claude/CLAUDE.md · ~/.codex/AGENTS.md · user settings', when: 'Always · for you', detail: 'Your own preferences across every repository, such as response style. Keep team rules out of here so teammates get the same behavior.' },
+  { id: 'repo', name: 'Repository house rules', files: 'AGENTS.md · CLAUDE.md · .github/copilot-instructions.md', when: 'Always · this repo', detail: 'Shared, version-controlled rules for everyone: commands, architecture boundaries, conventions, and safety rules. Loaded at the start of every session, so keep it concise.' },
+  { id: 'path', name: 'Path-scoped rules', files: '.github/instructions/*.instructions.md (applyTo) · nested AGENTS.md / CLAUDE.md', when: 'When a matching file is touched', detail: 'Rules for one area, such as API handlers, tests, or infrastructure. They apply only when the agent works on files that match the glob or folder.' },
+  { id: 'agent', name: 'Custom agent role', files: '.github/agents/*.agent.md · .claude/agents/*.md', when: 'When selected or delegated', detail: 'A specialist profile: role description, allowed tools, and handoffs. A reviewer agent, for example, may only have read and search tools.' },
+  { id: 'skill', name: 'Skill (on demand)', files: 'skills/order-api-change/SKILL.md + references, scripts', when: 'When the task matches', detail: 'Only the name and description are listed up front. The body loads when the task matches the description or the skill is invoked; supporting files load only when a step needs them.' },
+  { id: 'task', name: 'Task and tool results', files: 'your prompt · files read · command output', when: 'Every turn', detail: 'The specific request and the evidence gathered while working. This is the most specific layer and changes on every turn of the loop.' }
+];
+const pathRules = {
+  api: { label: 'src/orders/api/list-orders.ts', path: 'API rules (applyTo: "src/**/api/**")' },
+  test: { label: 'src/orders/api/list-orders.test.ts', path: 'API rules + test rules (applyTo: "**/*.test.ts")' },
+  docs: { label: 'docs/orders.md', path: null },
+  infra: { label: 'infra/main.bicep', path: 'Infrastructure rules (applyTo: "infra/**")' }
+};
+const layerStack = $('#layerStack');
+let selectedLayer = 'repo';
+layers.forEach((l, i) => {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'layer'; b.dataset.layer = l.id;
+  b.innerHTML = `<span class="num">L${i + 1}</span><span><b>${esc(l.name)}</b><small>${esc(l.files)}</small></span><span class="when"></span>`;
+  b.addEventListener('click', () => { selectedLayer = l.id; renderLayers(); }); layerStack.appendChild(b);
+});
+function renderLayers() {
+  const pathKey = $('#layerPath').value, rule = pathRules[pathKey];
+  const active = { policy: true, user: true, repo: true, path: !!rule.path, agent: $('#layerAgent').checked, skill: $('#layerSkill').checked, task: true };
+  $$('.layer', layerStack).forEach(b => {
+    const l = layers.find(x => x.id === b.dataset.layer), on = active[l.id];
+    b.classList.toggle('active', on); b.classList.toggle('selected', l.id === selectedLayer);
+    $('.when', b).textContent = on ? 'Loaded' : l.when;
+  });
+  const l = layers.find(x => x.id === selectedLayer);
+  let extra = '';
+  if (l.id === 'path') extra = rule.path ? `<p><span class="tag ok">Active</span>${esc(rule.path)}</p>` : '<p><span class="tag warn">Inactive</span>No scoped pattern matches this file.</p>';
+  $('#layerDetail').innerHTML = `<h4>${esc(l.name)}</h4><p><code>${esc(l.files)}</code></p><p>${esc(l.detail)}</p><p><span class="tag info">Loads</span>${esc(l.when)}</p>${extra}`;
+  const count = Object.values(active).filter(Boolean).length;
+  $('#layerSummary').textContent = `Editing ${rule.label}: ${count} of 7 layers shape this turn. General layers are always present; specific layers join only when the file, role, or task calls for them.`;
+}
+['#layerPath', '#layerSkill', '#layerAgent'].forEach(s => $(s).addEventListener('change', renderLayers));
+renderLayers();
+
+/* ---------- 03 · sorting game ---------- */
+const sortData = [
+  ['Use pnpm, and run pnpm nx affected -t test before handing off.', 'agents', 'A command every change needs: a house rule.'],
+  ['To add an endpoint filter: record defaults, validate at the boundary, filter before pagination, test four cases.', 'skill', 'A step-by-step procedure for one task type: a recipe.'],
+  ['Every file must be formatted with Prettier.', 'check', 'Must never be broken and can be automated: run the formatter in a hook or CI.'],
+  ['Business logic lives in services/; HTTP handling lives in api/.', 'agents', 'An architecture boundary for most changes: a house rule (and later, a structural test).'],
+  ['How to write a reversible database migration using assets/migration-template.sql.', 'skill', 'A detailed recurring workflow with a template: a recipe.'],
+  ['The build fails if UI code imports from the server package.', 'check', 'A dependency rule enforced by a structural test or dependency checker.'],
+  ['Draft release notes from merged PRs using the team template.', 'skill', 'A repeatable task with a template, needed only sometimes: a recipe.'],
+  ['Ask before changing a public API contract.', 'agents', 'A safety rule that applies to any change: a house rule.']
+];
+const sortLabels = { agents: 'AGENTS.md', skill: 'SKILL.md', check: 'Automated check' };
+const sortAnswers = new Map();
+function renderSort() {
+  const host = $('#sortItems'); host.innerHTML = '';
+  sortData.forEach(([text, answer, why], i) => {
+    const row = document.createElement('div'); row.className = 'sort-item';
+    const picked = sortAnswers.get(i);
+    if (picked) row.classList.add(picked === answer ? 'correct' : 'wrong');
+    row.innerHTML = `<p>${i + 1}. ${esc(text)}</p><div class="chip-row" role="group" aria-label="Choose a place for statement ${i + 1}">${Object.entries(sortLabels).map(([k, v]) => `<button class="chip" type="button" data-k="${k}" aria-pressed="${picked === k}">${v}</button>`).join('')}</div><p class="feedback" aria-live="polite">${picked ? (picked === answer ? '✓ Correct. ' : `✗ Better: ${sortLabels[answer]}. `) + esc(why) : ''}</p>`;
+    $$('button', row).forEach(b => b.addEventListener('click', () => { sortAnswers.set(i, b.dataset.k); renderSort(); }));
+    host.appendChild(row);
+  });
+  const correct = [...sortAnswers].filter(([i, k]) => sortData[i][1] === k).length;
+  $('#sortScore').textContent = `${correct} / ${sortData.length}`;
+}
+$('#sortReset').addEventListener('click', () => { sortAnswers.clear(); renderSort(); });
+renderSort();
+
+/* ---------- 04 · progressive disclosure ---------- */
+const catalog = [
+  ['pdf-processing', 'Extract text and tables from PDF files, fill forms, merge documents. Use when the user mentions PDFs.'],
+  ['order-api-change', 'Update or review order list endpoints. Use for query filters, pagination, validation, backward compatibility.'],
+  ['db-migration', 'Create a reversible schema migration with a rollback. Use when a task changes database tables.'],
+  ['security-review', 'Review a diff for injection, secrets, and auth flaws. Use before merging auth or input-handling changes.'],
+  ['release-notes', 'Draft release notes from merged PRs with the team template.'],
+  ['new-react-component', 'Scaffold a React component with typed props and colocated tests.']
+];
+const requests = [
+  { label: 'Add a status filter to GET /orders', skills: ['order-api-change'], files: ['references/orders-contract.md', 'scripts/verify-order-api.sh (run; output returns)'] },
+  { label: 'Extract the tables from q3-report.pdf', skills: ['pdf-processing'], files: ['scripts/extract_tables.py (run)', 'references/table-formats.md'] },
+  { label: 'Add an archived column to orders', skills: ['db-migration'], files: ['assets/migration-template.sql'] },
+  { label: 'Add the filter and security-check it before merge', skills: ['order-api-change', 'security-review'], files: ['references/orders-contract.md', 'references/owasp-checklist.md'] },
+  { label: 'Rename a variable in utils.ts', skills: [], files: [] }
+];
+const discStages = ['1 · Discover', '2 · Activate', '3 · Execute'];
+let discReq = 0, discStage = 0;
+const discReqHost = $('#discRequests');
+requests.forEach((r, i) => {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = `“${r.label}”`;
+  b.addEventListener('click', () => { discReq = i; discStage = 0; renderDisc(); }); discReqHost.appendChild(b);
+});
+const discStepper = $('#discStepper');
+discStages.forEach((s, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = s; b.addEventListener('click', () => { discStage = i; renderDisc(); }); discStepper.appendChild(b); });
+function renderDisc() {
+  const r = requests[discReq];
+  pressOne($$('button', discReqHost), $$('button', discReqHost)[discReq]);
+  $$('button', discStepper).forEach((b, i) => { b.classList.toggle('done', i < discStage); if (i === discStage) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+  $('#discCatalog').innerHTML = catalog.map(([name, desc]) => {
+    const loaded = discStage >= 1 && r.skills.includes(name);
+    return `<div class="skill-row${loaded ? ' loaded' : ''}"><div><code>${name}</code><p>${esc(desc)}</p></div><span class="state">${loaded ? 'body loaded' : 'description only'}</span></div>`;
+  }).join('');
+  const loaded = ['6 skill descriptions (~600 tokens)'];
+  let title, text;
+  if (discStage === 0) { title = 'Discover'; text = 'At startup the agent sees only names and descriptions. It knows what skills exist without reading any instructions.'; }
+  else if (discStage === 1) {
+    title = 'Activate';
+    if (r.skills.length) { text = `The request matches ${r.skills.map(s => `“${s}”`).join(' and ')}, so ${r.skills.length > 1 ? 'those bodies load. Skills compose' : 'its full SKILL.md loads'}. The other bodies stay on disk.`; r.skills.forEach(s => loaded.push(`${s}/SKILL.md body (~3,000 tokens)`)); }
+    else text = 'No description matches a simple rename, so no skill body loads. The agent works with house rules and the code.';
+  } else {
+    title = 'Execute';
+    r.skills.forEach(s => loaded.push(`${s}/SKILL.md body`));
+    if (r.files.length) { text = 'While following the steps, the agent opens only the files a step points to. Scripts run; only their output enters the context.'; r.files.forEach(f => loaded.push(f)); }
+    else text = 'Nothing extra to load. Progressive disclosure means paying only for what the task needs.';
+  }
+  $('#discStageTitle').textContent = `${title}: what enters the context`;
+  $('#discStageText').textContent = text;
+  $('#discLoaded').innerHTML = loaded.map(x => `<li>${esc(x)}</li>`).join('');
+  $('#discNext').disabled = discStage === discStages.length - 1;
+}
+$('#discNext').addEventListener('click', () => { if (discStage < 2) { discStage++; renderDisc(); } });
+$('#discReset').addEventListener('click', () => { discStage = 0; renderDisc(); });
+renderDisc();
+
+function renderTokens() {
+  const n = +$('#tokSkills').value, body = +$('#tokBody').value, used = Math.min(+$('#tokActive').value, n), meta = 100, resources = used ? 1500 : 0;
+  $('#tokSkillsOut').textContent = n; $('#tokBodyOut').textContent = fmt(body); $('#tokActiveOut').textContent = used;
+  const eager = n * (meta + body), prog = n * meta + used * body + resources;
+  $('#tokEager').textContent = fmt(eager); $('#tokProg').textContent = fmt(prog);
+  const max = Math.max(eager, prog, 1);
+  $('#tokEagerBar').style.width = (eager / max * 100) + '%'; $('#tokProgBar').style.width = (prog / max * 100) + '%';
+  const saving = eager > 0 ? Math.max(0, (1 - prog / eager) * 100) : 0;
+  $('#tokSummary').textContent = `Progressive loading uses about ${saving.toFixed(0)}% fewer tokens here. Loading every body would take ${(eager / 2000).toFixed(1)}% of a 200k window before any code is read; progressive takes ${(prog / 2000).toFixed(1)}%.`;
+}
+['#tokSkills', '#tokBody', '#tokActive'].forEach(s => $(s).addEventListener('input', renderTokens));
+renderTokens();
+
+/* ---------- 05 · SKILL.md anatomy ---------- */
+const parts = {
+  fm: ['Frontmatter fences', 'The two --- lines wrap the YAML metadata. Everything between them is read at discovery time, before the body.', 'Keep frontmatter small: it is loaded for every installed skill.'],
+  name: ['name', 'A unique, lowercase, hyphenated ID that must match the folder name.', 'Used to invoke, share, and version the skill. Renaming it breaks references.'],
+  desc: ['description', 'What the skill does and when to use it, with keywords from real requests.', 'This is the trigger. It is the only text the agent sees before deciding to load the body.'],
+  opt: ['Optional fields', 'license, compatibility, metadata (owner, version), and experimental allowed-tools.', 'Help people govern and share skills. Host policy still decides what tools may run.'],
+  title: ['Title and purpose', 'One heading and one sentence stating the goal.', 'Orients the agent quickly after activation.'],
+  when: ['When to use (and not)', 'Concrete in-scope and out-of-scope cases.', 'Reduces false activations and stops the recipe being applied to the wrong task.'],
+  before: ['Before editing', 'What to read and check first.', 'Grounds the agent in the real code before it writes anything.'],
+  flow: ['Workflow', 'Numbered, imperative steps in order.', 'The heart of the recipe. Ordered steps encode team knowledge, such as “filter before pagination”.'],
+  edge: ['Decisions and edge cases', 'What to do in tricky situations, and when to ask a human.', 'Encodes judgment that normally lives in a senior engineer’s head.'],
+  verify: ['Verify', 'The exact commands and what “done” means.', 'Turns the recipe into a closed loop: the agent proves its work instead of claiming it.'],
+  output: ['Output', 'What to return at handoff.', 'Gives reviewers the same evidence every time, regardless of who ran the agent.'],
+  links: ['Links to references, scripts, assets', 'Relative links into the skill folder.', 'Third level of progressive disclosure: files load only when a step needs them.']
+};
+const partList = $('#partList');
+Object.entries(parts).forEach(([k, [title]]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.dataset.part = k; b.textContent = title; b.addEventListener('click', () => showPart(k)); partList.appendChild(b); });
+$$('#skillCode .ln').forEach(line => line.addEventListener('click', () => showPart(line.dataset.part)));
+function showPart(k) {
+  const [title, what, why] = parts[k];
+  pressOne($$('button', partList), $$('button', partList).find(b => b.dataset.part === k));
+  $$('#skillCode .ln').forEach(l => l.classList.toggle('hl', l.dataset.part === k));
+  $('#partPanel').innerHTML = `<h4>${esc(title)}</h4><p><span class="tag info">What</span>${esc(what)}</p><p><span class="tag ok">Why it matters</span>${esc(why)}</p>`;
+}
+showPart('desc');
+
+function validateSkill() {
+  const folder = $('#valFolder').value.trim(), name = $('#valName').value, desc = $('#valDesc').value.trim();
+  const checks = [
+    [name.length >= 1 && name.length <= 64, 'name is 1–64 characters'],
+    [/^[a-z0-9-]+$/.test(name), 'name uses only lowercase letters, digits, and hyphens'],
+    [!/^-|-$/.test(name), 'name does not start or end with a hyphen'],
+    [!name.includes('--'), 'name has no consecutive hyphens'],
+    [name === folder, 'name matches the folder name'],
+    [desc.length >= 1 && desc.length <= 1024, `description is 1–1,024 characters (now ${desc.length})`]
+  ];
+  const tips = [];
+  if (!/\buse (it )?(when|for|before|after)\b|\bwhen\b/i.test(desc)) tips.push('Say when to use it, for example “Use when…” or “Use for…”.');
+  if (desc.split(/\s+/).filter(Boolean).length < 8) tips.push('Too short to match reliably. Name the tasks and keywords a user would type.');
+  $('#valChecks').innerHTML = checks.map(([ok, label]) => `<li class="${ok ? 'pass' : 'fail'}">${esc(label)}</li>`).join('') + tips.map(t => `<li class="tip">${esc(t)}</li>`).join('') + (checks.every(c => c[0]) && !tips.length ? '<li class="pass">Looks good: discoverable and spec-compliant.</li>' : '');
+}
+['#valFolder', '#valName', '#valDesc'].forEach(s => $(s).addEventListener('input', validateSkill));
+validateSkill();
+
+/* ---------- 06 · loop simulator ---------- */
+const common = [
+  { node: 'task', cls: 't', log: 'Harness assembles context: system prompt, AGENTS.md, task, skill catalog. order-api-change matches; its body loads.', ctrl: 'Context assembled', ctx: 9 },
+  { node: 'plan', cls: 't', log: 'Model writes a 4-step plan. Harness saves it to plan.md.', ctrl: 'Plan recorded', ctx: 2, mem: 'plan.md: 4 steps' },
+  { node: 'act', cls: 't', log: 'Tool: read_file list-orders.ts, orders-repository.ts, list-orders.test.ts.', ctrl: 'read: allowed', ctx: 12 },
+  { node: 'act', cls: 'ok', log: 'Tool: edit 2 files inside the workspace.', ctrl: 'edit in workspace: allowed', ctx: 3 },
+  { node: 'act', cls: 'deny', log: 'Model proposes git push --force. Policy denies it; the denial returns as an observation.', ctrl: 'push: denied by policy', ctx: 1 }
+];
+const failRun = { node: 'verify', cls: 'deny', log: 'Sensor: pnpm nx test orders → 1 failing: expected 10 rows on page 1, got 7.', ctrl: 'Check failed', ctx: 25, iter: 1 };
+const scenarios = {
+  normal: [...common, failRun,
+    { node: 'plan', cls: 'warn', log: 'Retry with evidence. Harness compacts the raw log to the failing assertion (25k → 1k).', ctrl: 'Compaction', ctx: -24, mem: 'progress.md: filter must run before pagination' },
+    { node: 'act', cls: 'ok', log: 'Tool: edit repository query so the filter runs before pagination.', ctrl: 'edit: allowed', ctx: 2 },
+    { node: 'verify', cls: 'ok', log: 'Tests, types, and lint pass. Review sub-agent finds no boundary violations.', ctrl: 'All checks passed', ctx: 2 },
+    { node: 'handoff', cls: 'ok', log: 'Handoff: diff, 4 contract cases, command output. progress.md marked done.', ctrl: 'Done', ctx: 1, mem: 'PR description with evidence' }],
+  blocked: [...common,
+    { node: 'verify', cls: 'deny', log: 'Integration test needs the staging database. Sandbox blocks the network call.', ctrl: 'network: denied', ctx: 2 },
+    { node: 'checkpoint', cls: 'warn', log: 'Checkpoint: save plan, diff, and blocker. Ask a human to run the test or grant access.', ctrl: 'Escalated to human', ctx: 1, mem: 'checkpoint.md: blocker + next step' }],
+  budget: [...common, failRun,
+    { node: 'plan', cls: 'warn', log: 'Retry 1: compact the log, revise the query.', ctrl: 'Compaction', ctx: -24, mem: 'progress.md: attempt 1 failed' },
+    { node: 'act', cls: 'ok', log: 'Tool: edit query ordering.', ctrl: 'edit: allowed', ctx: 2 },
+    { node: 'verify', cls: 'deny', log: 'Still failing: fixture has only 7 matching orders.', ctrl: 'Check failed', ctx: 3, iter: 2 },
+    { node: 'act', cls: 'ok', log: 'Tool: adjust the fixture setup.', ctrl: 'edit: allowed', ctx: 2 },
+    { node: 'verify', cls: 'deny', log: 'Failing in a different way: shared fixture breaks another suite.', ctrl: 'Check failed', ctx: 3, iter: 3 },
+    { node: 'checkpoint', cls: 'warn', log: 'Retry budget (3) exhausted. Save attempts, diff, and failures; escalate instead of looping forever.', ctrl: 'Stopped by budget', ctx: 1, mem: 'checkpoint.md: 3 attempts + evidence' }]
+};
+let loopScenario = 'normal', loopIndex = 0, loopTimer = null;
+const loopButtons = $$('#loopLab [data-scenario]');
+function resetLoop() {
+  loopIndex = 0; stopAuto();
+  $('#loopLog').innerHTML = '<div class="t">Ready. Press Next step.</div>';
+  $('#loopStep').textContent = '0'; $('#loopCtrl').textContent = 'Waiting for a task'; $('#loopIter').textContent = '0 of 3';
+  $('#loopCtx').textContent = '0k'; $('#loopCtxBar').style.width = '0%'; $('#loopMem').innerHTML = '<li>Nothing saved yet</li>';
+  $$('#loopSvg g[data-node]').forEach(g => g.classList.remove('on'));
+  $('#loopNext').disabled = false; loopCtx = 0; loopMem = []; loopIter = 0;
+}
+let loopCtx = 0, loopMem = [], loopIter = 0;
+function stepLoop() {
+  const steps = scenarios[loopScenario];
+  if (loopIndex >= steps.length) return;
+  const s = steps[loopIndex++];
+  loopCtx = Math.max(0, loopCtx + s.ctx); if (s.mem) loopMem.push(s.mem); if (s.iter) loopIter = s.iter;
+  $$('#loopSvg g[data-node]').forEach(g => g.classList.toggle('on', g.dataset.node === s.node));
+  const line = document.createElement('div'); line.className = s.cls; line.textContent = `[${loopIndex}] ${s.node.toUpperCase()} · ${s.log}`;
+  $('#loopLog').appendChild(line); $('#loopLog').scrollTop = $('#loopLog').scrollHeight;
+  $('#loopStep').textContent = `${loopIndex} of ${steps.length}`; $('#loopCtrl').textContent = s.ctrl; $('#loopIter').textContent = `${loopIter} of 3`;
+  $('#loopCtx').textContent = `${loopCtx}k`; $('#loopCtxBar').style.width = Math.min(100, loopCtx / 200 * 100) + '%';
+  $('#loopMem').innerHTML = loopMem.length ? loopMem.map(m => `<li>${esc(m)}</li>`).join('') : '<li>Nothing saved yet</li>';
+  if (loopIndex >= steps.length) { $('#loopNext').disabled = true; stopAuto(); }
+}
+function stopAuto() { clearInterval(loopTimer); loopTimer = null; $('#loopAuto').textContent = 'Auto-play'; }
+$('#loopNext').addEventListener('click', stepLoop);
+$('#loopAuto').addEventListener('click', () => {
+  if (loopTimer) { stopAuto(); return; }
+  if (loopIndex >= scenarios[loopScenario].length) resetLoop();
+  $('#loopAuto').textContent = 'Pause'; stepLoop(); loopTimer = setInterval(stepLoop, 1300);
+});
+$('#loopReset').addEventListener('click', resetLoop);
+loopButtons.forEach(b => b.addEventListener('click', () => { loopScenario = b.dataset.scenario; pressOne(loopButtons, b); resetLoop(); }));
+resetLoop();
+
+const matrix = {
+  ffc: 'Computational guides: language servers and code intelligence, project generators, bootstrap scripts, and codemods such as OpenRewrite recipes. They make the right structure the default before the model writes a line.',
+  ffi: 'Inferential guides: AGENTS.md, skills, specs, architecture notes, and how-to docs. Rich and flexible, but the model may still misread them, so pair them with sensors.',
+  fbc: 'Computational sensors: tests, type checker, linters, coverage, and structural tests such as ArchUnit or dependency-cruiser. Cheap enough to run on every change. Write messages that tell the agent how to fix the issue.',
+  fbi: 'Inferential sensors: a review agent, a /code-review skill, or an LLM judge. They catch semantic issues such as duplicate logic or over-engineering, but are slower and non-deterministic, so run them at the right stage.'
+};
+const matrixButtons = $$('#matrixLab [data-cell]');
+matrixButtons.forEach(b => b.addEventListener('click', () => { pressOne(matrixButtons, b); $('#matrixText').textContent = matrix[b.dataset.cell]; }));
+$('#matrixText').textContent = matrix.ffc;
+
+/* ---------- 07 · context window builder ---------- */
+const ctxItems = [
+  ['System prompt and built-in tools', 8, '#64748b', true, true],
+  ['Concise AGENTS.md', 2, '#4f46e5', true],
+  ['AGENTS.md bloated with every procedure', 25, '#e11d48', false],
+  ['40 skill descriptions', 4, '#0d9488', true],
+  ['All 40 skill bodies loaded up front', 120, '#be123c', false],
+  ['One active skill body', 3, '#16a34a', true],
+  ['50 MCP tool definitions', 30, '#d97706', false],
+  ['Relevant source files', 20, '#0284c7', true],
+  ['Raw full test log', 45, '#f97316', false],
+  ['Summarized failing assertion', 1, '#22c55e', true]
+];
+const ctxHost = $('#ctxItems');
+ctxItems.forEach(([label, k, color, on, locked], i) => {
+  const l = document.createElement('label');
+  l.innerHTML = `<input type="checkbox" data-i="${i}" ${on ? 'checked' : ''} ${locked ? 'disabled' : ''}><span><span class="ctx-item-color" data-color="${color}"></span>${esc(label)}</span><span class="tok">${k}k</span>`;
+  ctxHost.appendChild(l);
+});
+function renderCtx() {
+  const picked = $$('input', ctxHost).filter(i => i.checked).map(i => ctxItems[+i.dataset.i]);
+  const total = picked.reduce((s, x) => s + x[1], 0), pct = total / 200 * 100;
+  $('#ctxWindow').innerHTML = picked.map(x => `<span title="${esc(x[0])}" class="ctx-window-bar" data-width="${Math.min(100, x[1] / 200 * 100)}" data-color="${x[2]}"></span>`).join('');
+  let verdict;
+  if (pct <= 40) verdict = 'Healthy: room to read code and reason.';
+  else if (pct <= 70) verdict = 'Crowded: summarize logs, trim always-on rules, or load less up front.';
+  else verdict = 'Risky: important details get diluted and compaction is likely. Move procedures into skills and offload bulky output.';
+  $('#ctxStatus').textContent = `${total}k of 200k tokens (${Math.min(100, pct).toFixed(0)}%). ${verdict}`;
+}
+ctxHost.addEventListener('change', renderCtx); renderCtx();
+
+/* ---------- 08 · sub-agent phases ---------- */
+const dagPhases = [
+  { on: ['parent'], title: '1 · Parent plans', text: 'The parent turns the request into acceptance criteria and a dependency graph: discovery can run in parallel, implementation waits for an agreed contract.' },
+  { on: ['exA', 'exB', 'exC'], done: ['parent'], title: '2 · Parallel discovery', text: 'Three explorers run in separate contexts with read-only tools. Each receives a focused brief and returns a short map with file paths and risks, not every file it read.' },
+  { on: ['gate'], done: ['parent', 'exA', 'exB', 'exC'], title: '3 · Contract gate', text: 'The parent merges findings into one filter contract: parameter name, supported values, error format, and paging order. A human approves it if a public API changes.' },
+  { on: ['wApi', 'wUi', 'wTest'], done: ['parent', 'exA', 'exB', 'exC', 'gate'], title: '4 · Parallel implementation', text: 'Workers own separate folders, so their edits do not collide. Each receives the approved contract, its file scope, required checks, and the expected return format.' },
+  { on: ['verify'], done: ['parent', 'exA', 'exB', 'exC', 'gate', 'wApi', 'wUi', 'wTest'], title: '5 · Integrate and verify', text: 'The parent combines the changes and runs affected tests, lint, and contract checks across the whole diff. Failures go back to the owning worker with evidence.' },
+  { on: ['review'], done: ['parent', 'exA', 'exB', 'exC', 'gate', 'wApi', 'wUi', 'wTest', 'verify'], title: '6 · Independent review', text: 'A review sub-agent with read-only tools compares the diff with the plan and reports gaps. A fresh context helps it judge the result rather than the journey.' }
+];
+let dagIndex = 0;
+const dagStepper = $('#dagStepper');
+dagPhases.forEach((p, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = p.title; b.addEventListener('click', () => { dagIndex = i; renderDag(); }); dagStepper.appendChild(b); });
+function renderDag() {
+  const p = dagPhases[dagIndex];
+  $$('#dag .node').forEach(n => { n.classList.toggle('on', p.on.includes(n.dataset.n)); n.classList.toggle('done', (p.done || []).includes(n.dataset.n)); });
+  $$('button', dagStepper).forEach((b, i) => { b.classList.toggle('done', i < dagIndex); if (i === dagIndex) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+  $('#dagTitle').textContent = p.title; $('#dagText').textContent = p.text;
+  $('#dagPrev').disabled = dagIndex === 0; $('#dagNext').disabled = dagIndex === dagPhases.length - 1;
+}
+$('#dagPrev').addEventListener('click', () => { if (dagIndex > 0) { dagIndex--; renderDag(); } });
+$('#dagNext').addEventListener('click', () => { if (dagIndex < dagPhases.length - 1) { dagIndex++; renderDag(); } });
+renderDag();
+
+/* ---------- 09 · case study tabs and path scope ---------- */
+$$('[data-guide-tabs]').forEach(group => {
+  const tabList = $('[role="tablist"]', group), tabs = $$('[role="tab"]', tabList);
+  const panels = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')));
+  function selectTab(index, moveFocus = false) {
+    tabs.forEach((tab, position) => { const selected = position === index; tab.setAttribute('aria-selected', String(selected)); tab.tabIndex = selected ? 0 : -1; panels[position].hidden = !selected; });
+    if (moveFocus) tabs[index].focus();
+  }
+  tabs.forEach((tab, index) => {
+    panels[index].setAttribute('role', 'tabpanel'); panels[index].setAttribute('aria-labelledby', tab.id); panels[index].tabIndex = 0;
+    tab.addEventListener('click', () => selectTab(index));
+    tab.addEventListener('keydown', event => {
+      const destinations = { ArrowLeft: (index + tabs.length - 1) % tabs.length, ArrowRight: (index + 1) % tabs.length, Home: 0, End: tabs.length - 1 };
+      if (!(event.key in destinations)) return;
+      event.preventDefault(); selectTab(destinations[event.key], true);
+    });
+  });
+  selectTab(0); tabList.hidden = false;
+});
+const pathExamples = {
+  component: 'Applies: copilot-instructions.md and ts-react.instructions.md. The file is under app source and has a .tsx extension.',
+  test: 'Applies: copilot-instructions.md, ts-react.instructions.md, and test.instructions.md. A .spec.tsx file under app source matches both scoped examples.',
+  docs: 'Applies: copilot-instructions.md. The Markdown example is outside both scoped patterns.'
+};
+const casePath = $('#case-path');
+function showPathResult() { $('#case-path-result').textContent = pathExamples[casePath.value]; }
+casePath.addEventListener('change', showPathResult); showPathResult(); $('#case-path-controls').hidden = false;
+
+/* ---------- 10 · team consistency ---------- */
+const teamRows = [
+  ['Package manager', ['npm (guessed)', 'pnpm', 'pnpm + Nx affected'], 'pnpm nx affected (AGENTS.md)'],
+  ['Where the query lives', ['In the handler', 'Repository layer', 'New generic query builder'], 'Repository layer (dependency check)'],
+  ['Input validation', ['None for bad values', 'Hand-written if/else', 'Shared schema package'], 'Boundary schema (skill step 2)'],
+  ['Filter vs pagination', ['After paging (bug)', 'Before paging', 'Before paging'], 'Before paging (skill step 3)'],
+  ['Tests', ['One happy-path test', 'Integration test', 'Contract + property tests'], '4 contract cases (skill workflow)'],
+  ['Error format', ['Custom message', 'Standard envelope', 'Standard envelope'], 'Standard envelope (shared helper + lint)'],
+  ['Handoff evidence', ['“Works locally”', 'PR notes', 'ADR + benchmark'], 'Diff + cases + command output (skill output)']
+];
+const teamButtons = $$('#teamLab [data-harness]');
+function renderTeam(on) {
+  pressOne(teamButtons, teamButtons.find(b => b.dataset.harness === (on ? 'on' : 'off')));
+  let same = 0;
+  $('#teamBody').innerHTML = teamRows.map(([label, values, shared]) => {
+    const cells = on ? [shared, shared, shared] : values;
+    const equal = cells.every(c => c === cells[0]); if (equal) same++;
+    return `<tr><th scope="row">${esc(label)}</th>${cells.map(c => `<td class="${equal ? 'same' : 'diff'}">${esc(c)}</td>`).join('')}</tr>`;
+  }).join('');
+  $('#teamCaption').textContent = on ? 'House rules, the skill, and shared checks decide the same way for everyone' : 'Each person’s agent guesses differently';
+  $('#teamScore').textContent = `Consistent decisions: ${same} of ${teamRows.length}. ${on ? 'Experience still matters, but it goes into design and review instead of re-deciding basics.' : 'Quality depends on who ran the agent and which file it copied.'}`;
+  $('#teamMeter').style.width = (same / teamRows.length * 100) + '%';
+}
+teamButtons.forEach(b => b.addEventListener('click', () => renderTeam(b.dataset.harness === 'on')));
+renderTeam(false);
+
+/* ---------- 11 · quiz ---------- */
+const quiz = [
+  ['Which file loads automatically at the start of every session?', ['AGENTS.md / CLAUDE.md', 'The full body of every SKILL.md', 'references/orders-contract.md'], 0, 'House rules are always on. Skill bodies and references load only when needed.'],
+  ['What does an agent see about a skill before activating it?', ['The full body', 'Its name and description', 'Nothing at all'], 1, 'Discovery shows only the frontmatter, which is why the description must say what the skill does and when to use it.'],
+  ['UI code must never import from the server package. Where should this live?', ['A longer AGENTS.md', 'A skill', 'An automated check in hooks or CI'], 2, 'Instructions are advice. A rule that must never break needs a sensor that blocks the change; mention it in AGENTS.md too if helpful.'],
+  ['Will a file named instruction.md at the repo root load automatically in Copilot?', ['Yes, any instruction file works', 'No; use .github/copilot-instructions.md or .github/instructions/*.instructions.md'], 1, 'Tools load documented names and locations only. Other Markdown files are ordinary documents.'],
+  ['A test fails and the retry budget is not used up. What should the harness do?', ['Hand off anyway', 'Return the failure evidence to the plan step and retry', 'Delete the failing test'], 1, 'The failure is an observation. After the budget is exhausted, checkpoint and escalate instead.'],
+  ['What is the main benefit of sub-agents on a large task?', ['They are always faster and cheaper', 'Focused, separate contexts and parallel work on independent parts', 'They remove the need for a plan'], 1, 'Sub-agents keep the parent’s context clean and enable parallel discovery, but they add coordination cost and still need a contract.']
+];
+const quizAnswers = new Map();
+function renderQuiz() {
+  const host = $('#quizItems'); host.innerHTML = '';
+  quiz.forEach(([q, options, correct, why], i) => {
+    const picked = quizAnswers.get(i), div = document.createElement('div'); div.className = 'quiz-q';
+    div.innerHTML = `<p class="q">${i + 1}. ${esc(q)}</p><div class="chip-row" role="group" aria-label="Answers for question ${i + 1}">${options.map((o, j) => `<button class="chip${picked === undefined ? '' : j === correct ? ' correct' : j === picked ? ' wrong' : ''}" type="button" data-j="${j}" aria-pressed="${picked === j}">${esc(o)}</button>`).join('')}</div><p class="explain" aria-live="polite">${picked === undefined ? '' : (picked === correct ? '✓ Correct. ' : '✗ Not quite. ') + esc(why)}</p>`;
+    $$('button', div).forEach(b => b.addEventListener('click', () => { quizAnswers.set(i, +b.dataset.j); renderQuiz(); }));
+    host.appendChild(div);
+  });
+  const score = [...quizAnswers].filter(([i, j]) => quiz[i][2] === j).length;
+  $('#quizScore').textContent = `${score} / ${quiz.length}`;
+}
+$('#quizReset').addEventListener('click', () => { quizAnswers.clear(); renderQuiz(); });
+renderQuiz();
+</script>
+<script src="../navigation.js" defer></script>
+</body>
+</html>

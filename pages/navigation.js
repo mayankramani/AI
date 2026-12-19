@@ -29,7 +29,6 @@
           ["Loop Engineering", "loop-engineering-zero-to-hero.html"],
           ["Agent Skills & Harness", "Agent-skill-harness.html"],
           ["AI-Native SDLC", "ai-native-sdlc-zero-to-hero.html"],
-          ["Agent Skills Learning Path", "agent-skills-learning-path.html"],
         ].map(([label, href]) => [label, isAiPage ? href : `pages/AI/${href}`]),
       ];
 
