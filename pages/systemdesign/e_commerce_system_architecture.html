@@ -14,6 +14,42 @@
 <link rel="stylesheet" href="../shared.css">
 <link rel="stylesheet" href="e_commerce_system_architecture.page.css">
 <link rel="stylesheet" href="../inline-styles.css">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+.ecom-page .diagram-card h4{text-align:left}.ecom-page .caption{color:var(--ink-dim);font-size:.82rem;font-style:italic;margin-top:.75rem}
+.hld-controls,.flow-controls,.phase-controls{display:flex;flex-wrap:wrap;gap:.55rem;margin:1.2rem 0}
+.hld-node,.flow-step,.phase-btn{border:1px solid var(--border-strong);background:var(--bg-card);border-radius:10px;color:var(--ink);padding:.65rem .85rem;font-family:var(--mono);font-size:.76rem;cursor:pointer;transition:var(--transition)}
+.hld-node:hover,.hld-node.active,.flow-step:hover,.flow-step.active,.phase-btn:hover,.phase-btn.active{border-color:var(--brand);background:var(--brand-soft);color:var(--brand);transform:translateY(-2px)}
+.hld-detail,.flow-detail,.phase-detail{min-height:150px;background:var(--bg-card);border:1px solid var(--border);border-left:4px solid var(--brand);border-radius:12px;padding:1.2rem 1.35rem;box-shadow:var(--shadow-card)}
+.hld-detail h4,.flow-detail h4,.phase-detail h4{color:var(--brand);margin-bottom:.45rem}
+.hld-detail p,.flow-detail p,.phase-detail p{color:var(--ink-muted);font-size:.9rem}
+.hld-svg{overflow-x:auto}.hld-svg svg{min-width:850px}
+.hld-svg .node rect{transition:var(--transition)}.hld-svg .node:hover rect,.hld-svg .node.active rect{stroke:var(--brand);stroke-width:3;filter:drop-shadow(0 5px 8px rgba(79,70,229,.18))}
+.hld-svg .node{cursor:pointer}
+.capacity-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin:1.6rem 0}
+@media(max-width:900px){.capacity-grid{grid-template-columns:1fr 1fr}.hld-svg svg{min-width:760px}}
+@media(max-width:600px){.capacity-grid{grid-template-columns:1fr}}
+.capacity-card{background:var(--bg-card);border:1px solid var(--border);border-top:3px solid var(--brand);border-radius:12px;padding:1.15rem;box-shadow:var(--shadow-sm)}
+.capacity-card .k{font-family:var(--mono);font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-dim)}.capacity-card .v{font-family:var(--display);font-size:1.55rem;font-weight:800;color:var(--brand);margin:.25rem 0}.capacity-card p{font-size:.82rem;color:var(--ink-muted)}
+.math{font-family:var(--mono);background:var(--brand-soft);color:var(--brand);border-radius:8px;padding:.75rem 1rem;margin:.7rem 0;overflow-x:auto}
+.qa-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;margin:1.5rem 0}.qa-grid details{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:1rem 1.1rem}.qa-grid summary{cursor:pointer;font-family:var(--display);font-weight:700;color:var(--ink)}.qa-grid details p{padding-top:.75rem;color:var(--ink-muted);font-size:.9rem}
+@media(max-width:800px){.qa-grid{grid-template-columns:1fr}}
+.timeline{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin:1.5rem 0}.timeline article{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:1.2rem}.timeline article:first-child{border-top:3px solid var(--amber)}.timeline article:nth-child(2){border-top:3px solid var(--brand)}.timeline article:nth-child(3){border-top:3px solid var(--green)}.timeline .time{font-family:var(--mono);font-size:.7rem;color:var(--ink-dim)}.timeline h4{margin:.25rem 0}.timeline p{font-size:.88rem;color:var(--ink-muted)}
+@media(max-width:900px){.timeline{grid-template-columns:1fr}}
+.aws-map,.aws-flow{overflow-x:auto}
+.aws-map svg,.aws-flow svg{min-width:900px}
+.aws-controls{display:flex;flex-wrap:wrap;gap:.55rem;margin:1.2rem 0}
+.aws-node{border:1px solid var(--border-strong);background:var(--bg-card);border-radius:10px;color:var(--ink);padding:.65rem .85rem;font-family:var(--mono);font-size:.76rem;cursor:pointer;transition:var(--transition)}
+.aws-node:hover,.aws-node.active{border-color:var(--brand);background:var(--brand-soft);color:var(--brand);transform:translateY(-2px)}
+.aws-map .node{cursor:pointer}.aws-map .node rect{transition:var(--transition)}.aws-map .node:hover rect,.aws-map .node.active rect{stroke:var(--brand);stroke-width:3;filter:drop-shadow(0 5px 8px rgba(79,70,229,.18))}
+.aws-detail{min-height:150px;background:var(--bg-card);border:1px solid var(--border);border-left:4px solid var(--brand);border-radius:12px;padding:1.2rem 1.35rem;box-shadow:var(--shadow-card)}
+.aws-detail h4{color:var(--brand);margin-bottom:.45rem}.aws-detail p{color:var(--ink-muted);font-size:.9rem}
+.metric-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.9rem;margin:1.5rem 0}.metric-grid article{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:1rem}.metric-grid .metric-name{font-family:var(--display);font-weight:700}.metric-grid .metric-value{color:var(--brand);font-family:var(--mono);font-size:.85rem;margin:.35rem 0}.metric-grid p{font-size:.78rem;color:var(--ink-muted)}
+@media(max-width:900px){.metric-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.metric-grid{grid-template-columns:1fr}}
+.slo-note{background:var(--rose-soft);border:1px solid rgba(225,29,72,.22);border-left:4px solid var(--rose);border-radius:12px;padding:1rem 1.2rem;margin:1.3rem 0;color:var(--ink-muted)}
+</style>
 </head>
 <body class="ecom-page">
 <nav aria-label="Article navigation">
@@ -23,10 +59,10 @@
   </div>
   <ul class="nav-links">
     <li><a href="../../index.html">← Learning Hub</a></li>
-    <li><a href="#hld">HLD</a></li><li><a href="#components">Components</a></li><li><a href="#persistence">Persistence</a></li>
+    <li><a href="#hld">HLD</a></li><li><a href="#components">Components</a></li><li><a href="#aws">AWS Implementation</a></li><li><a href="#persistence">Persistence</a></li>
     <li><a href="#checkout">Checkout</a></li><li><a href="#capacity">Capacity</a></li><li><a href="#sharding">Sharding</a></li>
     <li><a href="#resilience">Resilience</a></li><li><a href="#load-balancing">Load Balancing</a></li><li><a href="#tradeoffs">Trade-offs</a></li><li><a href="#slo">SLOs</a></li>
-    <li><a href="#security">Security</a></li><li><a href="#analytics">Analytics</a></li><li><a href="#flash-sale">Flash Sale</a></li>
+    <li><a href="#security">Security</a></li><li><a href="#analytics">Analytics</a></li><li><a href="#flash-sale">Flash Sale</a></li><li><a href="#aws">AWS</a></li>
   </ul>
 </nav>
 <div class="progress-bar" id="progressBar"></div>
@@ -173,8 +209,177 @@
   </tbody></table></div>
 </section>
 
+<div class="section-divider fade-in" id="aws">
+  <span class="level-pill lvl-expert">Expert</span><div class="section-number">03</div>
+  <h2>AWS-Native Implementation</h2>
+  <p>Map the architecture onto AWS-managed services while preserving the original boundaries: edge delivery, ECS/Fargate services, strong inventory consistency, Redis acceleration, durable events and isolated payment access.</p>
+</div>
+<section class="fade-in">
+  <div class="diagram-card">
+    <h4>Interactive AWS reference architecture</h4>
+    <div class="aws-controls" id="awsControls">
+      <button class="aws-node" data-aws="edge">Route 53 · CloudFront · WAF</button>
+      <button class="aws-node" data-aws="ecs">ECS / Fargate</button>
+      <button class="aws-node" data-aws="redis">ElastiCache Redis</button>
+      <button class="aws-node" data-aws="aurora">Aurora PostgreSQL</button>
+      <button class="aws-node" data-aws="search">OpenSearch</button>
+      <button class="aws-node" data-aws="msk">Amazon MSK</button>
+      <button class="aws-node" data-aws="storage">S3 · DynamoDB · SQS</button>
+      <button class="aws-node" data-aws="security">Cognito · KMS · Secrets</button>
+    </div>
+    <div class="aws-map">
+      <svg viewBox="0 0 1120 610" role="img" aria-label="AWS implementation of the e-commerce system architecture">
+        <g class="node" data-node="edge">
+          <rect x="20" y="35" width="170" height="92" rx="12" fill="#fff7ed" stroke="#d97706"/>
+          <text x="105" y="64" text-anchor="middle" class="svg-text" style="fill:#b45309">Global Edge</text>
+          <text x="105" y="88" text-anchor="middle" class="svg-text-sm">Route 53 · CloudFront</text>
+          <text x="105" y="108" text-anchor="middle" class="svg-text-sm">AWS WAF · Shield</text>
+        </g>
+        <g class="node" data-node="edge">
+          <rect x="220" y="35" width="150" height="92" rx="12" fill="#fff7ed" stroke="#d97706"/>
+          <text x="295" y="64" text-anchor="middle" class="svg-text" style="fill:#b45309">API Entry</text>
+          <text x="295" y="88" text-anchor="middle" class="svg-text-sm">API Gateway</text>
+          <text x="295" y="108" text-anchor="middle" class="svg-text-sm">ALB + Cognito</text>
+        </g>
+
+        <g class="node" data-node="ecs">
+          <rect x="420" y="20" width="240" height="330" rx="14" fill="#f0fdf4" stroke="#16a34a"/>
+          <text x="540" y="48" text-anchor="middle" class="svg-text" style="fill:#15803d">ECS on AWS Fargate</text>
+          <rect x="445" y="68" width="190" height="34" rx="7" fill="#dcfce7" stroke="#16a34a"/><text x="540" y="90" text-anchor="middle" class="svg-text-sm">User / Auth / Catalog</text>
+          <rect x="445" y="112" width="190" height="34" rx="7" fill="#dcfce7" stroke="#16a34a"/><text x="540" y="134" text-anchor="middle" class="svg-text-sm">Search / Cart / Inventory</text>
+          <rect x="445" y="156" width="190" height="34" rx="7" fill="#dcfce7" stroke="#16a34a"/><text x="540" y="178" text-anchor="middle" class="svg-text-sm">Order / Payment / Notify</text>
+          <rect x="445" y="200" width="190" height="34" rx="7" fill="#f8fafc" stroke="#475569"/><text x="540" y="222" text-anchor="middle" class="svg-text-sm">Service Connect / App Mesh</text>
+          <rect x="445" y="244" width="190" height="34" rx="7" fill="#eff6ff" stroke="#0284c7"/><text x="540" y="266" text-anchor="middle" class="svg-text-sm">Private subnets · 2 AZs</text>
+          <rect x="445" y="288" width="190" height="34" rx="7" fill="#fff7ed" stroke="#d97706"/><text x="540" y="310" text-anchor="middle" class="svg-text-sm">ALB target groups · HPA</text>
+        </g>
+
+        <g class="node" data-node="redis">
+          <rect x="700" y="20" width="180" height="96" rx="12" fill="#fff1f3" stroke="#e11d48"/>
+          <text x="790" y="50" text-anchor="middle" class="svg-text" style="fill:#be123c">ElastiCache for Redis</text>
+          <text x="790" y="74" text-anchor="middle" class="svg-text-sm">Catalog · Cart · Sessions</text>
+          <text x="790" y="94" text-anchor="middle" class="svg-text-sm">Inventory Lua · Cluster mode</text>
+        </g>
+
+        <g class="node" data-node="aurora">
+          <rect x="700" y="140" width="180" height="108" rx="12" fill="#eff6ff" stroke="#0284c7"/>
+          <text x="790" y="168" text-anchor="middle" class="svg-text" style="fill:#0369a1">Aurora PostgreSQL</text>
+          <text x="790" y="192" text-anchor="middle" class="svg-text-sm">User · Inventory · Orders</text>
+          <text x="790" y="212" text-anchor="middle" class="svg-text-sm">Writer + Multi-AZ readers</text>
+          <text x="790" y="232" text-anchor="middle" class="svg-text-sm">RPO 0 / automated failover</text>
+        </g>
+
+        <g class="node" data-node="search">
+          <rect x="700" y="272" width="180" height="78" rx="12" fill="#f0fdfa" stroke="#0d9488"/>
+          <text x="790" y="300" text-anchor="middle" class="svg-text" style="fill:#0f766e">Amazon OpenSearch</text>
+          <text x="790" y="324" text-anchor="middle" class="svg-text-sm">Search · Vector · Analytics</text>
+          <text x="790" y="344" text-anchor="middle" class="svg-text-sm">DMS / Lambda CDC</text>
+        </g>
+
+        <g class="node" data-node="msk">
+          <rect x="420" y="390" width="240" height="98" rx="12" fill="#ede9fe" stroke="#7c3aed"/>
+          <text x="540" y="418" text-anchor="middle" class="svg-text" style="fill:#6d28d9">Amazon MSK</text>
+          <text x="540" y="442" text-anchor="middle" class="svg-text-sm">Order · Payment · Inventory topics</text>
+          <text x="540" y="462" text-anchor="middle" class="svg-text-sm">Sagas · CDC · DLQ → SQS</text>
+        </g>
+
+        <g class="node" data-node="storage">
+          <rect x="700" y="390" width="180" height="98" rx="12" fill="#f8fafc" stroke="#475569"/>
+          <text x="790" y="418" text-anchor="middle" class="svg-text">DynamoDB / S3 / SQS</text>
+          <text x="790" y="442" text-anchor="middle" class="svg-text-sm">Catalog · Media · Queues</text>
+          <text x="790" y="462" text-anchor="middle" class="svg-text-sm">Outbox · Claim Check</text>
+        </g>
+
+        <g class="node" data-node="security">
+          <rect x="920" y="35" width="180" height="180" rx="12" fill="#fff1f3" stroke="#e11d48" stroke-dasharray="5 4"/>
+          <text x="1010" y="64" text-anchor="middle" class="svg-text" style="fill:#be123c">Security Plane</text>
+          <text x="1010" y="92" text-anchor="middle" class="svg-text-sm">Cognito / JWT / ACM</text>
+          <text x="1010" y="116" text-anchor="middle" class="svg-text-sm">KMS · Secrets Manager</text>
+          <text x="1010" y="140" text-anchor="middle" class="svg-text-sm">IAM · WAF · Shield</text>
+          <text x="1010" y="164" text-anchor="middle" class="svg-text-sm">CloudWatch · X-Ray</text>
+          <text x="1010" y="188" text-anchor="middle" class="svg-text-sm">GuardDuty · Security Hub</text>
+        </g>
+
+        <g class="node" data-node="external">
+          <rect x="920" y="250" width="180" height="238" rx="12" fill="#f8fafc" stroke="#475569" stroke-dasharray="5 4"/>
+          <text x="1010" y="278" text-anchor="middle" class="svg-text">External / PCI Boundary</text>
+          <text x="1010" y="306" text-anchor="middle" class="svg-text-sm">Stripe / Adyen hosted fields</text>
+          <text x="1010" y="330" text-anchor="middle" class="svg-text-sm">PrivateLink / TLS webhooks</text>
+          <text x="1010" y="354" text-anchor="middle" class="svg-text-sm">SES · SNS · Pinpoint</text>
+          <text x="1010" y="378" text-anchor="middle" class="svg-text-sm">Step Functions compensation</text>
+          <text x="1010" y="402" text-anchor="middle" class="svg-text-sm">EventBridge reconciliation</text>
+          <text x="1010" y="426" text-anchor="middle" class="svg-text-sm">CloudWatch alarms</text>
+        </g>
+
+        <path d="M190 81 H220" class="svg-edge-active"/><path d="M370 81 C390 81 400 100 420 100" class="svg-edge-active"/>
+        <path d="M660 100 C680 100 690 70 700 68" class="svg-edge-teal"/>
+        <path d="M660 220 C680 220 690 194 700 194" class="svg-edge"/>
+        <path d="M660 290 C680 290 690 310 700 310" class="svg-edge"/>
+        <path d="M540 350 V390" class="svg-edge-active"/>
+        <path d="M660 420 C680 420 690 420 700 420" class="svg-edge"/>
+        <path d="M880 194 C900 194 900 134 920 134" class="svg-edge-teal"/>
+        <path d="M880 420 C900 420 900 350 920 350" class="svg-edge"/>
+        <rect x="20" y="520" width="1080" height="70" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
+        <text x="40" y="548" class="svg-text" style="fill:#475569">Recommended AWS zones</text>
+        <text x="40" y="574" class="svg-text-sm">Public: CloudFront / Route 53 / WAF · Private ECS: ALB / API Gateway / ECS Fargate · Data: Redis / Aurora / OpenSearch / MSK / S3</text>
+      </svg>
+    </div>
+    <div class="aws-detail" id="awsDetail" aria-live="polite">
+      <h4>AWS implementation strategy</h4>
+      <p>Select an AWS service group. The implementation keeps public and private paths separated, deploys ECS tasks in private subnets across AZs, and isolates transactional databases from analytics.</p>
+    </div>
+  </div>
+
+  <h3>Component-by-component: why, where and when</h3>
+  <div class="prim-grid">
+    <div class="prim-card c-indigo"><div class="prim-icon">🌐</div><h4>Route 53 + CloudFront</h4><div class="prim-sub">edge delivery</div><p><strong>Why:</strong> DNS health routing and global caching reduce origin traffic and latency. <strong>Use here:</strong> Product media, static frontend assets and cacheable catalog responses.</p></div>
+    <div class="prim-card c-amber"><div class="prim-icon">🛡️</div><h4>AWS WAF + Shield</h4><div class="prim-sub">edge protection</div><p><strong>Why:</strong> Blocks bot floods, L7 attacks and volumetric traffic before it reaches compute. <strong>Use here:</strong> Checkout entry, login, cart and flash-sale APIs.</p></div>
+    <div class="prim-card c-sky"><div class="prim-icon">🚪</div><h4>API Gateway / ALB</h4><div class="prim-sub">public ingress</div><p><strong>Why:</strong> Centralizes TLS, routing, throttling and health-aware request delivery. <strong>Use here:</strong> API Gateway for managed APIs/policies; ALB for ECS HTTP service routing.</p></div>
+    <div class="prim-card c-green"><div class="prim-icon">📦</div><h4>ECS on AWS Fargate</h4><div class="prim-sub">application compute</div><p><strong>Why:</strong> Isolated, independently scalable services avoid running every domain on one server. <strong>Use here:</strong> Catalog, Cart, Inventory, Order, Payment and Notification tasks in private subnets.</p></div>
+    <div class="prim-card c-rose"><div class="prim-icon">⚡</div><h4>ElastiCache for Redis</h4><div class="prim-sub">fast state + atomic reservation</div><p><strong>Why:</strong> Sub-millisecond reads and Lua scripts prevent overselling under hot-SKU contention. <strong>Use here:</strong> Catalog cache, sessions, carts and TTL inventory reservations.</p></div>
+    <div class="prim-card c-sky"><div class="prim-icon">🗄️</div><h4>Aurora PostgreSQL</h4><div class="prim-sub">transactional authority</div><p><strong>Why:</strong> ACID transactions, row locking and read replicas preserve exact inventory and order records. <strong>Use here:</strong> User, Pricing, Inventory and Order ledgers.</p></div>
+    <div class="prim-card c-teal"><div class="prim-icon">🔎</div><h4>Amazon OpenSearch</h4><div class="prim-sub">search and hybrid retrieval</div><p><strong>Why:</strong> Full-text, faceted, vector and analytical queries need inverted indexes. <strong>Use here:</strong> Catalog search, typo tolerance, ranking and operational log analytics.</p></div>
+    <div class="prim-card c-indigo"><div class="prim-icon">🌊</div><h4>Amazon MSK</h4><div class="prim-sub">durable event backbone</div><p><strong>Why:</strong> Decouples checkout from notifications and replayable downstream processing. <strong>Use here:</strong> Order, Payment, Inventory and CDC event topics.</p></div>
+  </div>
+
+  <div class="cmp-table-wrap"><table class="cmp-table"><thead><tr><th>Architecture Concern</th><th>AWS Mapping</th><th>Configuration &amp; Reason</th></tr></thead><tbody>
+    <tr><td>Global delivery</td><td>Route 53 + CloudFront + S3 + AWS WAF + Shield</td><td>Geo routing, edge caching and DDoS protection keep static media and semi-static catalog data near users.</td></tr>
+    <tr><td>Ingress</td><td>API Gateway + Application Load Balancer + Cognito</td><td>Use API Gateway for managed API policies and ALB for low-latency HTTP service routing. Validate Cognito JWT scopes or use a separate BFF.</td></tr>
+    <tr><td>Compute</td><td>ECS on AWS Fargate</td><td>Separate ECS services and task autoscaling for Catalog, Cart, Inventory, Order and Payment. Deploy tasks across at least two AZs.</td></tr>
+    <tr><td>Catalog</td><td>DynamoDB or Aurora PostgreSQL; S3 for media</td><td>Choose DynamoDB for highly variable product attributes and massive partition reads. Choose Aurora if joins and relational constraints are required.</td></tr>
+    <tr><td>Hot cache / cart</td><td>Amazon ElastiCache for Redis</td><td>Use cluster mode for catalog/cart scale and Redis functions or Lua for atomic inventory reservation. Persist critical state to Aurora.</td></tr>
+    <tr><td>Inventory and orders</td><td>Aurora PostgreSQL Multi-AZ</td><td>Use row-level locking or optimistic concurrency for authoritative stock and ledger writes. Keep replicas for reads only unless explicitly promoted.</td></tr>
+    <tr><td>Search</td><td>Amazon OpenSearch Service</td><td>Consume DynamoDB/Aurora CDC through DMS or Lambda, maintain search indexes and use OpenSearch vectors where retrieval is required.</td></tr>
+    <tr><td>Events</td><td>Amazon MSK</td><td>Use Kafka-compatible topics for durable order/payment/inventory events, replay and cross-service fan-out. Route poison messages to an SQS DLQ.</td></tr>
+    <tr><td>Notifications / exports</td><td>SNS + SQS + SES / Pinpoint + S3</td><td>Fan out notifications asynchronously. Use the claim-check pattern for large invoices or bulk exports.</td></tr>
+    <tr><td>Secrets / encryption</td><td>IAM, Secrets Manager, ACM, KMS</td><td>Use task roles, no static credentials, certificate management, envelope encryption and short-lived workload identity.</td></tr>
+    <tr><td>Observability</td><td>CloudWatch, X-Ray, OpenSearch</td><td>Publish RED/USE metrics, traces and structured logs. OpenSearch is useful for log analytics if not already the search cluster.</td></tr>
+  </tbody></table></div>
+
+  <h3>Recommended checkout flow on AWS</h3>
+  <div class="aws-flow">
+    <svg viewBox="0 0 1050 220" role="img" aria-label="AWS checkout sequence for TTL reservation and payment">
+      <rect x="20" y="55" width="130" height="48" rx="8" fill="#e1f5fe" stroke="#0284c7"/><text x="85" y="84" text-anchor="middle" class="svg-text">Cart ECS Task</text>
+      <rect x="190" y="55" width="130" height="48" rx="8" fill="#fff1f3" stroke="#e11d48"/><text x="255" y="84" text-anchor="middle" class="svg-text">ElastiCache Redis</text>
+      <rect x="360" y="55" width="130" height="48" rx="8" fill="#eff6ff" stroke="#0284c7"/><text x="425" y="84" text-anchor="middle" class="svg-text">Inventory ECS</text>
+      <rect x="530" y="55" width="130" height="48" rx="8" fill="#eff6ff" stroke="#0284c7"/><text x="595" y="84" text-anchor="middle" class="svg-text">Aurora PostgreSQL</text>
+      <rect x="700" y="55" width="130" height="48" rx="8" fill="#ede9fe" stroke="#7c3aed"/><text x="765" y="84" text-anchor="middle" class="svg-text">MSK / EventBridge</text>
+      <rect x="870" y="55" width="150" height="48" rx="8" fill="#fff7ed" stroke="#d97706"/><text x="945" y="84" text-anchor="middle" class="svg-text">PSP / Step Functions</text>
+      <path d="M150 79 H190" class="svg-edge-active"/><path d="M320 79 H360" class="svg-edge-active"/><path d="M490 79 H530" class="svg-edge"/><path d="M660 79 H700" class="svg-edge-teal"/><path d="M830 79 H870" class="svg-edge-active"/>
+      <text x="525" y="140" text-anchor="middle" class="svg-text-sm">Cart: Redis · Checkout: Lua reserve + TTL · Commit: Aurora transaction + MSK event · Failure: compensating refund/release</text>
+      <rect x="20" y="165" width="1000" height="38" rx="8" fill="#dcfce7" stroke="#16a34a"/><text x="520" y="190" text-anchor="middle" class="svg-text" style="fill:#15803d">Idempotency key in Redis/Aurora · PSPE webhook signature verified · no raw PAN reaches ECS</text>
+    </svg>
+  </div>
+
+  <div class="qa-grid">
+    <details open><summary>Should every service use Aurora?</summary><p>No. Use Aurora for inventory, orders and relational data that need ACID behavior. Use DynamoDB for high-cardinality catalog or session access when key/value is sufficient. Use OpenSearch for search and log/analytics workloads.</p></details>
+    <details><summary>What prevents Redis and Aurora from disagreeing?</summary><p>Redis is the fast reservation and cache plane; Aurora is the reconciliation authority. On payment success, commit in the database, publish an event and reconcile Redis. On database failure, do not advertise stock success; fail closed for reservation.</p></details>
+    <details><summary>How should ECS scale during a flash sale?</summary><p>Pre-scale scheduled capacity before midnight, scale ECS services from CloudWatch or Application Auto Scaling metrics, and keep checkout tasks protected with dedicated capacity and priority.</p></details>
+    <details><summary>How should Kafka-compatible MSK be isolated?</summary><p>Deploy MSK in private subnets, restrict access with IAM/SASL or TLS as appropriate, create a Schema Registry-compatible control, and route poison or exhausted retries to SQS DLQs.</p></details>
+  </div>
+</section>
+
 <div class="section-divider fade-in" id="persistence">
-  <span class="level-pill lvl-inter">Intermediate</span><div class="section-number">03</div>
+  <span class="level-pill lvl-inter">Intermediate</span><div class="section-number">04</div>
   <h2>Polyglot Persistence &amp; Progressive Consistency</h2>
   <p>Use the database that matches the access pattern, not one cross-domain database for every workload.</p>
 </div>
@@ -194,7 +399,7 @@
 </section>
 
 <div class="section-divider fade-in" id="checkout">
-  <span class="level-pill lvl-advanced">Advanced</span><div class="section-number">04</div>
+  <span class="level-pill lvl-advanced">Advanced</span><div class="section-number">05</div>
   <h2>Checkout &amp; Two-Phase TTL Reservation</h2>
   <p>Never lock inventory when a shopper adds to cart. Cart hoarding and bot attacks can deny inventory to real buyers.</p>
 </div>
@@ -229,7 +434,7 @@
 </section>
 
 <div class="section-divider fade-in" id="capacity">
-  <span class="level-pill lvl-inter">Intermediate</span><div class="section-number">05</div>
+  <span class="level-pill lvl-inter">Intermediate</span><div class="section-number">06</div>
   <h2>Capacity Estimation</h2>
   <p>Size the hot reads and write contention first, then provision storage and bandwidth from the 5-year horizon.</p>
 </div>
@@ -265,7 +470,7 @@
 </section>
 
 <div class="section-divider fade-in" id="sharding">
-  <span class="level-pill lvl-advanced">Advanced</span><div class="section-number">06</div>
+  <span class="level-pill lvl-advanced">Advanced</span><div class="section-number">07</div>
   <h2>Data Partitioning &amp; Sharding</h2>
   <p>Choose a shard key that keeps the most common query on one shard and avoids concentrated hot-key writes.</p>
 </div>
@@ -285,7 +490,7 @@
 </section>
 
 <div class="section-divider fade-in" id="resilience">
-  <span class="level-pill lvl-expert">Expert</span><div class="section-number">07</div>
+  <span class="level-pill lvl-expert">Expert</span><div class="section-number">08</div>
   <h2>Failure Modes &amp; Resilience</h2>
   <p>Design for graceful degradation, retry recovery, cache/database faults and regional loss.</p>
 </div>
@@ -307,7 +512,7 @@
     <tr><td>Internal / Cluster</td><td>Gateway → Services / Service → Service</td><td>Per-service logical LB / East-West</td><td>Envoy, Istio/Linkerd, Cilium eBPF</td><td>Independent scaling, health, circuit breaking, mTLS</td></tr>
   </tbody></table></div>
 </section><div class="section-divider fade-in" id="load-balancing">
-  <span class="level-pill lvl-expert">Expert</span><div class="section-number">08</div>
+  <span class="level-pill lvl-expert">Expert</span><div class="section-number">09</div>
   <h2>Tiered Load Balancing &amp; Service Mesh</h2>
   <p>Use shared edge load balancing for North-South traffic and per-service logical load balancing for East-West traffic.</p>
 </div>
@@ -323,7 +528,7 @@
   <p><strong>Dedicated Internal Cloud LBs:</strong> use them only across VPC or cluster boundaries, such as routing into an isolated PCI-DSS Payment cluster.</p>
 </section>
 <div class="section-divider fade-in" id="tradeoffs">
-  <span class="level-pill lvl-advanced">Advanced</span><div class="section-number">09</div>
+  <span class="level-pill lvl-advanced">Advanced</span><div class="section-number">10</div>
   <h2>Staff-Level Architectural Trade-Offs</h2>
   <p>A staff-level design explicitly states what is gained, what is sacrificed and when the alternative should be chosen.</p>
 </div>
@@ -338,7 +543,7 @@
 </section>
 
 <div class="section-divider fade-in" id="slo">
-  <span class="level-pill lvl-expert">Expert</span><div class="section-number">10</div>
+  <span class="level-pill lvl-expert">Expert</span><div class="section-number">11</div>
   <h2>Observability, SLIs, SLOs &amp; Alerting</h2>
   <p>Measure tail latency and revenue journeys, not averages or CPU thresholds alone.</p>
 </div>
@@ -364,7 +569,7 @@
 </section>
 
 <div class="section-divider fade-in" id="security">
-  <span class="level-pill lvl-expert">Expert</span><div class="section-number">11</div>
+  <span class="level-pill lvl-expert">Expert</span><div class="section-number">12</div>
   <h2>Security, Compliance &amp; Attack Mitigation</h2>
   <p>Defense-in-depth means one bypassed control does not give an attacker the full system.</p>
 </div>
@@ -392,7 +597,7 @@
 </section>
 
 <div class="section-divider fade-in" id="analytics">
-  <span class="level-pill lvl-inter">Intermediate</span><div class="section-number">12</div>
+  <span class="level-pill lvl-inter">Intermediate</span><div class="section-number">13</div>
   <h2>Analytics, Funnel Tracking &amp; Event Pipeline</h2>
   <p>Analytical queries must not run against OLTP databases. Capture behavior and revenue as separate event sources and fan out to real-time and batch paths.</p>
 </div>
@@ -424,7 +629,7 @@
 </section>
 
 <div class="section-divider fade-in" id="flash-sale">
-  <span class="level-pill lvl-expert">Expert</span><div class="section-number">13</div>
+  <span class="level-pill lvl-expert">Expert</span><div class="section-number">14</div>
   <h2>Self-Healing &amp; the 12 AM Flash-Sale Playbook</h2>
   <p>Self-healing detects, isolates and recovers automatically. Flash sales also require deliberate pre-warming because reactive autoscaling is too slow.</p>
 </div>
@@ -450,7 +655,7 @@
 </section>
 
 <div class="section-divider fade-in" id="review">
-  <span class="level-pill lvl-beginner">Review</span><div class="section-number">14</div>
+  <span class="level-pill lvl-beginner">Review</span><div class="section-number">15</div>
   <h2>Quick Staff-Interview Questions</h2>
   <p>Use these as a final architecture interview checklist. Every answer should explain the benefit and the cost.</p>
 </div>
@@ -496,6 +701,28 @@ function selectHld(key){
 }
 document.querySelectorAll('.hld-node').forEach(button=>button.addEventListener('click',()=>selectHld(button.dataset.hld)));
 document.querySelectorAll('.hld-svg .node').forEach(node=>node.addEventListener('click',()=>selectHld(node.dataset.node)));
+
+const awsDetails={
+ edge:{title:'Route 53 · CloudFront · WAF · Shield',text:'Route 53 provides DNS and optional latency/health routing. CloudFront caches static and semi-static content near users. WAF and Shield protect public entry points before traffic reaches API Gateway or ALB.'},
+ ecs:{title:'Amazon ECS on AWS Fargate',text:'Create one ECS service per bounded domain, deploy tasks across at least two AZs, and use private subnets. ALB target groups route HTTP traffic while ECS Service Connect or App Mesh provides service discovery and mTLS when East-West policies require it.'},
+ redis:{title:'Amazon ElastiCache for Redis',text:'Use Redis cluster mode for catalog, session and cart scale. Use Redis Lua scripts for atomic inventory reservation and short TTLs. Redis remains an acceleration/fast-state plane; Aurora holds the reconciliation authority.'},
+ aurora:{title:'Amazon Aurora PostgreSQL',text:'Use Aurora Multi-AZ for inventory and order ACID writes, user and pricing data. Separate reader endpoints for read-heavy operations and use the writer endpoint for stock reservation and ledger commits.'},
+ search:{title:'Amazon OpenSearch Service',text:'Index CDC state transitions from DynamoDB or Aurora. OpenSearch provides full-text, faceted filtering and optional vector/hybrid search. Use bulk ingestion and bounded lag alerting.'},
+ msk:{title:'Amazon Managed Streaming for Apache Kafka',text:'Use MSK topics for OrderCreated, PaymentSucceeded/Failed and StockReserved/Released events. Keep brokers private, use TLS/IAM or SASL, and set idempotent consumers plus replayable DLQ handling.'},
+ storage:{title:'DynamoDB · S3 · SQS',text:'DynamoDB is suitable for polymorphic catalog or session keys. S3 holds product media and claim-check payloads. SQS provides notification and delayed/reconciliation task queues and can receive poison-message retries.'},
+ security:{title:'Identity, Secrets and Encryption',text:'Use Cognito or an external IdP for browser identity, IAM task roles for AWS access, KMS envelope encryption, Secrets Manager for third-party credentials, ACM certificates and WAF rate policies.'},
+ external:{title:'Payment and Communication Boundary',text:'Keep raw card data outside ECS by using PSP hosted fields. Verify signed webhooks, use private network controls where available, and fan out email/SMS/push through SES, SNS or Pinpoint.'}
+};
+document.querySelectorAll('.aws-node').forEach(button=>button.addEventListener('click',()=>{
+  document.querySelectorAll('.aws-node').forEach(el=>el.classList.remove('active'));button.classList.add('active');
+  const detail=awsDetails[button.dataset.aws];document.getElementById('awsDetail').innerHTML='<h4>'+detail.title+'</h4><p>'+detail.text+'</p>';
+}));
+document.querySelectorAll('.aws-map .node').forEach(node=>node.addEventListener('click',()=>{
+  const key=node.dataset.node;const detail=awsDetails[key];if(!detail)return;
+  document.querySelectorAll('.aws-map .node').forEach(el=>el.classList.toggle('active',el.dataset.node===key));
+  document.querySelectorAll('.aws-node').forEach(el=>el.classList.toggle('active',el.dataset.aws===key));
+  document.getElementById('awsDetail').innerHTML='<h4>'+detail.title+'</h4><p>'+detail.text+'</p>';
+}));
 
 const flowDetails={
  cart:{title:'1 · Add to Cart — no inventory lock',text:'Cart Service stores {sku_id, qty} in Redis. Available and reserved quantities remain unchanged.'},
