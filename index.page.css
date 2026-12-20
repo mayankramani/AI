@@ -1,4 +1,28 @@
 /* ===== TOP SEGREGATED TRACK SWITCHER (AI vs SYSTEM DESIGN) ===== */
+.author-header {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-left: 0;
+  padding: 0 0.25rem 0 1rem;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.author-header a {
+  color: var(--ink-muted);
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.author-header a:hover,
+.author-header a:focus-visible {
+  color: var(--brand);
+  text-decoration: underline;
+}
 .hub-switcher { max-width: 1140px; margin: 5.5rem auto 0; padding: 0 3rem; }
 .hub-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
 .hub-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 1.4rem 1.6rem; display: flex; flex-direction: column; gap: 0.75rem; box-shadow: var(--shadow-card); position: relative; overflow: hidden; transition: var(--transition); }

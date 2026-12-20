@@ -1,5 +1,7 @@
 # Engineering Learning Hub — System Design & Applied AI
 
+**Author:** [Mayank Ramani](https://www.linkedin.com/in/mayankramani287)
+
 A unified, two-track learning hub covering **Distributed System Design** and **Applied AI Engineering**. All 23 Markdown guides live in the **same directory** as this `README.md` and include Mermaid architecture, sequence, and decision diagrams.
 
 **Companion Interactive Website:** https://mayankramani.github.io/AI
